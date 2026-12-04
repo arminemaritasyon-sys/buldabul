@@ -16,13 +16,13 @@ const clips = [
 export default function KesfetPage() {
   const [muted, setMuted] = useState(true);
   const [liked, setLiked] = useState<string[]>([]);
-  return <main className="min-h-[calc(100svh-62px)] bg-[#111] text-white md:bg-[#F5F5F5] md:py-6 md:text-[#222]">
+  return <main className="min-h-0 bg-[#111] text-white md:bg-[#F5F5F5] md:py-6 md:text-[#222]">
     <div className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-3 md:mb-4 md:rounded-xl md:bg-white md:px-6">
       <div><h1 className="text-lg font-bold tracking-tight">Keşfet</h1><p className="text-xs text-white/60 md:text-[#888]">Fenomenlerin videoları ve ürün önerileri</p></div>
       <Link href="/satis-yap" className="inline-flex items-center gap-2 rounded-full bg-[#F27A1A] px-3.5 py-2 text-xs font-bold text-white"><Plus size={15}/> Video paylaş</Link>
     </div>
     <div className="mx-auto flex max-w-[1120px] gap-5 md:justify-center">
-      <div className="h-[calc(100svh-142px)] w-full snap-y snap-mandatory overflow-y-auto overscroll-contain md:h-[min(780px,calc(100svh-190px))] md:w-[420px] md:rounded-2xl md:shadow-xl">
+      <div className="h-[calc(100svh-168px-env(safe-area-inset-bottom))] min-h-[420px] w-full snap-y snap-mandatory overflow-y-auto overscroll-contain md:h-[min(780px,calc(100svh-190px))] md:w-[420px] md:rounded-2xl md:shadow-xl">
         {clips.map((clip, index) => {
           const seller = sellers[clip.seller];
           const product = products[clip.product];
