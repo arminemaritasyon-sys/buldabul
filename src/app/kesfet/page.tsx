@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, Bookmark, Check, Heart, MessageCircle, Music2, Pause, Play, Search, Send, ShoppingBag, Volume2, VolumeX, X, Captions, WifiOff, RefreshCw } from "lucide-react";
+import { BadgeCheck, Bookmark, Check, Heart, MessageCircle, Music2, Pause, Play, Search, Send, Volume2, VolumeX, X, WifiOff, RefreshCw } from "lucide-react";
 import { products, sellers } from "@/data/mock";
 import { money } from "@/lib/utils";
 import { useCart } from "@/store/cart";
@@ -50,7 +50,7 @@ export default function KesfetPage() {
   useEffect(() => {
     const root=feedRef.current;
     if(!root) return;
-    const slow = typeof navigator !== "undefined" && (navigator as any).connection?.effectiveType?.includes("2g");
+    const connection = typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: { effectiveType?: string } }).connection : undefined;\n    const slow = connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g";
     const observer=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
         const video=entry.target as HTMLVideoElement;
@@ -80,11 +80,6 @@ export default function KesfetPage() {
     if(video.paused){void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));}
     else{video.pause();setPlaying(false);}
   };
-  const onVideoTap=(id:string)=>{
-    const now=Date.now();
-    if(now-tapRef.current<280){setLiked(old=>old.includes(id)?old:[...old,id]);tapRef.current=0;}
-    else{tapRef.current=now;window.setTimeout(()=>{if(Date.now()-tapRef.current>=270)toggleVideo(id);},290);}
-  };
   const openProduct=(productIndex:number)=>{setActiveProduct(productIndex);setAdded(false);setSelectedSize("S");setSelectedColor("Siyah");setSheet("product");};
   const addProduct=(productIndex:number)=>{
     const p=products[productIndex]; const variant=p.variants.find(v=>v.size===selectedSize&&v.color===selectedColor)??p.variants[0];
@@ -102,8 +97,8 @@ export default function KesfetPage() {
     <header className="absolute inset-x-0 top-0 z-40 flex h-[60px] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
       <Link href="/" aria-label="Buldabul ana sayfa" className="text-[18px] font-bold tracking-[-.8px] text-white drop-shadow">buldabul<span className="text-[#F27A1A]">.</span></Link>
       <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-5">
-        <button onClick={()=>setSheet("login")} className={"relative min-h-[44px] text-[13px] "+(false?"font-bold text-white":"font-medium text-white/75")}>Takip</button>
-        <span className="relative min-h-[44px] py-[14px] text-[13px] font-bold text-white after:absolute after:bottom-[8px] after:left-0 after:h-[2px] after:w-full after:bg-[#F27A1A]">Senin için</span>
+        <button onClick={()=>setFeed("following")} className={"relative min-h-[44px] py-[14px] text-[13px] "+(feed==="following"?"font-bold text-white after:absolute after:bottom-[8px] after:left-0 after:h-[2px] after:w-full after:bg-[#F27A1A]":"font-medium text-white/70")}>Takip</button>
+        <button onClick={()=>setFeed("for-you")} className={"relative min-h-[44px] py-[14px] text-[13px] "+(feed==="for-you"?"font-bold text-white after:absolute after:bottom-[8px] after:left-0 after:h-[2px] after:w-full after:bg-[#F27A1A]":"font-medium text-white/70")}>Senin için</button>
       </div>
       <div className="flex items-center gap-1">
         <button onClick={()=>setSheet("search")} aria-label="Keşfet içinde ara" className="flex h-11 w-11 items-center justify-center rounded-full text-white drop-shadow focus-visible:outline-white"><Search size={22}/></button>
@@ -113,12 +108,12 @@ export default function KesfetPage() {
     </header>
 
     <div ref={feedRef} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain scrollbar-hide">
-      {visibleClips.length===0 ? <div className="flex h-full min-h-full snap-start items-center justify-center px-8 text-center"><div><p className="text-lg font-bold">Henüz takip ettiğin fenomen yok</p><p className="mt-2 text-sm text-white/75">Fenomenleri takip etmeye başladığında videoları burada göreceksin.</p><div className="mt-5 flex justify-center gap-3">{[0,2,4].map(id=><button key={id} onClick={()=>setFollowing(old=>[...old,id])} className="flex flex-col items-center gap-2"><Image src={sellers[id].avatar} alt={sellers[id].name} width={52} height={52} className="h-13 w-13 rounded-full border-2 border-white object-cover"/><span className="text-[11px]">{sellers[id].name.split(" ")[0]}</span></button>)}</div></div></div> : visibleClips.map((clip,index)=>{
+      {visibleClips.length===0 ? <div className="flex h-full min-h-full snap-start items-center justify-center px-8 text-center"><div><p className="text-lg font-bold">Henüz takip ettiğin fenomen yok</p><p className="mt-2 text-sm text-white/75">Fenomenleri takip etmeye başladığında videoları burada göreceksin.</p><div className="mt-5 flex justify-center gap-3">{[0,2,4].map(id=><button key={id} onClick={()=>setFollowing(old=>[...old,id])} className="flex flex-col items-center gap-2"><Image src={sellers[id].avatar} alt={sellers[id].name} width={52} height={52} className="h-[52px] w-[52px] rounded-full border-2 border-white object-cover"/><span className="text-[11px]">{sellers[id].name.split(" ")[0]}</span></button>)}</div></div></div> : visibleClips.map((clip,index)=>{
         const seller=sellers[clip.seller], product=products[clip.product], isLiked=liked.includes(clip.id), isSaved=saved.includes(clip.id), isFollowing=following.includes(clip.seller);
         const isActive=activeId===clip.id;
         return <article key={clip.id} className="relative h-full min-h-full snap-start snap-always overflow-hidden bg-[#171717]">
           <Image src={clip.poster} alt="" fill priority={index===0} sizes="100vw" className="absolute inset-0 z-0 object-cover"/>
-          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full object-cover" src={clip.video} poster={clip.poster} muted={muted} loop playsInline preload={index===0?"auto":index===1?"metadata":"none"} onCanPlay={()=>setLoading(old=>old.filter(x=>x!==clip.id))} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>onVideoTap(clip.id)}/>
+          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full object-cover" src={clip.video} poster={clip.poster} muted={muted} loop playsInline preload={index===0?"auto":index===1?"metadata":"none"} onCanPlay={()=>setLoading(old=>old.filter(x=>x!==clip.id))} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>toggleVideo(clip.id)} onDoubleClick={()=>setLiked(old=>old.includes(clip.id)?old:[...old,clip.id])}/>
           {loading.includes(clip.id)&&<div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-black/10"><div className="h-7 w-7 animate-spin rounded-full border-2 border-white/35 border-t-white"/></div>}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
