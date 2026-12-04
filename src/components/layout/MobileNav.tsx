@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Grid2X2, Heart, ShoppingBag, UserRound } from "lucide-react";
+import { Home, Grid2X2, Heart, ShoppingCart, UserRound } from "lucide-react";
 import { useCart } from "@/store/cart";
 
 const links = [
   { Icon: Home, label: "Anasayfa", href: "/" },
   { Icon: Grid2X2, label: "Kategoriler", href: "/kategori/kadin" },
   { Icon: Heart, label: "Favoriler", href: "/favoriler" },
-  { Icon: ShoppingBag, label: "Sepetim", href: "/sepet" },
+  { Icon: ShoppingCart, label: "Sepetim", href: "/sepet" },
   { Icon: UserRound, label: "Hesabım", href: "/giris" }
 ];
 
