@@ -61,6 +61,12 @@ export async function PATCH(request: Request) {
   const bio = typeof body.bio === "string" ? body.bio.trim().slice(0, 160) : null;
   const instagramUrl = typeof body.instagramUrl === "string" ? body.instagramUrl.trim().slice(0, 200) : null;
   const tiktokUrl = typeof body.tiktokUrl === "string" ? body.tiktokUrl.trim().slice(0, 200) : null;
+  const avatarProvided = Object.prototype.hasOwnProperty.call(body, "avatarUrl");
+  const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl : body.avatarUrl === null ? null : undefined;
+  if (avatarProvided && avatarUrl === undefined) return NextResponse.json({ error: "Profil fotoğrafı geçersiz." }, { status: 400 });
+  if (avatarUrl && (avatarUrl.length > 120000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(avatarUrl))) {
+    return NextResponse.json({ error: "Fotoğraf biçimi desteklenmiyor. JPG, PNG veya WEBP kullanın." }, { status: 400 });
+  }
   if (displayName !== null && displayName.length < 2) return NextResponse.json({ error: "Ad soyad en az 2 karakter olmalı." }, { status: 400 });
   if (username !== null && username.length < 3) return NextResponse.json({ error: "Kullanıcı adı en az 3 karakter olmalı." }, { status: 400 });
   for (const [label, value] of [["Instagram", instagramUrl], ["TikTok", tiktokUrl]] as const) {
@@ -78,6 +84,7 @@ export async function PATCH(request: Request) {
         bio = COALESCE(${bio}, bio),
         instagram_url = COALESCE(${instagramUrl}, instagram_url),
         tiktok_url = COALESCE(${tiktokUrl}, tiktok_url),
+        avatar_url = CASE WHEN ${avatarProvided} THEN ${avatarUrl ?? null} ELSE avatar_url END,
         updated_at = now()
       WHERE id = ${user.id}
       RETURNING id, display_name AS "displayName", username, avatar_url AS "avatarUrl",
