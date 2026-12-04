@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Star, ChevronRight, Store, MessageCircle, Truck } from "lucide-react";
+import { Star, ChevronRight, Store, Truck } from "lucide-react";
 import { ProductRepo } from "@/lib/repositories/ProductRepo";
 import { SellerRepo } from "@/lib/repositories/SellerRepo";
 import { money } from "@/lib/utils";
