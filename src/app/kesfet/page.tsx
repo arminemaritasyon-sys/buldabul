@@ -152,7 +152,7 @@ export default function KesfetPage() {
       html.style.overflow=previousHtmlOverflow;
       html.style.overscrollBehavior=previousHtmlOverscroll;
     };
-  },[sheet]);
+  },[sheet,activeId,offline]);
 
   const handleFeedScroll=()=>{
     setIsFeedScrolling(true);
