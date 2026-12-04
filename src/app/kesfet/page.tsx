@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, Bookmark, Check, Heart, MessageCircle, Music2, Pause, Play, Search, Send, Volume2, VolumeX, X, WifiOff, RefreshCw } from "lucide-react";
+import { BadgeCheck, Bookmark, Check, Heart, MessageCircle, Pause, Play, Search, Send, Volume2, VolumeX, X, WifiOff, RefreshCw } from "lucide-react";
 import { products, sellers } from "@/data/mock";
 import { money } from "@/lib/utils";
 import { useCart } from "@/store/cart";
@@ -11,7 +11,10 @@ import { useCart } from "@/store/cart";
 const clips = [
   { id: "look-1", seller: 0, product: 0, video: "https://videos.pexels.com/video-files/3195394/3195394-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85", caption: "Günlük kombinimin favorisi. Sizce nasıl olmuş?", likes: 1200, comments: 34, audio: "Orijinal ses · Derya" },
   { id: "look-2", seller: 2, product: 3, video: "https://videos.pexels.com/video-files/3738084/3738084-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85", caption: "Bakım rutinime eklediğim yeni favorim.", likes: 3400000, comments: 128, audio: "Orijinal ses · Selin" },
-  { id: "look-3", seller: 4, product: 6, video: "https://videos.pexels.com/video-files/6208147/6208147-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85", caption: "Evin havasını tek dokunuşla değiştiren parçalar.", likes: 8600, comments: 92, audio: "Orijinal ses · Burak" }
+  { id: "look-3", seller: 4, product: 6, video: "https://videos.pexels.com/video-files/6208147/6208147-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85", caption: "Dekorasyon favorisi", likes: 8600, comments: 92, audio: "Orijinal ses" },
+  { id: "look-4", seller: 1, product: 1, video: "https://videos.pexels.com/video-files/854477/854477-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85", caption: "Yeni sezon seçkisi", likes: 2400, comments: 56, audio: "Orijinal ses" },
+  { id: "look-5", seller: 3, product: 4, video: "https://videos.pexels.com/video-files/3129671/3129671-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85", caption: "Günün favorisi", likes: 18200, comments: 73, audio: "Orijinal ses" },
+  { id: "look-6", seller: 5, product: 8, video: "https://videos.pexels.com/video-files/856857/856857-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=85", caption: "Stil önerisi", likes: 9600, comments: 41, audio: "Orijinal ses" },
 ];
 
 const compact = (n:number) => n >= 1_000_000 ? (n/1_000_000).toFixed(1).replace(".",",")+" Mn" : n >= 1_000 ? (n/1_000).toFixed(1).replace(".",",")+" B" : String(n);
@@ -34,7 +37,7 @@ export default function KesfetPage() {
   const [selectedSize, setSelectedSize] = useState("S");
   const [selectedColor, setSelectedColor] = useState("Siyah");
   const [added, setAdded] = useState(false);
-  const [expandedCaption, setExpandedCaption] = useState(false);
+  
   const [showCaptions, setShowCaptions] = useState(false);
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState<Record<string,string[]>>({});
@@ -119,23 +122,21 @@ export default function KesfetPage() {
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
           {isActive&&<button onClick={()=>toggleVideo(clip.id)} aria-label={playing?"Videoyu duraklat":"Videoyu oynat"} className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-white opacity-0 transition-opacity focus:opacity-100"><span className="sr-only">{playing?"Duraklat":"Oynat"}</span>{playing?<Pause size={28}/>:<Play size={28} fill="currentColor"/>}</button>}
-          {showCaptions&&<div className="pointer-events-none absolute bottom-[245px] left-10 right-10 z-20 text-center text-sm font-semibold text-white [text-shadow:0_2px_5px_#000]">Altyazı bu video için mevcut değil</div>}
-          <div className="absolute right-2 z-30 flex flex-col items-center gap-2.5" style={{bottom:"160px"}}>
+          
+          <div className="absolute right-2 z-30 flex flex-col items-center gap-3" style={{bottom:"160px"}}>
             <Link href={"/magaza/"+seller.handle} aria-label={seller.name+" profilini aç"} className="mb-1 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white shadow-lg"><Image src={seller.avatar} alt={seller.name} width={44} height={44} className="h-11 w-11 rounded-full object-cover"/></Link>
             <button onClick={()=>setLiked(old=>isLiked?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isLiked?"Beğeniyi kaldır":"Videoyu beğen"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Heart size={27} strokeWidth={2.2} className={isLiked?"fill-[#F27A1A] text-[#F27A1A] drop-shadow":"drop-shadow"}/><span className="text-[10px] font-semibold">{compact(clip.likes+(isLiked?1:0))}</span></button>
             <button onClick={()=>setSheet("comments")} aria-label="Yorumları aç" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><MessageCircle size={26}/><span className="text-[10px] font-semibold">{compact(clip.comments+(comments[clip.id]?.length??0))}</span></button>
-            <button onClick={()=>setSaved(old=>isSaved?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isSaved?"Kaydedilenlerden çıkar":"Videoyu kaydet"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Bookmark size={25} className={isSaved?"fill-white":""}/><span className="text-[10px] font-semibold">Kaydet</span></button>
-            <button onClick={share} aria-label="Videoyu paylaş" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Send size={24}/><span className="text-[10px] font-semibold">Paylaş</span></button>
+            <button onClick={()=>setSaved(old=>isSaved?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isSaved?"Kaydedilenlerden çıkar":"Videoyu kaydet"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Bookmark size={25} className={isSaved?"fill-white":""}/></button>
+            <button onClick={share} aria-label="Videoyu paylaş" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Send size={24}/></button>
           </div>
 
           <section className="absolute inset-x-0 z-20 px-4 pr-[76px]" style={{bottom:"156px"}}>
-            <div className="mb-2 flex items-center gap-1.5">
-              <Link href={"/magaza/"+seller.handle} className="text-[14px] font-bold text-white [text-shadow:0_1px_4px_#000]">{seller.name}</Link><BadgeCheck size={16} className="fill-[#2789D7] text-white"/>
-              <button onClick={()=>setFollowing(old=>isFollowing?old.filter(x=>x!==clip.seller):[...old,clip.seller])} className="ml-1 min-h-8 rounded-md border border-white/80 px-2.5 text-[10px] font-bold text-white shadow-sm">{isFollowing?"Takip ediliyor":"Takip et"}</button>
+            <div className="mb-0 flex items-center gap-1.5">
+              <Link href={"/magaza/"+seller.handle} className="text-[14px] font-bold text-white [text-shadow:0_1px_4px_#000]">{seller.name}</Link><BadgeCheck size={15} className="fill-white text-[#F27A1A]"/>
+              <button onClick={()=>setFollowing(old=>isFollowing?old.filter(x=>x!==clip.seller):[...old,clip.seller])} className="ml-1 min-h-7 rounded-full border border-white/80 px-2.5 text-[10px] font-semibold text-white shadow-sm">{isFollowing?"Takip ediliyor":"Takip et"}</button>
             </div>
-            <p className={"text-[12px] leading-[18px] text-white [text-shadow:0_1px_4px_#000] "+(expandedCaption?"":"line-clamp-2")}>{clip.caption}</p>
-            <button onClick={()=>setExpandedCaption(v=>!v)} className="mt-0.5 text-[10px] font-semibold text-white/90 underline">{expandedCaption?"Daha az":"Daha fazla"}</button>
-            <div className="mt-2 flex items-center gap-2 text-[10px] text-white/90 [text-shadow:0_1px_4px_#000]"><span className="flex min-w-0 items-center gap-1"><Music2 size={12}/>{clip.audio}</span><button onClick={()=>setShowCaptions(v=>!v)} aria-label="Altyazıları aç veya kapat" className={"rounded border border-white/70 px-1.5 py-0.5 text-[9px] font-bold "+(showCaptions?"bg-white text-black":"text-white")}>CC</button></div>
+            <button onClick={()=>setShowCaptions(v=>!v)} aria-label="Altyazıları aç veya kapat" className={"ml-2 rounded border border-white/70 px-1.5 py-0.5 text-[9px] font-bold "+(showCaptions?"bg-white text-black":"text-white")}>CC</button>
           </section>
 
           <div className="absolute inset-x-0 z-40 px-3" style={{bottom:"12px"}}>
