@@ -22,7 +22,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         <Heart size={19} strokeWidth={1.8} className={fav ? "fill-[#F27A1A] text-[#F27A1A]" : ""} />
       </button>
       {discount > 0 && <span className="absolute bottom-2 left-2 rounded-[4px] bg-[#E84C3D] px-2 py-1 text-[11px] font-bold text-white">%{discount}</span>}
-      <div className="absolute left-2 top-2 max-w-[calc(100%-58px)] rounded-br-lg rounded-tl-md bg-gradient-to-r from-[#F27A1A] to-[#FFB21A] px-2 py-1.5 text-[9px] font-extrabold leading-tight tracking-[.01em] text-white shadow-sm sm:text-[10px]">{ribbon}</div>
+      <div className="absolute left-2 top-2 flex h-[62px] w-[62px] flex-col items-center justify-center rounded-full border-[2px] border-[#F8D76A] bg-[radial-gradient(circle_at_35%_25%,#E84B36,#8D1010_72%)] text-center text-[8px] font-black leading-[1.05] text-white shadow-[0_2px_5px_rgba(0,0,0,.22)] sm:h-[70px] sm:w-[70px] sm:text-[9px]"><span className="mb-0.5 text-[13px] leading-none text-[#FFD95A]">★</span><span>{ribbon}</span></div>
     </div>
     <div className="p-2.5 sm:p-3">
       <Link href={"/magaza/" + (seller?.handle ?? "")} className="flex min-w-0 items-center gap-1 text-[12px] font-bold text-[#333] hover:text-brand sm:text-[13px]">
