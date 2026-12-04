@@ -76,6 +76,7 @@ export default function KesfetPage() {
 
   useEffect(()=>{videoRefs.current.forEach(v=>{v.muted=muted;});},[muted]);
 
+  const toggleSound=()=>{ const next=!muted; const video=videoRefs.current.get(activeId); if(video){video.muted=next; if(!next) void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));} setMuted(next); };
   const toggleVideo=(id:string)=>{
     const video=videoRefs.current.get(id); if(!video)return;
     if(video.paused){void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));}
@@ -103,7 +104,7 @@ export default function KesfetPage() {
       </div>
       <div className="flex items-center gap-1">
         <button onClick={()=>setSheet("search")} aria-label="Keşfet içinde ara" className="flex h-11 w-11 items-center justify-center rounded-full text-white drop-shadow focus-visible:outline-white"><Search size={22}/></button>
-        <button onClick={()=>setMuted(v=>!v)} aria-label={muted?"Videonun sesini aç":"Videonun sesini kapat"} className="flex h-11 w-11 items-center justify-center rounded-full text-white drop-shadow focus-visible:outline-white">{muted?<VolumeX size={21}/>:<Volume2 size={21}/>}</button>
+        <button onClick={toggleSound} aria-label={muted?"Videonun sesini aç":"Videonun sesini kapat"} className="flex h-11 w-11 items-center justify-center rounded-full text-white drop-shadow focus-visible:outline-white">{muted?<VolumeX size={21}/>:<Volume2 size={21}/>}</button>
 
       </div>
     </header>
@@ -119,7 +120,7 @@ export default function KesfetPage() {
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
           {isActive&&<button onClick={()=>toggleVideo(clip.id)} aria-label={playing?"Videoyu duraklat":"Videoyu oynat"} className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-white opacity-0 transition-opacity focus:opacity-100"><span className="sr-only">{playing?"Duraklat":"Oynat"}</span>{playing?<Pause size={28}/>:<Play size={28} fill="currentColor"/>}</button>}
           
-          <div className="absolute right-2 z-30 flex flex-col items-center gap-3" style={{bottom:"160px"}}>
+          <div className="absolute right-2 z-30 flex flex-col items-center gap-3" style={{bottom:"132px"}}>
             <Link href={"/magaza/"+seller.handle} aria-label={seller.name+" profilini aç"} className="mb-1 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white shadow-lg"><Image src={seller.avatar} alt={seller.name} width={44} height={44} className="h-11 w-11 rounded-full object-cover"/></Link>
             <button onClick={()=>setLiked(old=>isLiked?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isLiked?"Beğeniyi kaldır":"Videoyu beğen"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Heart size={27} strokeWidth={2.2} className={isLiked?"fill-[#F27A1A] text-[#F27A1A] drop-shadow":"drop-shadow"}/><span className="text-[10px] font-semibold">{compact(clip.likes+(isLiked?1:0))}</span></button>
             <button onClick={()=>setSheet("comments")} aria-label="Yorumları aç" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><MessageCircle size={26}/><span className="text-[10px] font-semibold">{compact(clip.comments+(comments[clip.id]?.length??0))}</span></button>
@@ -127,7 +128,7 @@ export default function KesfetPage() {
             <button onClick={share} aria-label="Videoyu paylaş" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Send size={24}/></button>
           </div>
 
-          <section className="absolute inset-x-0 z-20 px-4 pr-[76px]" style={{bottom:"156px"}}>
+          <section className="absolute inset-x-0 z-20 px-4 pr-[76px]" style={{bottom:"116px"}}>
             <div className="mb-0 flex items-center gap-1.5">
               <Link href={"/magaza/"+seller.handle} className="text-[14px] font-bold text-white [text-shadow:0_1px_4px_#000]">{seller.name}</Link><BadgeCheck size={15} className="fill-white text-[#F27A1A]"/>
               <button onClick={()=>setFollowing(old=>isFollowing?old.filter(x=>x!==clip.seller):[...old,clip.seller])} className="ml-1 min-h-7 rounded-full border border-white/80 px-2.5 text-[10px] font-semibold text-white shadow-sm">{isFollowing?"Takip ediliyor":"Takip et"}</button>
@@ -136,12 +137,12 @@ export default function KesfetPage() {
           </section>
 
           <div className="absolute inset-x-0 z-40 px-3" style={{bottom:"12px"}}>
-            <div className="flex h-[76px] items-center gap-2 rounded-2xl border border-white/70 bg-white p-2 text-[#252525] shadow-xl">
+            <div className="flex h-[76px] items-center gap-2 rounded-[22px] border border-white/45 bg-white/25 p-2 text-white shadow-[0_8px_32px_rgba(0,0,0,.22)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/15">
               <button onClick={()=>openProduct(clip.product)} aria-label="Ürün detaylarını aç" className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                <Image src={product.image} alt={product.title} width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl bg-[#F5F5F5] object-contain"/>
-                <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-semibold">{product.title}</span><span className="mt-1 block text-[14px] font-extrabold">{money(product.price)} {product.oldPrice&&<><del className="ml-1 text-[10px] font-medium text-[#999]">{money(product.oldPrice)}</del><em className="ml-1 text-[9px] not-italic font-bold text-[#D65F20]">%{Math.round((1-product.price/product.oldPrice)*100)}</em></>}</span></span>
+                <Image src={product.image} alt={product.title} width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl border border-white/35 bg-white/35 object-contain backdrop-blur-md"/>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-semibold text-white [text-shadow:0_1px_5px_rgba(0,0,0,.55)]">{product.title}</span><span className="mt-1 block text-[14px] font-extrabold text-white [text-shadow:0_1px_5px_rgba(0,0,0,.55)]">{money(product.price)} {product.oldPrice&&<><del className="ml-1 text-[10px] font-medium text-white/75">{money(product.oldPrice)}</del><em className="ml-1 text-[9px] not-italic font-bold text-white">%{Math.round((1-product.price/product.oldPrice)*100)}</em></>}</span></span>
               </button>
-              <button onClick={()=>addProduct(clip.product)} className={"flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[12px] font-bold text-white transition "+(added?"bg-[#168A59]":"bg-[#F27A1A]")}>{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button>
+              <button onClick={()=>addProduct(clip.product)} className={"flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/50 px-3 text-[12px] font-bold text-white shadow-lg backdrop-blur-xl transition "+(added?"bg-[#168A59]/85":"bg-white/20 hover:bg-white/30")}>{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button>
             </div>
           </div>
           <div className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-white/25"><div className="h-full bg-[#F27A1A] transition-[width] duration-150" style={{width:progress+"%"}}/></div>
