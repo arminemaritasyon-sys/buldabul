@@ -11,10 +11,10 @@ export async function GET() {
 
   const email = user.email ?? "";
   const fallbackName = user.name || email.split("@")[0] || "Kullanıcı";
-  const usernameBase = fallbackName.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 18) || "kullanici";
+  const usernameBase = (fallbackName.toLocaleLowerCase("tr").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 14) || "kullanici") + user.id.slice(-4);
   await sql`
     INSERT INTO public.profiles (id, display_name, username, avatar_url)
-    VALUES (${user.id}, ${fallbackName}, ${usernameBase || "kullanici"}, ${user.image ?? null})
+    VALUES (${user.id}, ${fallbackName}, ${usernameBase}, ${user.image ?? null})
     ON CONFLICT (id) DO UPDATE SET
       display_name = COALESCE(public.profiles.display_name, EXCLUDED.display_name),
       avatar_url = COALESCE(public.profiles.avatar_url, EXCLUDED.avatar_url),
