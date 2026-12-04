@@ -1,7 +1,9 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Star } from "lucide-react";
+import { Heart, Star, ShoppingBag, Check } from "lucide-react";
+import { useState } from "react";
+import { useCart } from "@/store/cart";
 import { useFavorites } from "@/store/favorites";
 import type { Product } from "@/types";
 import { money } from "@/lib/utils";
@@ -11,6 +13,8 @@ export function ProductCard({ product: p }: { product: Product }) {
   const fav = useFavorites((s) => s.ids.includes(p.id));
   const toggle = useFavorites((s) => s.toggle);
   const seller = SellerRepo.byId(p.sellerId);
+  const add = useCart((s) => s.add);
+  const [added, setAdded] = useState(false);
   const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   const ribbon = discount > 0 ? "AVANTAJLI ÜRÜN" : p.badge ? "FENOMEN SEÇİMİ" : "BULDABUL SEÇKİSİ";
   return <article className="product-card group min-w-0 overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#DADADA] hover:shadow-[0_7px_22px_rgba(0,0,0,.075)]">
@@ -22,7 +26,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         <Heart size={19} strokeWidth={1.8} className={fav ? "fill-[#F27A1A] text-[#F27A1A]" : ""} />
       </button>
       {discount > 0 && <span className="absolute bottom-2 left-2 rounded-[4px] bg-[#E84C3D] px-2 py-1 text-[11px] font-bold text-white">%{discount}</span>}
-      <div className="absolute left-2 top-2 flex h-[62px] w-[62px] flex-col items-center justify-center rounded-full border-[2px] border-[#F8D76A] bg-[radial-gradient(circle_at_35%_25%,#E84B36,#8D1010_72%)] text-center text-[8px] font-black leading-[1.05] text-white shadow-[0_2px_5px_rgba(0,0,0,.22)] sm:h-[70px] sm:w-[70px] sm:text-[9px]"><span className="mb-0.5 text-[13px] leading-none text-[#FFD95A]">★</span><span>{ribbon}</span></div>
+      <div className="absolute left-2 top-2 flex h-[48px] w-[48px] flex-col items-center justify-center rounded-full border-[2px] border-[#F8D76A] bg-[radial-gradient(circle_at_35%_25%,#E84B36,#8D1010_72%)] text-center text-[7px] font-semibold leading-[1.05] text-white shadow-[0_2px_5px_rgba(0,0,0,.22)] sm:h-[54px] sm:w-[54px] sm:text-[8px]"><span className="mb-0.5 text-[10px] leading-none text-[#FFD95A]">★</span><span>{ribbon}</span></div>
     </div>
     <div className="p-2.5 sm:p-3">
       <Link href={"/magaza/" + (seller?.handle ?? "")} className="flex min-w-0 items-center gap-1 text-[12px] font-bold text-[#333] hover:text-brand sm:text-[13px]">
@@ -39,6 +43,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           {discount >= 15 && <span className="text-[11px] font-bold text-[#15945C]">%{discount} indirim</span>}
         </div>
       </div>
+      <button type="button" onClick={() => { add({ productId: p.id, variantId: p.variants[0].id, quantity: 1 }); setAdded(true); }} className={"mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-md border text-[12px] font-bold transition active:scale-[.98] sm:h-10 sm:text-[13px] " + (added ? "border-[#168A59] bg-[#EFF9F3] text-[#168A59]" : "border-[#F27A1A] bg-white text-[#E8751C] hover:bg-[#FFF5ED]")}>{added ? <Check size={15}/> : <ShoppingBag size={15}/>} {added ? "Sepete Eklendi" : "Sepete Ekle"}</button>
     </div>
   </article>;
 }
