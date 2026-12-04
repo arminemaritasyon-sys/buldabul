@@ -21,7 +21,7 @@ function InfluencerStories() {
     </div>
     <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-1 scrollbar-hide sm:gap-5">
       {sellers.slice(0, 12).map((s, i) => <Link key={s.id} href={"/magaza/" + s.handle} className="group w-[66px] shrink-0 snap-start text-center sm:w-[78px]">
-        <div className="relative mx-auto aspect-square w-[64px] rounded-full bg-gradient-to-tr from-[#F27A1A] via-[#F7B34D] to-[#E85C38] p-[2.5px] transition-transform duration-200 group-active:scale-95 sm:w-[76px]">
+        <div className="relative mx-auto h-[64px] w-[64px] shrink-0 rounded-full bg-gradient-to-tr from-[#F27A1A] via-[#F7B34D] to-[#E85C38] p-[2.5px] transition-transform duration-200 group-active:scale-95 sm:h-[76px] sm:w-[76px]">
           <div className="h-full w-full rounded-full bg-white p-[2px]"><Image src={s.avatar} alt={s.name} width={76} height={76} className="h-full w-full rounded-full object-cover"/></div>
           {i === 0 && <span className="absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-white bg-[#F27A1A]"/>}
         </div>
