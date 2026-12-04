@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Search, Heart, ShoppingBag, UserRound, Menu, X, ChevronRight, Store, Headphones, Home } from "lucide-react";
 import { categories } from "@/data/mock";
 import { useCart } from "@/store/cart";
 
 export function Header() {
+  const pathname = usePathname();
+  const isCreatorPage = pathname.startsWith("/magaza/") || pathname.startsWith("/fenomenler");
   const [q, setQ] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const count = useCart((s) => s.items.reduce((n, i) => n + i.quantity, 0));
@@ -14,32 +17,32 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-[#EEEEEE] bg-white">
       <div className="mx-auto flex h-[54px] max-w-[1280px] items-center gap-3 px-3 sm:h-[62px] sm:px-5">
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menüyü aç" className="flex h-10 w-9 shrink-0 items-center justify-start text-[#333] transition active:scale-95"><Menu size={25} strokeWidth={1.9}/></button>
-        <Link href="/" className="shrink-0 text-[26px] font-extrabold leading-none tracking-[-1.35px] text-[#252525] sm:text-[29px]">buldabul<span className="font-semibold text-[#F27A1A]">.</span></Link>
-        <form action="/ara" className="relative mx-2 hidden max-w-[620px] flex-1 md:block">
+        <Link href="/" className="shrink-0 font-[Arial,sans-serif] text-[25px] font-medium leading-none tracking-[-1.1px] text-[#252525] sm:text-[27px]">buldabul<span className="font-normal text-[#F27A1A]">.</span></Link>
+        {!isCreatorPage && <form action="/ara" className="relative mx-2 hidden max-w-[620px] flex-1 md:block">
           <input name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Aradığın ürün, kategori veya markayı yaz" className="h-11 w-full rounded-lg border border-transparent bg-[#F5F5F5] pl-4 pr-12 text-sm outline-none transition focus:border-[#F27A1A] focus:bg-white" />
           <button aria-label="Ara" className="absolute right-4 top-[11px] text-[#F27A1A]"><Search size={19}/></button>
-        </form>
+        </form>}
         <nav className="ml-auto flex items-center gap-4 sm:gap-5">
           <Link href="/favoriler" aria-label="Favorilerim" className="hidden text-[#333] transition hover:text-brand sm:block"><Heart size={21} strokeWidth={1.8}/></Link>
           <Link href="/giris" aria-label="Hesabım" className="hidden text-[#333] transition hover:text-brand sm:block"><UserRound size={21} strokeWidth={1.8}/></Link>
           <Link href="/sepet" aria-label="Sepetim" className="relative text-[#333] transition hover:text-brand"><ShoppingBag size={22} strokeWidth={1.8}/>{count > 0 && <b className="absolute -right-2 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#F27A1A] px-1 text-[10px] text-white">{count}</b>}</Link>
         </nav>
       </div>
-      <form action="/ara" className="relative px-3 pb-2.5 md:hidden">
+      {!isCreatorPage && <form action="/ara" className="relative px-3 pb-2.5 md:hidden">
         <input name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün, marka veya fenomen ara" className="h-[42px] w-full rounded-lg border border-[#EDEDED] bg-[#F7F7F7] pl-3.5 pr-10 text-[14px] outline-none transition placeholder:text-[#888] focus:border-[#F27A1A] focus:bg-white" />
         <button aria-label="Ara" className="absolute right-6 top-[10px] text-[#F27A1A]"><Search size={19}/></button>
-      </form>
-      <nav className="mx-auto flex h-[40px] max-w-[1280px] items-center gap-5 overflow-x-auto border-t border-[#F4F4F4] px-3 text-[13px] font-semibold md:h-[42px] md:gap-7 md:border-0 md:px-5 md:text-sm scrollbar-hide">
+      </form>}
+      {!isCreatorPage && <nav className="mx-auto flex h-[40px] max-w-[1280px] items-center gap-5 overflow-x-auto border-t border-[#F4F4F4] px-3 text-[13px] font-semibold md:h-[42px] md:gap-7 md:border-0 md:px-5 md:text-sm scrollbar-hide">
         {categories.map((c) => <Link key={c.id} href={"/kategori/" + c.slug} className="shrink-0 text-[#444] transition-colors hover:text-brand">{c.name}</Link>)}
         <Link href="/kategori/flas-urunler" className="shrink-0 text-[#E86E17]">Flaş Ürünler</Link>
         <Link href="/fenomenler" className="shrink-0 text-[#444] transition-colors hover:text-brand">Fenomenler</Link>
-      </nav>
+      </nav>}
     </header>
     {menuOpen && <div className="fixed inset-0 z-[70]">
       <button aria-label="Menüyü kapat" onClick={close} className="absolute inset-0 bg-black/40"/>
       <aside role="dialog" aria-modal="true" aria-label="Ana menü" className="absolute inset-y-0 left-0 flex w-[min(86vw,360px)] max-w-[360px] flex-col bg-white shadow-2xl animate-[drawer-in_.22s_ease-out]">
         <div className="flex h-[62px] items-center justify-between border-b border-[#EEEEEE] px-5">
-          <Link href="/" onClick={close} className="text-[27px] font-extrabold tracking-[-1.35px] text-[#252525]">buldabul<span className="text-[#F27A1A]">.</span></Link>
+          <Link href="/" onClick={close} className="font-[Arial,sans-serif] text-[25px] font-medium tracking-[-1.1px] text-[#252525]">buldabul<span className="text-[#F27A1A]">.</span></Link>
           <button onClick={close} aria-label="Kapat" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F5] text-[#444]"><X size={19}/></button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">
