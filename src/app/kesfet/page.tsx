@@ -50,7 +50,8 @@ export default function KesfetPage() {
   useEffect(() => {
     const root=feedRef.current;
     if(!root) return;
-    const connection = typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: { effectiveType?: string } }).connection : undefined;\n    const slow = connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g";
+    const connection = typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: { effectiveType?: string } }).connection : undefined;
+    const slow = connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g";
     const observer=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
         const video=entry.target as HTMLVideoElement;
