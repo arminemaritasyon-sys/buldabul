@@ -36,7 +36,8 @@ function imageToCompactData(file:File):Promise<string>{
 
 export default function AccountPage(){
   const router=useRouter();
-  const fileRef=useRef<HTMLInputElement>(null);\n  const videoRef=useRef<HTMLInputElement>(null);
+  const fileRef=useRef<HTMLInputElement>(null);
+  const videoRef=useRef<HTMLInputElement>(null);
   const [p,setP]=useState<Profile|null>(null);
   const [videos,setVideos]=useState<any[]>([]);
   const [items,setItems]=useState<any[]>([]);
@@ -47,7 +48,10 @@ export default function AccountPage(){
   const [tab,setTab]=useState<"videos"|"products">("videos");
   const [editing,setEditing]=useState(false);
   const [saving,setSaving]=useState(false);
-  const [avatarBusy,setAvatarBusy]=useState(false);\n  const [videoBusy,setVideoBusy]=useState(false);\n  const [videoProgress,setVideoProgress]=useState(0);\n  const [videoCaption,setVideoCaption]=useState("");
+  const [avatarBusy,setAvatarBusy]=useState(false);
+  const [videoBusy,setVideoBusy]=useState(false);
+  const [videoProgress,setVideoProgress]=useState(0);
+  const [videoCaption,setVideoCaption]=useState("");
   const [form,setForm]=useState<FormState>(EMPTY_FORM);
 
   useEffect(()=>{let active=true;(async()=>{
