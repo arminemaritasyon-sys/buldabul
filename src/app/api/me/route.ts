@@ -63,6 +63,12 @@ export async function PATCH(request: Request) {
   const tiktokUrl = typeof body.tiktokUrl === "string" ? body.tiktokUrl.trim().slice(0, 200) : null;
   if (displayName !== null && displayName.length < 2) return NextResponse.json({ error: "Ad soyad en az 2 karakter olmalı." }, { status: 400 });
   if (username !== null && username.length < 3) return NextResponse.json({ error: "Kullanıcı adı en az 3 karakter olmalı." }, { status: 400 });
+  for (const [label, value] of [["Instagram", instagramUrl], ["TikTok", tiktokUrl]] as const) {
+    if (value) {
+      try { const parsed = new URL(value); if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error(); }
+      catch { return NextResponse.json({ error: label + " bağlantısı geçerli bir http/https adresi olmalı." }, { status: 400 }); }
+    }
+  }
 
   try {
     const rows = await sql`
