@@ -31,6 +31,9 @@ export default function KesfetPage() {
   const [showPlayFeedback, setShowPlayFeedback] = useState(false);
   const [playFeedbackType, setPlayFeedbackType] = useState<"play"|"pause">("play");
   const [heartFeedback, setHeartFeedback] = useState<string|null>(null);
+  const heartFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [playFeedbackType, setPlayFeedbackType] = useState<"play"|"pause">("play");
+  const [heartFeedback, setHeartFeedback] = useState<string|null>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
   const [feed, setFeed] = useState<"following"|"for-you">("for-you");
@@ -48,7 +51,6 @@ export default function KesfetPage() {
   const [selectedColor, setSelectedColor] = useState("Siyah");
   const [added, setAdded] = useState(false);
   
-  const [showCaptions, setShowCaptions] = useState(false);
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState<Record<string,string[]>>({});
   const [query, setQuery] = useState("");
@@ -300,7 +302,7 @@ export default function KesfetPage() {
         <div className="mb-4 flex items-center justify-between"><h2 className="text-[17px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
         {sheet==="product"&&<div className="pb-1">
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
-            <div className="relative flex h-[156px] touch-pan-x items-center justify-center overflow-hidden rounded-[18px] bg-[#F5F5F4]" onTouchStart={e=>{(e.currentTarget as HTMLDivElement).dataset.touchX=String(e.touches[0]?.clientX??0);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLDivElement).dataset.touchX??0);const delta=(e.changedTouches[0]?.clientX??start)-start;if(Math.abs(delta)>35)setProductImageIndex(0);}}>
+            <div className="relative flex h-[156px] touch-pan-x items-center justify-center overflow-hidden rounded-[18px] bg-[#F5F5F4]">
               <Image src={products[activeProduct].image} alt={products[activeProduct].title} width={220} height={220} className="h-full w-full object-contain p-2"/>
             </div>
             <div className="flex min-w-0 flex-col justify-center">
