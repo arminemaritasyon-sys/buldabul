@@ -25,6 +25,7 @@ export default function KesfetPage() {
   const [loadedProductImage, setLoadedProductImage] = useState<number | null>(null);
   const productCardTouchY = useRef<number | null>(null);
   const playFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const videoTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showPlayFeedback, setShowPlayFeedback] = useState(false);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
@@ -73,7 +74,7 @@ export default function KesfetPage() {
     },{root,threshold:[0,0.72,1]});
     root.querySelectorAll("video").forEach(v=>observer.observe(v));
     return()=>observer.disconnect();
-  },[offline]);
+  },[offline,visibleClips]);
 
   useEffect(()=>{
     const update=()=>setOffline(!navigator.onLine);
@@ -82,6 +83,11 @@ export default function KesfetPage() {
   },[]);
 
   useEffect(()=>{videoRefs.current.forEach(v=>{v.muted=muted;});},[muted]);
+
+  useEffect(()=>{
+    const first=visibleClips[0];
+    if(first){setActiveId(first.id);setProgress(0);feedRef.current?.scrollTo({top:0,behavior:"auto"});}
+  },[feed,visibleClips]);
 
   useEffect(()=>{
     const element=feedRef.current;
@@ -126,6 +132,15 @@ export default function KesfetPage() {
   const openComments=()=>setSheet("comments");
 
   const toggleSound=()=>{ const next=!muted; const video=videoRefs.current.get(activeId); if(video){video.muted=next; if(!next) void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));} setMuted(next); };
+  const handleVideoTap=(id:string)=>{
+    if(videoTapTimer.current){
+      clearTimeout(videoTapTimer.current);
+      videoTapTimer.current=null;
+      setLiked(old=>old.includes(id)?old:[...old,id]);
+      return;
+    }
+    videoTapTimer.current=setTimeout(()=>{videoTapTimer.current=null;toggleVideo(id);},230);
+  };
   const toggleVideo=(id:string)=>{
     const video=videoRefs.current.get(id); if(!video)return;
     if(video.paused){
@@ -166,11 +181,11 @@ export default function KesfetPage() {
     </header>
 
     <div ref={feedRef} onScroll={handleFeedScroll} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-none touch-pan-y scrollbar-hide">
-      {visibleClips.length===0 ? <div className="flex h-full min-h-full snap-start items-center justify-center px-8 text-center"><div><p className="text-lg font-bold">Henüz takip ettiğin fenomen yok</p><p className="mt-2 text-sm text-white/75">Fenomenleri takip etmeye başladığında videoları burada göreceksin.</p><div className="mt-5 flex justify-center gap-3">{[0,2,4].map(id=><button key={id} onClick={()=>setFollowing(old=>[...old,id])} className="flex flex-col items-center gap-2"><Image src={sellers[id].avatar} alt={sellers[id].name} width={52} height={52} className="h-[52px] w-[52px] rounded-full border-2 border-white object-cover"/><span className="text-[11px]">{sellers[id].name.split(" ")[0]}</span></button>)}</div></div></div> : visibleClips.map((clip,index)=>{
+      {visibleClips.length===0 ? <div className="flex h-full min-h-full snap-start items-center justify-center px-8 text-center"><div><p className="text-lg font-bold">Henüz takip ettiğin fenomen yok</p><p className="mt-2 text-sm text-white/75">Takip ettiğin fenomenlerin videoları burada görünecek.</p><div className="mt-5 flex justify-center gap-3">{[0,2,4].map(id=><button key={id} onClick={()=>setFollowing(old=>old.includes(id)?old:[...old,id])} className="flex flex-col items-center gap-2"><Image src={sellers[id].avatar} alt={sellers[id].name} width={52} height={52} className="h-[52px] w-[52px] rounded-full border-2 border-white object-cover"/><span className="text-[11px]">{sellers[id].name.split(" ")[0]}</span></button>)}</div></div></div> : visibleClips.map((clip,index)=>{
         const seller=sellers[clip.seller], isLiked=liked.includes(clip.id), isSaved=saved.includes(clip.id), isFollowing=following.includes(clip.seller);
         const isActive=activeId===clip.id;
         return <article key={clip.id} className="relative h-full min-h-full snap-start snap-always overflow-hidden bg-[#171717]">
-          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full bg-[#171717] object-cover" src={clip.video} muted={muted} loop playsInline preload={index===0||index===1?"auto":"none"} onCanPlay={e=>{setLoading(old=>old.filter(x=>x!==clip.id));if(isActive&&!offline)void e.currentTarget.play().catch(()=>{});}} onWaiting={()=>setLoading(old=>old.includes(clip.id)?old:[...old,clip.id])} onTimeUpdate={e=>{if(isActive&&e.currentTarget.duration)setProgress(e.currentTarget.currentTime/e.currentTarget.duration*100);}} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>toggleVideo(clip.id)} onDoubleClick={()=>setLiked(old=>old.includes(clip.id)?old:[...old,clip.id])}/>
+          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full bg-[#171717] object-cover" src={clip.video} muted={muted} loop playsInline preload={index===0?"auto":"metadata"} onCanPlay={e=>{setLoading(old=>old.filter(x=>x!==clip.id));if(isActive&&!offline)void e.currentTarget.play().catch(()=>{});}} onWaiting={()=>setLoading(old=>old.includes(clip.id)?old:[...old,clip.id])} onTimeUpdate={e=>{if(isActive&&e.currentTarget.duration)setProgress(e.currentTarget.currentTime/e.currentTarget.duration*100);}} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>handleVideoTap(clip.id)} onPlay={()=>{if(isActive)setPlaying(true);}} onPause={()=>{if(isActive)setPlaying(false);}}/>
           {loading.includes(clip.id)&&<div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-black/10"><div className="h-7 w-7 animate-spin rounded-full border-2 border-white/35 border-t-white"/></div>}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
@@ -195,11 +210,11 @@ export default function KesfetPage() {
           <div className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-white/25"><div className="h-full bg-[#F27A1A] transition-[width] duration-150" style={{width:progress+"%"}}/></div>
         </article>;
       })}
-      <div className="flex min-h-full snap-start items-center justify-center bg-[#171717] px-8 text-center"><div><p className="text-lg font-bold">Şimdilik bu kadar</p><p className="mt-2 text-sm text-white/70">Yeni fenomen videoları çok yakında burada.</p><button onClick={()=>feedRef.current?.scrollTo({top:0,behavior:"smooth"})} className="mt-5 rounded-full bg-[#F27A1A] px-5 py-3 text-sm font-bold">Başa dön</button></div></div>
+      {visibleClips.length>0&&feed==="for-you"&&<div className="flex min-h-full snap-start items-center justify-center bg-[#171717] px-8 text-center"><div><p className="text-lg font-bold">Şimdilik bu kadar</p><p className="mt-2 text-sm text-white/70">Yeni fenomen videoları çok yakında burada.</p><button onClick={()=>feedRef.current?.scrollTo({top:0,behavior:"smooth"})} className="mt-5 rounded-full bg-[#F27A1A] px-5 py-3 text-sm font-bold">Başa dön</button></div></div>}
     </div>
 
-    <div
-      className={"absolute inset-x-0 z-[55] px-3 transition-all duration-200 "+(isFeedScrolling?"translate-y-2 opacity-0":"translate-y-0 opacity-100")}
+    {visibleClips.length>0&&<div
+      className={"absolute inset-x-0 z-[55] px-3 transition-all duration-200 "+(isFeedScrolling?"pointer-events-none translate-y-2 opacity-0":"translate-y-0 opacity-100")}
       style={{bottom:"calc(2px + env(safe-area-inset-bottom))"}}
       onTouchStart={e=>{productCardTouchY.current=e.touches[0]?.clientY??null;}}
       onTouchMove={e=>{const y=e.touches[0]?.clientY;if(y==null||productCardTouchY.current==null)return;const delta=productCardTouchY.current-y;productCardTouchY.current=y;if(feedRef.current)feedRef.current.scrollTop+=delta;e.preventDefault();}}
@@ -215,7 +230,7 @@ export default function KesfetPage() {
         </button>
         <button onClick={()=>addProduct(activeClip.product)} className={"flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/50 px-3 text-[12px] font-bold text-white shadow-lg backdrop-blur-xl transition "+(added?"bg-[#168A59]":"bg-[#F27A1A] hover:bg-[#E66B12]")}>{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button>
       </div>
-    </div>
+    </div>}
 
     {offline&&<div className="absolute left-3 top-[68px] z-[60] flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-[11px] text-white"><WifiOff size={14}/> Çevrimdışısın</div>}
 
