@@ -5,6 +5,8 @@ export const dynamic="force-dynamic";
 export async function POST(request:Request){
  const {data}=await auth.getSession();const user=data?.user;if(!user)return NextResponse.json({error:"Giriş yapmalısın."},{status:401});
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Video bilgileri okunamadı."},{status:400});}
+ const seller=await sql`SELECT id FROM public.creator_stores WHERE owner_id=${user.id} AND status='active' LIMIT 1`;
+ if(!seller.length)return NextResponse.json({error:"Yalnızca onaylı satıcı hesapları video paylaşabilir."},{status:403});
  const key=String(body.key||"");const caption=typeof body.caption==="string"?body.caption.trim().slice(0,500):"";
  const productId=typeof body.productId==="string"&&/^[0-9a-f-]{36}$/i.test(body.productId)?body.productId:null;
  if(!key.startsWith("videos/"+user.id+"/")||key.includes(".."))return NextResponse.json({error:"Video dosyası doğrulanamadı."},{status:400});
