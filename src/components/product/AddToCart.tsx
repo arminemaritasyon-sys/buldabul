@@ -8,7 +8,7 @@ export function AddToCart({ productId, variantId, price }: { productId: string; 
   const add = useCart((s) => s.add);
   const [quantity, setQuantity] = useState(1);
   const [done, setDone] = useState(false);
-  return <div className="mt-5 pb-24 md:pb-0">
+  return <div className="mt-5 pb-28 md:pb-0">
     <div className="mb-4 flex items-center gap-3">
       <b className="text-xs text-[#444]">Adet</b>
       <div className="flex h-9 items-center overflow-hidden rounded-md border border-[#E7E7E7] bg-white">
@@ -21,7 +21,7 @@ export function AddToCart({ productId, variantId, price }: { productId: string; 
       {done ? <Check size={17}/> : <ShoppingBag size={17}/>}
       {done ? "Sepete eklendi" : "Sepete Ekle"}
     </button>
-    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-[#E5E5E5] bg-white/95 px-3 py-3 pb-[calc(env(safe-area-inset-bottom)+12px)] backdrop-blur md:hidden"><b className="flex-1 text-[18px] font-extrabold text-[#E8751C]">{money(price)}</b><button type="button" onClick={() => { add({ productId, variantId, quantity }); setDone(true); }} className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#F27A1A] text-[15px] font-extrabold text-white active:scale-[.99]"><ShoppingBag size={18}/> Sepete Ekle</button></div>
+    <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-[60] flex items-center gap-3 border-t border-[#E5E5E5] bg-white px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,.08)] md:hidden"><b className="flex-1 text-[18px] font-extrabold text-[#E8751C]">{money(price)}</b><button type="button" onClick={() => { add({ productId, variantId, quantity }); setDone(true); }} className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#F27A1A] text-[15px] font-extrabold text-white active:scale-[.99]"><ShoppingBag size={18}/> Sepete Ekle</button></div>
     {done && <p role="status" className="mt-2 text-center text-[11px] font-medium text-[#17865A]">Ürün sepetine eklendi.</p>}
   </div>;
 }
