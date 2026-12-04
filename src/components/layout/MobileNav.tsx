@@ -16,9 +16,11 @@ const links = [
 export function MobileNav() {
   const pathname = usePathname();
   const explore = pathname.startsWith("/kesfet");
+  const accountArea = ["/hesabim", "/siparislerim", "/favoriler", "/satis-yap", "/adreslerim", "/ayarlar"].some((p) => pathname === p || pathname.startsWith(p + "/")) || pathname.startsWith("/siparis/");
   const [feedScrolling,setFeedScrolling]=useState(false);
   useEffect(()=>{const handler=(event:Event)=>setFeedScrolling(Boolean((event as CustomEvent<boolean>).detail));window.addEventListener("buldabul:feed-scroll",handler);return()=>window.removeEventListener("buldabul:feed-scroll",handler);},[]);
   const count = useCart((s) => s.items.reduce((a, b) => a + b.quantity, 0));
+  if (accountArea) return null;
   return <nav aria-label="Alt menü" className={"fixed inset-x-0 bottom-0 z-[70] border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-200 md:hidden " + (explore ? "border-white/10 bg-black/45 text-white" : "border-[#EEEEEE] bg-white/96 text-[#333]") + (explore && feedScrolling ? " translate-y-full" : " translate-y-0")}>
     <div className="grid h-[56px] grid-cols-5">
       {links.map(({ Icon, label, href }) => {
