@@ -21,10 +21,10 @@ type Sheet = "product" | "comments" | "share" | "login" | "search" | null;
 export default function KesfetPage() {
   const feedRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
-  const tapRef = useRef<number>(0);
   const [muted, setMuted] = useState(true);
   const [feed, setFeed] = useState<"following"|"for-you">("for-you");
   const [playing, setPlaying] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [liked, setLiked] = useState<string[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
   const [following, setFollowing] = useState<number[]>([]);
@@ -113,7 +113,7 @@ export default function KesfetPage() {
         const isActive=activeId===clip.id;
         return <article key={clip.id} className="relative h-full min-h-full snap-start snap-always overflow-hidden bg-[#171717]">
           <Image src={clip.poster} alt="" fill priority={index===0} sizes="100vw" className="absolute inset-0 z-0 object-cover"/>
-          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full object-cover" src={clip.video} poster={clip.poster} muted={muted} loop playsInline preload={index===0?"auto":index===1?"metadata":"none"} onCanPlay={()=>setLoading(old=>old.filter(x=>x!==clip.id))} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>toggleVideo(clip.id)} onDoubleClick={()=>setLiked(old=>old.includes(clip.id)?old:[...old,clip.id])}/>
+          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full object-cover" src={clip.video} poster={clip.poster} muted={muted} loop playsInline preload={index===0?"auto":index===1?"metadata":"none"} onCanPlay={()=>setLoading(old=>old.filter(x=>x!==clip.id))} onWaiting={()=>setLoading(old=>old.includes(clip.id)?old:[...old,clip.id])} onTimeUpdate={e=>{if(isActive&&e.currentTarget.duration)setProgress(e.currentTarget.currentTime/e.currentTarget.duration*100);}} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>toggleVideo(clip.id)} onDoubleClick={()=>setLiked(old=>old.includes(clip.id)?old:[...old,clip.id])}/>
           {loading.includes(clip.id)&&<div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-black/10"><div className="h-7 w-7 animate-spin rounded-full border-2 border-white/35 border-t-white"/></div>}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
@@ -146,7 +146,7 @@ export default function KesfetPage() {
               <button onClick={()=>addProduct(clip.product)} className={"flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[12px] font-bold text-white transition "+(added?"bg-[#168A59]":"bg-[#F27A1A]")}>{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button>
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-white/25"><div className="h-full w-1/3 bg-[#F27A1A]"/></div>
+          <div className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-white/25"><div className="h-full bg-[#F27A1A] transition-[width] duration-150" style={{width:progress+"%"}}/></div>
         </article>;
       })}
       <div className="flex min-h-full snap-start items-center justify-center bg-[#171717] px-8 text-center"><div><p className="text-lg font-bold">Şimdilik bu kadar</p><p className="mt-2 text-sm text-white/70">Yeni fenomen videoları çok yakında burada.</p><button onClick={()=>feedRef.current?.scrollTo({top:0,behavior:"smooth"})} className="mt-5 rounded-full bg-[#F27A1A] px-5 py-3 text-sm font-bold">Başa dön</button></div></div>
