@@ -1,13 +1,12 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const slides = [
-  { eyebrow: "BULDABUL BEAUTY", title: "Kendine iyi gelen\nseçkiler.", copy: "Fenomenlerin keşfettiği bakım favorileri.", action: "Bakım seçkisini keşfet", href: "/fenomenler", image: "/campaigns/beauty.svg" },
-  { eyebrow: "TARZINI YANSIT", title: "Her gününe\nyeni bir dokunuş.", copy: "Stilini tamamlayan özel parçalar.", action: "Moda ürünlerini gör", href: "/kategori/kadin", image: "/campaigns/style.svg" },
-  { eyebrow: "YAŞAM ALANIN", title: "Küçük detaylar,\ güzel değişimler.", copy: "Yaşam alanına karakter katan seçimler.", action: "Ev yaşamı seçkisi", href: "/kategori/ev-yasam", image: "/campaigns/living.svg" }
+  { eyebrow: "BULDABUL BEAUTY", title: "Kendine iyi gelen\nseçkiler.", copy: "Fenomenlerin keşfettiği bakım favorileri.", action: "Bakım seçkisini keşfet", href: "/fenomenler", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1800&q=85" },
+  { eyebrow: "TARZINI YANSIT", title: "Her gününe\nyeni bir dokunuş.", copy: "Stilini tamamlayan özel parçalar.", action: "Moda ürünlerini gör", href: "/kategori/kadin", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85" },
+  { eyebrow: "YAŞAM ALANIN", title: "Küçük detaylar,\ güzel değişimler.", copy: "Yaşam alanına karakter katan seçimler.", action: "Ev yaşamı seçkisi", href: "/kategori/ev-yasam", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85" }
 ];
 
 export function CampaignCarousel() {
@@ -22,7 +21,7 @@ export function CampaignCarousel() {
   return <section onTouchStart={(e) => setTouchStart(e.touches[0].clientX)} onTouchEnd={(e) => { if (touchStart === null) return; const delta = e.changedTouches[0].clientX - touchStart; if (Math.abs(delta) > 40) setActive((v) => (v + (delta < 0 ? 1 : slides.length - 1)) % slides.length); setTouchStart(null); }} onMouseDown={(e) => setTouchStart(e.clientX)} onMouseUp={(e) => { if (touchStart === null) return; const delta = e.clientX - touchStart; if (Math.abs(delta) > 50) setActive((v) => (v + (delta < 0 ? 1 : slides.length - 1)) % slides.length); setTouchStart(null); }} className="relative overflow-hidden rounded-[14px] bg-[#F4E3D3]" aria-label="Kaydırılabilir kampanyalar">
     <div className="relative aspect-[2.35/1] min-h-[150px] max-h-[190px] w-full sm:aspect-[2.6/1] sm:min-h-[240px] sm:max-h-[300px]">
       {slides.map((slide, index) => <div key={slide.eyebrow} aria-hidden={index !== active} className={"absolute inset-0 transition-opacity duration-700 ease-out " + (index === active ? "opacity-100" : "pointer-events-none opacity-0")}>
-        <Image src={slide.image} alt="" fill priority={index === 0} sizes="(max-width:768px) 100vw, 1200px" className="object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${slide.image}")` }} />
         <div className="absolute inset-0 flex flex-col items-start justify-center px-4 py-4 text-[#35271D] sm:px-10 md:px-14">
           <span className="text-[9px] font-bold tracking-[.16em] text-[#B75C24] sm:text-xs">{slide.eyebrow}</span>
           <h1 className="mt-1.5 whitespace-pre-line text-[20px] font-bold leading-[1.08] tracking-[-.035em] sm:text-4xl md:text-[46px]">{slide.title}</h1>
