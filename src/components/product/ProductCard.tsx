@@ -12,30 +12,31 @@ export function ProductCard({ product: p }: { product: Product }) {
   const toggle = useFavorites((s) => s.toggle);
   const seller = SellerRepo.byId(p.sellerId);
   const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
-  return <article className="product-card group min-w-0 overflow-hidden rounded-[9px] border border-[#EEEEEE] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#E2E2E2] hover:shadow-[0_7px_22px_rgba(0,0,0,.075)]">
-    <div className="relative aspect-[4/5] overflow-hidden bg-[#F6F6F6]">
+  const ribbon = discount > 0 ? "AVANTAJLI ÜRÜN" : p.badge ? "FENOMEN SEÇİMİ" : "BULDABUL SEÇKİSİ";
+  return <article className="product-card group min-w-0 overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#DADADA] hover:shadow-[0_7px_22px_rgba(0,0,0,.075)]">
+    <div className="relative aspect-[4/5] overflow-hidden bg-white">
       <Link href={"/urun/" + p.slug} aria-label={p.title} className="absolute inset-0">
-        <Image src={p.image} alt={p.title} fill sizes="(max-width:640px) 48vw,(max-width:1024px) 30vw,240px" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]" />
+        <Image src={p.image} alt={p.title} fill sizes="(max-width:640px) 48vw,(max-width:1024px) 30vw,240px" className="object-contain p-1.5 transition-transform duration-500 ease-out group-hover:scale-[1.035]" />
       </Link>
-      <button onClick={() => toggle(p.id)} aria-label={fav ? "Favorilerden çıkar" : "Favorilere ekle"} aria-pressed={fav} className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#555] shadow-[0_1px_5px_rgba(0,0,0,.12)] transition duration-200 hover:scale-105 active:scale-90">
-        <Heart size={17} strokeWidth={1.8} className={fav ? "fill-[#F27A1A] text-[#F27A1A]" : ""} />
+      <button onClick={() => toggle(p.id)} aria-label={fav ? "Favorilerden çıkar" : "Favorilere ekle"} aria-pressed={fav} className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#444] shadow-[0_2px_8px_rgba(0,0,0,.15)] transition duration-200 hover:scale-105 active:scale-90">
+        <Heart size={19} strokeWidth={1.8} className={fav ? "fill-[#F27A1A] text-[#F27A1A]" : ""} />
       </button>
-      {discount > 0 && <span className="absolute left-2 top-2 rounded-[3px] bg-[#E84C3D] px-1.5 py-1 text-[10px] font-bold text-white">%{discount}</span>}
-      {p.badge && <span className="absolute bottom-2 left-2 rounded-[3px] bg-white/95 px-2 py-1 text-[9px] font-bold text-[#B95718] shadow-sm">{p.badge}</span>}
+      {discount > 0 && <span className="absolute left-2 top-2 rounded-[4px] bg-[#E84C3D] px-2 py-1 text-[11px] font-bold text-white">%{discount}</span>}
+      <div className="absolute inset-x-0 bottom-0 flex h-[25px] items-center justify-center bg-gradient-to-r from-[#F27A1A] to-[#FFB21A] px-1 text-center text-[10px] font-extrabold tracking-[.01em] text-white sm:h-[28px] sm:text-[11px]">{ribbon}</div>
     </div>
     <div className="p-2.5 sm:p-3">
-      <Link href={"/magaza/" + (seller?.handle ?? "")} className="flex min-w-0 items-center gap-1 text-[11px] font-bold text-[#444] hover:text-brand">
+      <Link href={"/magaza/" + (seller?.handle ?? "")} className="flex min-w-0 items-center gap-1 text-[12px] font-bold text-[#333] hover:text-brand sm:text-[13px]">
         <span className="truncate">{seller?.name ?? "Buldabul seçkisi"}</span>
       </Link>
-      <Link href={"/urun/" + p.slug} className="mt-1 block min-h-[34px] text-[12px] leading-[17px] text-[#555] line-clamp-2 sm:text-[13px] sm:leading-[18px]">{p.title}</Link>
-      <div className="mt-1.5 flex items-center gap-1 text-[10px] text-[#777] sm:text-[11px]">
-        <Star size={12} className="fill-[#F5B900] text-[#F5B900]" /><b className="text-[#333]">{p.rating.toFixed(1)}</b><span>({p.reviewCount.toLocaleString("tr-TR")})</span>
+      <Link href={"/urun/" + p.slug} className="mt-1 block min-h-[38px] text-[13px] leading-[18px] text-[#4A4A4A] line-clamp-2 sm:text-[14px] sm:leading-5">{p.title}</Link>
+      <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[#666] sm:text-xs">
+        <Star size={14} className="fill-[#F5B900] text-[#F5B900]" /><b className="text-[#333]">{p.rating.toFixed(1)}</b><span>({p.reviewCount.toLocaleString("tr-TR")})</span>
       </div>
-      <div className="mt-2 flex min-h-[36px] flex-col justify-end">
-        {p.oldPrice && <span className="text-[10px] text-[#999] line-through">{money(p.oldPrice)}</span>}
+      <div className="mt-2 flex min-h-[39px] flex-col justify-end">
+        {p.oldPrice && <span className="text-[11px] text-[#999] line-through">{money(p.oldPrice)}</span>}
         <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-          <b className="text-[14px] font-extrabold tracking-[-.2px] text-[#E66F18] sm:text-[16px]">{money(p.price)}</b>
-          {discount >= 15 && <span className="text-[10px] font-bold text-[#15945C]">%{discount} indirim</span>}
+          <b className="text-[16px] font-extrabold tracking-[-.2px] text-[#E66F18] sm:text-[17px]">{money(p.price)}</b>
+          {discount >= 15 && <span className="text-[11px] font-bold text-[#15945C]">%{discount} indirim</span>}
         </div>
       </div>
     </div>
