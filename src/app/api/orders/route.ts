@@ -15,10 +15,10 @@ export async function GET() {
         o.shipping_total::float8 AS "shippingTotal", o.discount_total::float8 AS "discountTotal",
         o.grand_total::float8 AS "grandTotal", o.currency, o.created_at AS "createdAt",
         o.customer_note AS "customerNote",
-        jsonb_build_object(
+        CASE WHEN a.id IS NOT NULL THEN jsonb_build_object(
           'recipientName',a.recipient_name,'city',a.city,'district',a.district,
           'neighborhood',a.neighborhood,'addressLine',a.address_line
-        ) FILTER (WHERE a.id IS NOT NULL) AS address,
+        ) ELSE NULL END AS address,
         COALESCE((
           SELECT jsonb_agg(jsonb_build_object(
             'id',i.id::text,'title',i.product_title,'variant',i.variant_title,
