@@ -16,7 +16,7 @@ export async function GET() {
     FROM public.creator_stores s
     JOIN public.products p ON p.store_id = s.id
     LEFT JOIN LATERAL (SELECT url FROM public.product_media WHERE product_id=p.id AND media_type='image' ORDER BY sort_order LIMIT 1) pm ON true
-    LEFT JOIN LATERAL (SELECT stock_quantity FROM public.product_variants WHERE product_id=p.id AND is_active=true ORDER BY created_at LIMIT 1) pv ON true
+    LEFT JOIN LATERAL (SELECT id, stock_quantity FROM public.product_variants WHERE product_id=p.id AND is_active=true ORDER BY created_at LIMIT 1) pv ON true
     WHERE s.owner_id = ${user.id} AND p.status = 'active'
     ORDER BY p.created_at DESC LIMIT 100
   `;
