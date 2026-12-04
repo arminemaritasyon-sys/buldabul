@@ -12,12 +12,12 @@ export async function GET() {
     SELECT p.id::text AS id, p.title, p.slug, p.description, p.price::float8 AS price,
       p.compare_at_price::float8 AS "compareAtPrice", p.status, p.total_sold AS sold,
       p.created_at AS "createdAt", COALESCE(pm.url, '') AS image,
-      COALESCE(pv.stock_quantity, 0) AS stock
+      pv.id::text AS "variantId", COALESCE(pv.stock_quantity, 0) AS stock
     FROM public.creator_stores s
     JOIN public.products p ON p.store_id = s.id
     LEFT JOIN LATERAL (SELECT url FROM public.product_media WHERE product_id=p.id AND media_type='image' ORDER BY sort_order LIMIT 1) pm ON true
     LEFT JOIN LATERAL (SELECT stock_quantity FROM public.product_variants WHERE product_id=p.id AND is_active=true ORDER BY created_at LIMIT 1) pv ON true
-    WHERE s.owner_id = ${user.id}
+    WHERE s.owner_id = ${user.id} AND p.status = 'active'
     ORDER BY p.created_at DESC LIMIT 100
   `;
   return NextResponse.json({ products: rows });
