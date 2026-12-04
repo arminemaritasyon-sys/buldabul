@@ -28,7 +28,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="relative mx-auto aspect-[4/4.7] max-h-[680px] overflow-hidden bg-[#F8F8F8] sm:rounded-xl">
           <Image src={product.image} alt={product.title} fill priority sizes="(max-width:768px) 100vw,55vw" className="object-contain p-3 sm:p-5"/>
           {discount > 0 && <span className="absolute left-4 top-4 rounded-full bg-[#E84C3D] px-3 py-2 text-[11px] font-extrabold text-white shadow-sm">%{discount} indirim</span>}
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/90 px-3 py-2 shadow-sm"><span className="h-2.5 w-2.5 rounded-full bg-[#F27A1A]"/><span className="h-2 w-2 rounded-full bg-[#BDBDBD]"/></div>
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/90 px-3 py-2 shadow-sm"><span className="h-2.5 w-2.5 rounded-full bg-[#F27A1A]"/></div>
         </div>
         <div className="flex items-center justify-center gap-2 border-b border-[#EEEEEE] bg-white py-3 text-[11px] text-[#777] sm:rounded-b-xl"><span className="flex items-center gap-1"><ShieldCheck size={14} className="text-[#168A59]"/> Güvenli alışveriş</span><span className="text-[#DDD]">|</span><span className="flex items-center gap-1"><Truck size={14} className="text-[#168A59]"/> Teslimat bilgisi ödeme adımında</span></div>
       </section>
