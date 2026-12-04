@@ -54,7 +54,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
 
 /* Account and profile flows: no sticky discovery chrome, bottom nav or reserved footer space. */
-body:has([data-immersive-account]) { padding-bottom: 0; }
+body:has([data-immersive-account]) { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
 html:has([data-immersive-account]) { scroll-behavior: auto; scroll-padding-top: 72px; }
 [data-immersive-account] { min-width: 0; overflow-x: clip; }
 [data-immersive-account] input,
