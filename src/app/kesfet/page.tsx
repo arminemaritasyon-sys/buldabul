@@ -26,6 +26,7 @@ export default function KesfetPage() {
   const productCardTouchY = useRef<number | null>(null);
   const playFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const videoTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resumeAfterSheetRef = useRef(false);
   const [showPlayFeedback, setShowPlayFeedback] = useState(false);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
@@ -109,6 +110,8 @@ export default function KesfetPage() {
     };
   },[sheet]);
 
+  useEffect(()=>{setProgress(0);},[activeId]);
+
   useEffect(()=>{
     const element=feedRef.current;
     if(!element) return;
@@ -119,6 +122,8 @@ export default function KesfetPage() {
     const previousBodyTouch=body.style.touchAction;
     const previousHtmlOverscroll=html.style.overscrollBehavior;
     if(sheet){
+      const activeVideo=videoRefs.current.get(activeId);
+      resumeAfterSheetRef.current=activeVideo?(!activeVideo.paused||activeVideo.readyState===0):true;
       element.style.overflowY="hidden";
       element.style.touchAction="none";
       body.style.overflow="hidden";
@@ -133,6 +138,11 @@ export default function KesfetPage() {
       body.style.touchAction=previousBodyTouch;
       html.style.overflow=previousHtmlOverflow;
       html.style.overscrollBehavior=previousHtmlOverscroll;
+      if(resumeAfterSheetRef.current){
+        const activeVideo=videoRefs.current.get(activeId);
+        if(activeVideo&&!offline)void activeVideo.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));
+        resumeAfterSheetRef.current=false;
+      }
     }
     return ()=>{
       element.style.overflowY="auto";
@@ -205,7 +215,7 @@ export default function KesfetPage() {
         const seller=sellers[clip.seller], isLiked=liked.includes(clip.id), isSaved=saved.includes(clip.id), isFollowing=following.includes(clip.seller);
         const isActive=activeId===clip.id;
         return <article key={clip.id} className="relative h-full min-h-full snap-start snap-always overflow-hidden bg-[#171717]">
-          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full bg-[#171717] object-cover" src={clip.video} muted={muted} loop playsInline preload={index===0?"auto":"metadata"} onCanPlay={e=>{setLoading(old=>old.filter(x=>x!==clip.id));if(isActive&&!offline)void e.currentTarget.play().catch(()=>{});}} onWaiting={()=>setLoading(old=>old.includes(clip.id)?old:[...old,clip.id])} onTimeUpdate={e=>{if(isActive&&e.currentTarget.duration)setProgress(e.currentTarget.currentTime/e.currentTarget.duration*100);}} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>handleVideoTap(clip.id)} onPlay={()=>{if(isActive)setPlaying(true);}} onPause={()=>{if(isActive)setPlaying(false);}}/>
+          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full bg-[#171717] object-cover" src={clip.video} muted={muted} loop playsInline preload={index===0?"auto":"metadata"} poster={clip.poster} onCanPlay={e=>{setLoading(old=>old.filter(x=>x!==clip.id));if(isActive&&!offline&&!sheet)void e.currentTarget.play().catch(()=>{});}} onWaiting={()=>setLoading(old=>old.includes(clip.id)?old:[...old,clip.id])} onTimeUpdate={e=>{if(isActive&&e.currentTarget.duration)setProgress(e.currentTarget.currentTime/e.currentTarget.duration*100);}} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>handleVideoTap(clip.id)} onPlay={()=>{if(isActive)setPlaying(true);}} onPause={()=>{if(isActive)setPlaying(false);}}/>
           {loading.includes(clip.id)&&<div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-black/10"><div className="h-7 w-7 animate-spin rounded-full border-2 border-white/35 border-t-white"/></div>}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
@@ -224,7 +234,8 @@ export default function KesfetPage() {
               <Link href={"/magaza/"+seller.handle} className="text-[14px] font-bold text-white [text-shadow:0_1px_4px_#000]">{seller.name}</Link><BadgeCheck size={15} className="fill-white text-[#F27A1A]"/>
               <button onClick={()=>setFollowing(old=>isFollowing?old.filter(x=>x!==clip.seller):[...old,clip.seller])} className="ml-1 min-h-7 rounded-full border border-white/80 px-2.5 text-[10px] font-semibold text-white shadow-sm">{isFollowing?"Takip ediliyor":"Takip et"}</button>
             </div>
-            <button onClick={()=>setShowCaptions(v=>!v)} aria-label="Altyazıları aç veya kapat" className={"ml-2 rounded border border-white/70 px-1.5 py-0.5 text-[9px] font-bold "+(showCaptions?"bg-white text-black":"text-white")}>CC</button>
+            {showCaptions&&<p className="mt-1 max-w-[min(72vw,320px)] text-[12px] leading-4 text-white [text-shadow:0_1px_5px_#000]">{clip.caption}</p>}
+            <button onClick={()=>setShowCaptions(v=>!v)} aria-label="Video açıklamasını aç veya kapat" className={"ml-2 rounded border border-white/70 px-1.5 py-0.5 text-[9px] font-bold "+(showCaptions?"bg-white text-black":"text-white")}>CC</button>
           </section>
 
           <div className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-white/25"><div className="h-full bg-[#F27A1A] transition-[width] duration-150" style={{width:progress+"%"}}/></div>
