@@ -217,7 +217,6 @@ export default function KesfetPage() {
   const addProduct=(productIndex:number)=>{
     const p=products[productIndex]; const variant=p.variants.find(v=>v.size===selectedSize&&v.color===selectedColor)??p.variants[0];
     addToCart({productId:p.id,variantId:variant.id,quantity:1}); setAdded(true);
-    window.setTimeout(()=>setAdded(false),1400);
   };
   const share=async()=>{
     const url=typeof window!=="undefined"?window.location.origin+"/kesfet":"";
@@ -309,16 +308,18 @@ export default function KesfetPage() {
             </div>
           </div>
           <div className="px-1 pt-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-[9px] font-semibold uppercase tracking-[1.2px] text-[#999]">ÖNE ÇIKAN ÜRÜN</p>
-                <h3 className="mt-1 text-[15px] font-semibold leading-[1.25] tracking-[-.35px] text-[#171717]">{products[activeProduct].title}</h3>
-                <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-[#777]"><span className="text-[#E4A52B]">★</span><span className="font-semibold text-[#333]">{products[activeProduct].rating.toFixed(1)}</span><span>·</span><span>{compact(products[activeProduct].reviewCount)} değerlendirme</span></div>
-              </div>
-              <div className="shrink-0 rounded-xl bg-[#F7F7F5] px-2.5 py-1.5 text-right">
-                <p className="text-[10px] font-medium text-[#999]">Fiyat</p>
-                <p className="mt-0.5 text-[18px] font-bold tracking-[-.6px] text-[#171717]">{money(products[activeProduct].price)}</p>
-                {products[activeProduct].oldPrice&&<div className="mt-1 flex items-center justify-end gap-1.5"><del className="text-[10px] text-[#999]">{money(products[activeProduct].oldPrice!)}</del><span className="rounded-full bg-[#FFE9E8] px-1.5 py-0.5 text-[9px] font-bold text-[#E34A4A]">%{Math.round((1-products[activeProduct].price/products[activeProduct].oldPrice!)*100)}</span></div>}
+            <div className="rounded-2xl border border-[#F3D8C5] bg-[#FFF8F2] p-3">
+              <div className="mb-2 inline-flex rounded-full bg-[#FCE7D8] px-2.5 py-1 text-[9px] font-bold tracking-[.7px] text-[#C85A16]">ÖNE ÇIKAN ÜRÜN</div>
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-[15px] font-semibold leading-[1.25] tracking-[-.35px] text-[#171717]">{products[activeProduct].title}</h3>
+                  <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-[#777]"><span className="text-[#E4A52B]">★</span><span className="font-semibold text-[#333]">{products[activeProduct].rating.toFixed(1)}</span><span>·</span><span>{compact(products[activeProduct].reviewCount)} değerlendirme</span></div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-[10px] font-medium text-[#999]">Fiyat</p>
+                  <p className="mt-0.5 text-[18px] font-bold tracking-[-.6px] text-[#171717]">{money(products[activeProduct].price)}</p>
+                  {products[activeProduct].oldPrice&&<div className="mt-1 flex items-center justify-end gap-1.5"><del className="text-[10px] text-[#999]">{money(products[activeProduct].oldPrice!)}</del><span className="rounded-full bg-[#FFE9E8] px-1.5 py-0.5 text-[9px] font-bold text-[#E34A4A]">%{Math.round((1-products[activeProduct].price/products[activeProduct].oldPrice!)*100)}</span></div>}
+                </div>
               </div>
             </div>
             <div className="my-3 h-px bg-[#EEEEEB]"/>
@@ -332,7 +333,7 @@ export default function KesfetPage() {
                 <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(s=><button key={s} onClick={()=>setSelectedSize(s)} className={"flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-[10px] transition "+(selectedSize===s?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{s}</button>)}</div>
               </div>
             </div>
-            <div className="mt-3 flex items-center gap-2"><button onClick={()=>addProduct(activeProduct)} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#171717] text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(0,0,0,.10)] transition active:scale-[.98]">{added?<><Check size={16}/> Sepete eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex h-[44px] items-center justify-center rounded-xl border border-[#E7E7E4] px-4 text-[10px] font-semibold text-[#262626]">Ürüne Git</Link></div>
+            <div className="mt-3 flex items-center gap-2"><button onClick={()=>addProduct(activeProduct)} className={"flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(0,0,0,.10)] transition active:scale-[.98] "+(added?"bg-[#E66B12]":"bg-[#F27A1A] hover:bg-[#E66B12]")}>{added?<><Check size={16}/> Sepete eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex h-[44px] items-center justify-center rounded-xl border border-[#E7E7E4] px-4 text-[10px] font-semibold text-[#262626]">Ürüne Git</Link></div>
           </div>
         </div>}
         {sheet==="comments"&&<div><div className="mb-4 space-y-3">{(comments[activeId]??[]).length===0?<p className="py-8 text-center text-sm text-[#888]">İlk yorumu sen yap.</p>:(comments[activeId]??[]).map((c,i)=><p key={i} className="rounded-xl bg-[#F6F6F6] px-3 py-3 text-sm">{c}</p>)}</div><div className="sticky bottom-[-1px] -mx-4 mt-2 flex shrink-0 items-center gap-2 border-t border-[#EEEEEE] bg-white px-4 pb-2 pt-3"><input value={comment} onChange={e=>setComment(e.target.value)} inputMode="text" autoComplete="off" placeholder="Yorumunu yaz..." className="h-11 min-w-0 flex-1 rounded-full bg-[#F4F4F4] px-4 text-base outline-none focus:ring-2 focus:ring-[#F27A1A]"/><button onClick={()=>{if(comment.trim()){setComments(old=>({...old,[activeId]:[...(old[activeId]??[]),comment.trim()]}));setComment("");}}} aria-label="Yorumu gönder" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F27A1A] text-white"><Send size={19}/></button></div></div>}
