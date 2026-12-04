@@ -37,6 +37,8 @@ export default function KesfetPage() {
   const [saved, setSaved] = useState<string[]>([]);
   const [following, setFollowing] = useState<number[]>([]);
   const [activeId, setActiveId] = useState(clips[0].id);
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
   const [sheet, setSheet] = useState<Sheet>(null);
   const [viewportMetrics,setViewportMetrics] = useState({height:0,top:0,bottom:0});
   const [activeProduct, setActiveProduct] = useState(0);
@@ -221,7 +223,7 @@ export default function KesfetPage() {
         const seller=sellers[clip.seller], isLiked=liked.includes(clip.id), isSaved=saved.includes(clip.id), isFollowing=following.includes(clip.seller);
         const isActive=activeId===clip.id;
         return <article key={clip.id} className="relative h-full min-h-full snap-start snap-always overflow-hidden bg-[#171717]">
-          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full bg-[#171717] object-cover" src={clip.video} muted={muted} loop playsInline preload={index===0?"auto":"metadata"} poster={clip.poster} onCanPlay={e=>{setLoading(old=>old.filter(x=>x!==clip.id));if(isActive&&!offline&&!sheet)void e.currentTarget.play().catch(()=>{});}} onWaiting={()=>setLoading(old=>old.includes(clip.id)?old:[...old,clip.id])} onTimeUpdate={e=>{if(isActive&&e.currentTarget.duration)setProgress(e.currentTarget.currentTime/e.currentTarget.duration*100);}} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>handleVideoTap(clip.id)} onPlay={()=>{if(isActive)setPlaying(true);}} onPause={()=>{if(isActive)setPlaying(false);}}/>
+          <video ref={el=>{if(el)videoRefs.current.set(clip.id,el);else videoRefs.current.delete(clip.id);}} data-clip-id={clip.id} className="absolute inset-0 z-[1] h-full w-full bg-[#171717] object-cover" src={clip.video} muted={muted} loop playsInline preload={index===0?"auto":"metadata"} poster={clip.poster} onCanPlay={e=>{setLoading(old=>old.filter(x=>x!==clip.id));if(isActive&&!offline&&!sheet)void e.currentTarget.play().catch(()=>{});}} onWaiting={()=>setLoading(old=>old.includes(clip.id)?old:[...old,clip.id])} onTimeUpdate={e=>{if(isActive&&e.currentTarget.duration)setProgress(e.currentTarget.currentTime/e.currentTarget.duration*100);}} onError={()=>{setVideoError(old=>[...old,clip.id]);setLoading(old=>old.filter(x=>x!==clip.id));}} onClick={()=>handleVideoTap(clip.id)} onPlay={()=>{if(activeIdRef.current===clip.id)setPlaying(true);}} onPause={()=>{if(activeIdRef.current===clip.id)setPlaying(false);}}/>
           {loading.includes(clip.id)&&<div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-black/10"><div className="h-7 w-7 animate-spin rounded-full border-2 border-white/35 border-t-white"/></div>}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
