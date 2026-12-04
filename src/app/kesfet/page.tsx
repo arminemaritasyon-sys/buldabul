@@ -296,11 +296,11 @@ export default function KesfetPage() {
 
     {sheet&&<div style={{top:viewportMetrics.top,bottom:viewportMetrics.bottom}} className="fixed inset-x-0 z-[120] flex items-end bg-black/60 overscroll-none touch-none" onTouchMove={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onWheel={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onClick={()=>setSheet(null)}>
       <section role="dialog" aria-modal="true" style={viewportMetrics.height?{maxHeight:`${Math.max(240,viewportMetrics.height-16)}px`}:undefined} className="relative z-[121] max-h-[calc(100%-72px-env(safe-area-inset-bottom))] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(28px+env(safe-area-inset-bottom))] pt-2.5 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()} onTouchStart={e=>{sheetTouchStartY.current=e.touches[0]?.clientY??null;}} onTouchEnd={e=>{const start=sheetTouchStartY.current;const end=e.changedTouches[0]?.clientY??start;sheetTouchStartY.current=null;if(start!==null&&end!==null&&end-start>85&&e.currentTarget.scrollTop<=2)setSheet(null);}}>
-        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#D8D8D8]"/>
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
+        <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[#D8D8D8]"/>
+        <div className="mb-2 flex items-center justify-between"><h2 className="text-[16px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
         {sheet==="product"&&<div className="pb-1">
-          <div className="overflow-hidden rounded-[26px] bg-[#F5F5F2]">
-            <div className="relative flex h-[190px] items-center justify-center">
+          <div className="overflow-hidden rounded-[18px] bg-[#F5F5F2]">
+            <div className="relative flex h-[118px] items-center justify-center">
               <Image src={products[activeProduct].image} alt={products[activeProduct].title} width={240} height={240} className="h-full w-full object-contain p-2"/>
               <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[9px] font-semibold tracking-wide text-[#454545] shadow-sm backdrop-blur">ÜRÜN</span>
               <button onClick={()=>setSaved(old=>old.includes(activeClip.id)?old.filter(x=>x!==activeClip.id):[...old,activeClip.id])} aria-label="Ürünü kaydet" className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#222] shadow-sm"><Bookmark size={17}/></button>
