@@ -55,14 +55,7 @@ export default async function Home() {
   catch (error) { console.error("[home] live catalog unavailable", error); unavailable = true; }
 
   return <div className="mx-auto min-h-[60vh] max-w-[1280px] space-y-5 px-3 pb-10 pt-5 sm:px-5 sm:pt-8">
-    <section className="flex items-end justify-between gap-3">
-      <div>
-        <p className="mb-1 text-[11px] font-bold tracking-[.12em] text-[#E8751C]">BULDABUL PAZARYERİ</p>
-        <h1 className="text-[23px] font-extrabold tracking-[-.6px] text-[#292929] sm:text-[28px]">Gerçek mağazalar, gerçek ürünler.</h1>
-        <p className="mt-1 text-sm text-[#777]">Üreticilerin ve içerik üreticilerinin ürünlerini keşfet.</p>
-      </div>
-      <Link href="/kesfet" className="shrink-0 text-xs font-bold text-[#E8751C]">Keşfet</Link>
-    </section>
+
 
 
     {stores.length>0&&<section className="rounded-2xl border border-[#EEEEEE] bg-white px-3 py-4 sm:px-5"><div className="mb-3 flex items-center justify-between"><div><p className="text-[10px] font-bold tracking-[.12em] text-[#E8751C]">MAĞAZALARI KEŞFET</p><h2 className="mt-1 text-base font-extrabold text-[#292929]">Öne çıkan satıcılar</h2></div><Link href="/fenomenler" className="text-xs font-bold text-[#E8751C]">Tümünü gör</Link></div><div className="flex gap-4 overflow-x-auto pb-1 scrollbar-hide">{stores.map(store=><Link key={store.id} href={"/magaza/"+store.handle} className="w-[76px] shrink-0 text-center sm:w-[88px]"><div className="mx-auto h-[76px] w-[76px] rounded-full bg-gradient-to-tr from-[#F27A1A] via-[#F8B65C] to-[#E85C38] p-[3px] sm:h-[88px] sm:w-[88px]"><div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#F6F6F6]">{store.avatar?<img src={store.avatar} alt={store.name} className="h-full w-full object-cover"/>:<Store size={26} className="text-[#999]"/>}</div></div><p className="mt-2 truncate text-xs font-bold text-[#333]">{store.name}</p><p className="mt-0.5 truncate text-[10px] text-[#888]">{store.category||"Mağaza"}</p></Link>)}</div></section>}
