@@ -1,1 +1,25 @@
-"use client";import{useState}from"react";import{useCart}from"@/store/cart";export function AddToCart({productId,variantId}:{productId:string;variantId:string}){const add=useCart(s=>s.add);const[qty,setQty]=useState(1);const[done,setDone]=useState(false);return <div className="mt-6"><div className="flex items-center gap-3 mb-4"><b>Adet</b><button className="border rounded px-3 py-2" onClick={()=>setQty(Math.max(1,qty-1))}>−</button>{qty}<button className="border rounded px-3 py-2" onClick={()=>setQty(Math.min(10,qty+1))}>+</button></div><button onClick={()=>{add({productId,variantId,quantity:qty});setDone(true)}} className="w-full bg-brand text-white rounded-lg py-4 font-bold">{done?"Sepete eklendi":"Sepete Ekle"}</button>{done&&<p role="status" className="text-success text-xs mt-2">Ürün sepetine eklendi.</p>}</div>}
+"use client";
+import { useState } from "react";
+import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { useCart } from "@/store/cart";
+
+export function AddToCart({ productId, variantId }: { productId: string; variantId: string }) {
+  const add = useCart((s) => s.add);
+  const [quantity, setQuantity] = useState(1);
+  const [done, setDone] = useState(false);
+  return <div className="mt-5">
+    <div className="mb-4 flex items-center gap-3">
+      <b className="text-xs text-[#444]">Adet</b>
+      <div className="flex h-9 items-center overflow-hidden rounded-md border border-[#E7E7E7] bg-white">
+        <button type="button" aria-label="Adedi azalt" onClick={() => { setQuantity((v) => Math.max(1, v - 1)); setDone(false); }} className="flex h-full w-9 items-center justify-center text-[#555] transition hover:bg-[#F7F7F7] active:bg-[#EFEFEF]"><Minus size={14}/></button>
+        <span className="min-w-8 text-center text-xs font-bold tabular-nums">{quantity}</span>
+        <button type="button" aria-label="Adedi artır" onClick={() => { setQuantity((v) => Math.min(10, v + 1)); setDone(false); }} className="flex h-full w-9 items-center justify-center text-[#555] transition hover:bg-[#F7F7F7] active:bg-[#EFEFEF]"><Plus size={14}/></button>
+      </div>
+    </div>
+    <button type="button" onClick={() => { add({ productId, variantId, quantity }); setDone(true); }} className={"flex w-full items-center justify-center gap-2 rounded-md py-3.5 text-sm font-bold text-white transition duration-200 active:scale-[.99] " + (done ? "bg-[#17865A]" : "bg-[#F27A1A] hover:bg-[#E06A0D]")}>
+      {done ? <Check size={17}/> : <ShoppingBag size={17}/>}
+      {done ? "Sepete eklendi" : "Sepete Ekle"}
+    </button>
+    {done && <p role="status" className="mt-2 text-center text-[11px] font-medium text-[#17865A]">Ürün sepetine eklendi.</p>}
+  </div>;
+}
