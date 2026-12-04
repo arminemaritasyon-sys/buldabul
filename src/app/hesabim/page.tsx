@@ -99,7 +99,7 @@ export default function AccountPage(){
       const r=await fetch("/api/me/avatar-instagram",{method:"POST"});
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||"Instagram profil fotoğrafı alınamadı.");
-      const response=await fetch(d.imageUrl);
+      const response=await fetch(d.imageDataUrl);
       if(!response.ok)throw new Error("Instagram fotoğrafına şu anda erişilemiyor. Telefonundan fotoğraf yükleyebilirsin.");
       const blob=await response.blob();
       const file=new File([blob],"instagram-profile.jpg",{type:blob.type||"image/jpeg"});
