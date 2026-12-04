@@ -12,7 +12,8 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const count = useCart((s) => s.items.reduce((n, i) => n + i.quantity, 0));
   if (pathname.startsWith("/kesfet")) return null;
-  const hideDiscoveryChrome = pathname.startsWith("/magaza/") || pathname.startsWith("/satici/") || pathname.startsWith("/fenomenler") || pathname.startsWith("/urun/") || pathname.startsWith("/sepet") || pathname.startsWith("/favoriler") || pathname.startsWith("/kesfet");
+  const accountArea = ["/hesabim", "/siparislerim", "/favoriler", "/satis-yap", "/adreslerim", "/ayarlar"].some((p) => pathname === p || pathname.startsWith(p + "/")) || pathname.startsWith("/siparis/");
+  const hideDiscoveryChrome = accountArea || pathname.startsWith("/magaza/") || pathname.startsWith("/satici/") || pathname.startsWith("/fenomenler") || pathname.startsWith("/urun/") || pathname.startsWith("/sepet") || pathname.startsWith("/kesfet");
   const close = () => setMenuOpen(false);
   return <>
     <header className="sticky top-0 z-40 border-b border-[#EEEEEE] bg-white">
