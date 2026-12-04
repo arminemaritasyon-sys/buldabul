@@ -31,7 +31,22 @@ export async function GET() {
       (SELECT count(*)::int FROM public.products pr JOIN public.creator_stores s ON s.id = pr.store_id WHERE s.owner_id = p.id AND pr.status = 'active') AS products
     FROM public.profiles p WHERE p.id = ${user.id} LIMIT 1
   `;
-  return NextResponse.json({ user: { id: user.id, name: user.name, email }, profile: rows[0] });
+  const videos = await sql`
+    SELECT id::text AS id, video_url AS "videoUrl", poster_url AS "posterUrl", caption,
+      view_count AS "viewCount", like_count AS "likeCount"
+    FROM public.creator_videos
+    WHERE creator_id = ${user.id} AND status = 'published'
+    ORDER BY published_at DESC NULLS LAST, created_at DESC LIMIT 60
+  `;
+  const products = await sql`
+    SELECT p.id::text AS id, p.slug, p.title, p.price::float8 AS price,
+      (SELECT pm.url FROM public.product_media pm WHERE pm.product_id = p.id AND pm.media_type = 'image' ORDER BY pm.sort_order LIMIT 1) AS image
+    FROM public.products p
+    JOIN public.creator_stores s ON s.id = p.store_id AND s.owner_id = ${user.id}
+    WHERE p.status = 'active'
+    ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC LIMIT 60
+  `;
+  return NextResponse.json({ user: { id: user.id, name: user.name, email }, profile: rows[0], videos, products });
 }
 
 export async function PATCH(request: Request) {
