@@ -18,7 +18,7 @@ export function ProductCard({ product: p }: { product: Product }) {
   return <article className="product-card group min-w-0 overflow-hidden rounded-[10px] border border-[#ECECEC] bg-white transition duration-200 hover:border-[#DADADA] hover:shadow-[0_5px_18px_rgba(0,0,0,.055)]">
     <div className="relative aspect-[4/5] overflow-hidden bg-white">
       <Link href={"/urun/" + p.slug} aria-label={p.title} className="absolute inset-0">
-        <Image src={p.image} alt={p.title} fill sizes="(max-width:640px) 48vw,(max-width:1024px) 30vw,240px" className="object-contain p-1 transition-transform duration-300 ease-out group-hover:scale-[1.025]" />
+        <Image src={p.image} alt={p.title} fill unoptimized sizes="(max-width:640px) 48vw,(max-width:1024px) 30vw,240px" className="object-contain p-1 transition-transform duration-300 ease-out group-hover:scale-[1.025]" />
       </Link>
       <button onClick={() => toggle(p.id)} aria-label={fav ? "Favorilerden çıkar" : "Favorilere ekle"} aria-pressed={fav} className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#444] shadow-[0_1px_5px_rgba(0,0,0,.12)] transition active:scale-90">
         <Heart size={18} strokeWidth={1.7} className={fav ? "fill-[#F27A1A] text-[#F27A1A]" : ""} />
