@@ -8,6 +8,7 @@ import { useCart } from "@/store/cart";
 
 export function Header() {
   const pathname = usePathname();
+  if (pathname.startsWith("/kesfet")) return null;
   const hideDiscoveryChrome = pathname.startsWith("/magaza/") || pathname.startsWith("/satici/") || pathname.startsWith("/fenomenler") || pathname.startsWith("/urun/") || pathname.startsWith("/sepet") || pathname.startsWith("/favoriler") || pathname.startsWith("/kesfet");
   const [q, setQ] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
