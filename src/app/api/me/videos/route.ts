@@ -2,6 +2,14 @@ import {NextResponse} from "next/server";
 import {auth} from "@/lib/auth/server";
 import {sql} from "@/lib/db";
 export const dynamic="force-dynamic";
+export async function GET(){
+ const {data}=await auth.getSession();const user=data?.user;if(!user)return NextResponse.json({error:"Giriş yapmalısın."},{status:401});
+ const stores=await sql`SELECT id FROM public.creator_stores WHERE owner_id=${user.id} AND status='active' LIMIT 1`;
+ if(!stores.length)return NextResponse.json({error:"Video yönetimi yalnızca aktif satıcı mağazalarında kullanılabilir."},{status:403});
+ const videos=await sql`SELECT id::text AS id,video_url AS "videoUrl",caption,status,view_count AS "viewCount",like_count AS "likeCount",published_at AS "publishedAt" FROM public.creator_videos WHERE creator_id=${user.id} ORDER BY created_at DESC LIMIT 50`;
+ return NextResponse.json({videos});
+}
+
 export async function POST(request:Request){
  const {data}=await auth.getSession();const user=data?.user;if(!user)return NextResponse.json({error:"Giriş yapmalısın."},{status:401});
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Video bilgileri okunamadı."},{status:400});}
