@@ -26,7 +26,7 @@ export function StoreFront({ seller, products }: { seller: Seller; products: Pro
     <div className="border-b border-[#EAEAEA] bg-white px-3 pb-3 pt-3 sm:px-5">
       <label className="flex h-[46px] items-center gap-2.5 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 focus-within:border-[#F27A1A]"><Search size={19} className="text-[#D97A32]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Mağazada ara" className="h-full min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#888]"/></label>
     </div>
-    <nav className="sticky top-[105px] z-20 flex h-[52px] items-stretch gap-7 overflow-x-auto border-b border-[#EAEAEA] bg-white px-4 scrollbar-hide sm:top-[104px] sm:px-6">
+    <nav className="sticky top-[54px] z-20 flex h-[52px] items-stretch gap-7 overflow-x-auto border-b border-[#EAEAEA] bg-white px-4 scrollbar-hide sm:top-[62px] sm:px-6">
       {["Ana Sayfa","Tüm Ürünler","Fırsat Ürünleri"].map(item=><button key={item} onClick={()=>setTab(item)} className={"relative shrink-0 text-[14px] font-semibold transition "+(tab===item?"text-[#E8751C]":"text-[#777]")}>{item}{tab===item&&<span className="absolute inset-x-0 bottom-0 h-[3px] rounded-t bg-[#F27A1A]"/>}</button>)}
     </nav>
     <div className="px-3 pt-5 sm:px-5">
