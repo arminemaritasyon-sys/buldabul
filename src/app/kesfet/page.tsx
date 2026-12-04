@@ -24,6 +24,8 @@ export default function KesfetPage() {
   const [isFeedScrolling, setIsFeedScrolling] = useState(false);
   const [loadedProductImage, setLoadedProductImage] = useState<number | null>(null);
   const productCardTouchY = useRef<number | null>(null);
+  const playFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showPlayFeedback, setShowPlayFeedback] = useState(false);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
   const [feed, setFeed] = useState<"following"|"for-you">("for-you");
@@ -126,8 +128,15 @@ export default function KesfetPage() {
   const toggleSound=()=>{ const next=!muted; const video=videoRefs.current.get(activeId); if(video){video.muted=next; if(!next) void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));} setMuted(next); };
   const toggleVideo=(id:string)=>{
     const video=videoRefs.current.get(id); if(!video)return;
-    if(video.paused){void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));}
-    else{video.pause();setPlaying(false);}
+    if(video.paused){
+      void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));
+      setShowPlayFeedback(true);
+      if(playFeedbackTimer.current)clearTimeout(playFeedbackTimer.current);
+      playFeedbackTimer.current=setTimeout(()=>setShowPlayFeedback(false),1000);
+    } else {
+      video.pause();setPlaying(false);setShowPlayFeedback(false);
+      if(playFeedbackTimer.current)clearTimeout(playFeedbackTimer.current);
+    }
   };
   const openProduct=(productIndex:number)=>{setActiveProduct(productIndex);setAdded(false);setSelectedSize("S");setSelectedColor("Siyah");setSheet("product");};
   const addProduct=(productIndex:number)=>{
@@ -165,7 +174,7 @@ export default function KesfetPage() {
           {loading.includes(clip.id)&&<div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-black/10"><div className="h-7 w-7 animate-spin rounded-full border-2 border-white/35 border-t-white"/></div>}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
-          {isActive&&<button onClick={()=>toggleVideo(clip.id)} aria-label={playing?"Videoyu duraklat":"Videoyu oynat"} className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-white opacity-0 transition-opacity focus:opacity-100"><span className="sr-only">{playing?"Duraklat":"Oynat"}</span>{playing?<Pause size={28}/>:<Play size={28} fill="currentColor"/>}</button>}
+          {isActive&&<div className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white shadow-lg">{!playing?<Pause size={30} fill="currentColor"/>:showPlayFeedback?<Play size={30} fill="currentColor"/>:null}</div>}
           
           <div className="absolute right-2 z-30 flex flex-col items-center gap-3" style={{bottom:"132px"}}>
             <Link href={"/magaza/"+seller.handle} aria-label={seller.name+" profilini aç"} className="mb-1 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white shadow-lg"><Image src={seller.avatar} alt={seller.name} width={44} height={44} className="h-11 w-11 rounded-full object-cover"/></Link>
@@ -191,7 +200,7 @@ export default function KesfetPage() {
 
     <div
       className={"absolute inset-x-0 z-[55] px-3 transition-all duration-200 "+(isFeedScrolling?"translate-y-2 opacity-0":"translate-y-0 opacity-100")}
-      style={{bottom:"calc(12px + env(safe-area-inset-bottom))"}}
+      style={{bottom:"calc(2px + env(safe-area-inset-bottom))"}}
       onTouchStart={e=>{productCardTouchY.current=e.touches[0]?.clientY??null;}}
       onTouchMove={e=>{const y=e.touches[0]?.clientY;if(y==null||productCardTouchY.current==null)return;const delta=productCardTouchY.current-y;productCardTouchY.current=y;if(feedRef.current)feedRef.current.scrollTop+=delta;e.preventDefault();}}
       onTouchEnd={()=>{productCardTouchY.current=null;}}
@@ -220,7 +229,7 @@ export default function KesfetPage() {
           <div className="mt-4"><p className="text-[12px] font-bold">Beden</p><div className="mt-2 flex gap-2">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(s=><button key={s} onClick={()=>setSelectedSize(s)} className={"min-h-10 min-w-10 rounded-lg border px-3 text-[12px] "+(selectedSize===s?"border-[#F27A1A] bg-[#FFF5ED] font-bold":"border-[#E5E5E5]")}>{s}</button>)}</div></div>
           <div className="mt-5 grid grid-cols-2 gap-2"><button onClick={()=>addProduct(activeProduct)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F27A1A] text-[13px] font-bold text-white">{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex min-h-12 items-center justify-center rounded-xl border border-[#DDD] text-[13px] font-bold">Ürüne Git</Link></div>
         </div>}
-        {sheet==="comments"&&<div><div className="mb-4 space-y-3">{(comments[activeId]??[]).length===0?<p className="py-8 text-center text-sm text-[#888]">İlk yorumu sen yap.</p>:(comments[activeId]??[]).map((c,i)=><p key={i} className="rounded-xl bg-[#F6F6F6] px-3 py-3 text-sm">{c}</p>)}</div><div className="sticky bottom-[-1px] -mx-4 mt-2 flex gap-2 border-t border-[#EEEEEE] bg-white px-4 pb-2 pt-3"><input value={comment} onChange={e=>setComment(e.target.value)} placeholder="Yorumunu yaz..." className="h-11 min-w-0 flex-1 rounded-full bg-[#F4F4F4] px-4 text-sm outline-none focus:ring-2 focus:ring-[#F27A1A]"/><button onClick={()=>{if(comment.trim()){setComments(old=>({...old,[activeId]:[...(old[activeId]??[]),comment.trim()]}));setComment("");}}} aria-label="Yorumu gönder" className="h-11 rounded-full bg-[#F27A1A] px-4 text-sm font-bold text-white">Gönder</button></div></div>}
+        {sheet==="comments"&&<div><div className="mb-4 space-y-3">{(comments[activeId]??[]).length===0?<p className="py-8 text-center text-sm text-[#888]">İlk yorumu sen yap.</p>:(comments[activeId]??[]).map((c,i)=><p key={i} className="rounded-xl bg-[#F6F6F6] px-3 py-3 text-sm">{c}</p>)}</div><div className="sticky bottom-[-1px] -mx-4 mt-2 flex shrink-0 items-center gap-2 border-t border-[#EEEEEE] bg-white px-4 pb-2 pt-3"><input value={comment} onChange={e=>setComment(e.target.value)} inputMode="text" autoComplete="off" placeholder="Yorumunu yaz..." className="h-11 min-w-0 flex-1 rounded-full bg-[#F4F4F4] px-4 text-base outline-none focus:ring-2 focus:ring-[#F27A1A]"/><button onClick={()=>{if(comment.trim()){setComments(old=>({...old,[activeId]:[...(old[activeId]??[]),comment.trim()]}));setComment("");}}} aria-label="Yorumu gönder" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F27A1A] text-white"><Send size={19}/></button></div></div>}
         {sheet==="share"&&<button onClick={()=>{void navigator.clipboard?.writeText(window.location.href);setSheet(null);}} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#F27A1A] font-bold text-white">Linki kopyala</button>}
         {sheet==="search"&&<form action="/ara" className="flex gap-2"><input name="q" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Fenomen veya ürün ara" className="h-12 min-w-0 flex-1 rounded-xl bg-[#F5F5F5] px-3 outline-none focus:ring-2 focus:ring-[#F27A1A]"/><button className="h-12 rounded-xl bg-[#F27A1A] px-4 font-bold text-white">Ara</button></form>}
         {sheet==="login"&&<div><p className="mb-5 text-sm leading-6 text-[#666]">Fenomenleri takip etmek ve etkileşimlerini hesabında saklamak için giriş yap.</p><Link href="/giris" className="flex min-h-12 items-center justify-center rounded-xl bg-[#F27A1A] font-bold text-white">Giriş yap</Link></div>}
