@@ -1,46 +1,76 @@
-import Link from"next/link";
-import Image from"next/image";
-import{products,sellers,categories}from"@/data/mock";
-import{ProductGrid}from"@/components/product/ProductGrid";
-import{FlashDeals}from"@/components/home/FlashDeals";
-import{BadgePercent,Flame,TicketPercent,TrendingUp,ChevronRight,ArrowRight}from"lucide-react";
-import{imageUrl}from"@/lib/utils";
-const shortcuts=[{label:"Fırsat Ürünleri",href:"/kategori/firsatlar",Icon:BadgePercent},{label:"Flaş Ürünler",href:"/kategori/flas-urunler",Icon:Flame},{label:"Kuponlarım",href:"/kuponlar",Icon:TicketPercent},{label:"Çok Satanlar",href:"/kategori/cok-satanlar",Icon:TrendingUp}];
-export default function Home(){
- return <div className="max-w-[1280px] mx-auto px-3 md:px-5 py-4 md:py-6 space-y-7 md:space-y-10">
-  <section className="grid md:grid-cols-[1.7fr_1fr] gap-3">
-   <Link href="/fenomenler" className="relative min-h-[260px] md:min-h-[350px] overflow-hidden rounded-xl bg-[#F27A1A] text-white group">
-    <Image src={imageUrl("buldabul-campaign-fashion",1400,900)} alt="Buldabul'da sezonun seçili ürünleri" fill priority sizes="(max-width:768px) 100vw, 66vw" className="object-cover opacity-65 transition-transform duration-700 group-hover:scale-[1.03]"/>
-    <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/25 to-transparent"/>
-    <div className="absolute inset-0 flex flex-col justify-center p-6 md:p-10 max-w-2xl">
-     <span className="text-xs md:text-sm font-bold tracking-[.18em]">BULDABUL SEÇKİSİ</span>
-     <h1 className="mt-3 text-3xl md:text-5xl font-bold leading-[1.08]">Fenomenlerin<br/>favorileri burada.</h1>
-     <p className="mt-3 max-w-md text-sm md:text-base text-white/90">Sosyal medyada keşfet. Beğendiğin ürünleri tek yerde bul.</p>
-     <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#333]">Şimdi keşfet <ArrowRight size={17}/></span>
-    </div>
-    <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5"><i className="h-1.5 w-6 rounded-full bg-white"/><i className="h-1.5 w-1.5 rounded-full bg-white/60"/><i className="h-1.5 w-1.5 rounded-full bg-white/60"/></div>
-   </Link>
-   <div className="grid grid-cols-2 md:grid-cols-1 gap-3">
-    <Link href="/fenomenler" className="relative min-h-[145px] md:min-h-0 md:flex-1 overflow-hidden rounded-xl bg-[#FCE9D9] p-4 md:p-6 flex flex-col justify-between">
-     <div><p className="text-xs font-bold text-[#B9530D]">BULDABUL&apos;DA</p><h2 className="mt-1 text-lg md:text-2xl font-bold text-[#333]">Fenomen seçimi</h2></div><span className="flex items-center gap-1 text-sm font-semibold text-[#B9530D]">Keşfet <ChevronRight size={16}/></span>
-    </Link>
-    <Link href="/satis-yap" className="relative min-h-[145px] md:min-h-0 md:flex-1 overflow-hidden rounded-xl bg-[#292929] p-4 md:p-6 flex flex-col justify-between text-white">
-     <div><p className="text-xs font-bold text-[#FFB078]">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1 text-lg md:text-2xl font-bold">Mağazanı aç</h2></div><span className="flex items-center gap-1 text-sm font-semibold text-white">Başvur <ChevronRight size={16}/></span>
-    </Link>
-   </div>
-  </section>
-  <section className="rounded-xl bg-white p-4 md:p-5">
-   <div className="flex items-center justify-between mb-4"><h2 className="text-base md:text-lg font-bold">Hızlı keşfet</h2><Link href="/kategori/firsatlar" className="text-xs font-semibold text-brand">Tüm fırsatlar</Link></div>
-   <div className="grid grid-cols-4 gap-2 md:gap-5">{shortcuts.map(({label,href,Icon})=><Link key={label} href={href} className="flex flex-col items-center gap-2 text-center group"><span className="flex h-14 w-14 md:h-[68px] md:w-[68px] items-center justify-center rounded-full bg-[#FFF2E8] text-[#F27A1A] transition-colors group-hover:bg-[#FFE2CE]"><Icon size={24} strokeWidth={1.8}/></span><span className="text-[11px] md:text-sm font-semibold leading-tight">{label}</span></Link>)}</div>
-  </section>
-  <section>
-   <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold text-brand">SANA ÖZEL SEÇİMLER</p><h2 className="text-xl md:text-2xl font-bold">Kategoriler</h2></div><Link href="/kategori/kadin" className="flex items-center gap-1 text-sm font-semibold text-brand">Tüm kategoriler <ChevronRight size={16}/></Link></div>
-   <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">{categories.map((c,i)=><Link key={c.id} href={"/kategori/"+c.slug} className="shrink-0 rounded-full border border-[#EAEAEA] bg-white px-4 py-2.5 text-sm font-semibold transition-colors hover:border-brand hover:text-brand">{c.name}</Link>)}</div>
-  </section>
-  <FlashDeals items={products.slice(0,10)}/>
-  <section className="space-y-4"><div className="flex items-end justify-between"><div><p className="text-xs font-semibold text-brand">FENOMENLERİN SEÇTİKLERİ</p><h2 className="text-xl md:text-2xl font-bold">Fenomenleri keşfet</h2></div><Link href="/fenomenler" className="flex items-center gap-1 text-sm font-semibold text-brand">Tümünü gör <ChevronRight size={16}/></Link></div><div className="flex gap-4 overflow-x-auto pb-2">{sellers.slice(0,10).map(s=><Link key={s.id} href={"/magaza/"+s.handle} className="w-[76px] md:w-[88px] shrink-0 text-center"><div className="rounded-full border-2 border-[#F27A1A] p-[3px]"><Image src={s.avatar} alt={s.name} width={80} height={80} className="aspect-square rounded-full object-cover"/></div><p className="mt-2 truncate text-xs font-semibold">{s.name.split(" ")[0]}</p></Link>)}</div></section>
-  <section className="space-y-4"><div className="flex items-end justify-between"><div><p className="text-xs font-semibold text-brand">BUGÜNÜN FAVORİLERİ</p><h2 className="text-xl md:text-2xl font-bold">Çok satanlar</h2></div><Link href="/kategori/cok-satanlar" className="flex items-center gap-1 text-sm font-semibold text-brand">Hepsini gör <ChevronRight size={16}/></Link></div><ProductGrid items={[...products].sort((a,b)=>b.sold-a.sold).slice(0,10)}/></section>
-  <section className="space-y-4"><div><p className="text-xs font-semibold text-brand">YENİ KEŞİFLER</p><h2 className="text-xl md:text-2xl font-bold">Yeni gelenler</h2></div><ProductGrid items={products.slice(20,30)}/></section>
-  <section className="rounded-xl bg-[#292929] p-6 md:p-9 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-5"><div><p className="text-xs font-bold tracking-wider text-[#FFB078]">BULDABUL AİLESİNE KATIL</p><h2 className="mt-2 text-2xl md:text-3xl font-bold">Sen de mağazanı aç.</h2><p className="mt-2 text-sm text-white/70">Takipçilerinle buluşturmak istediğin ürünleri paylaş.</p></div><Link href="/satis-yap" className="inline-flex items-center gap-2 rounded-lg bg-[#F27A1A] px-5 py-3 text-sm font-bold text-white hover:bg-[#E06A0D]">Başvuru yap <ArrowRight size={17}/></Link></section>
- </div>
+import Image from "next/image";
+import Link from "next/link";
+import { products, sellers, categories } from "@/data/mock";
+import { ProductGrid } from "@/components/product/ProductGrid";
+import { FlashDeals } from "@/components/home/FlashDeals";
+import { CampaignCarousel } from "@/components/home/CampaignCarousel";
+import { ArrowRight, ChevronRight, BadgePercent, Flame, TrendingUp, TicketPercent } from "lucide-react";
+
+const shortcuts = [
+  { label: "Fırsatlar", href: "/kategori/firsatlar", Icon: BadgePercent },
+  { label: "Flaş ürünler", href: "/kategori/flas-urunler", Icon: Flame },
+  { label: "Kuponlar", href: "/kuponlar", Icon: TicketPercent },
+  { label: "Çok satanlar", href: "/kategori/cok-satanlar", Icon: TrendingUp }
+];
+
+function SectionHeading({ eyebrow, title, href, action = "Tümünü gör" }: { eyebrow?: string; title: string; href?: string; action?: string }) {
+  return <div className="mb-3 flex items-end justify-between gap-3 sm:mb-4">
+    <div>{eyebrow && <p className="mb-1 text-[10px] font-bold tracking-[.12em] text-[#E8751C] sm:text-[11px]">{eyebrow}</p>}<h2 className="text-[18px] font-extrabold tracking-[-.45px] text-[#292929] sm:text-[22px]">{title}</h2></div>
+    {href && <Link href={href} className="flex shrink-0 items-center gap-0.5 pb-0.5 text-[11px] font-bold text-[#E8751C] sm:text-[13px]">{action}<ChevronRight size={15}/></Link>}
+  </div>;
+}
+
+export default function Home() {
+  return <div className="mx-auto max-w-[1280px] space-y-6 px-2.5 pb-7 pt-3 sm:space-y-9 sm:px-5 sm:pt-5">
+    <CampaignCarousel />
+
+    <section className="grid grid-cols-4 gap-1 rounded-xl bg-white py-3 sm:gap-4 sm:py-4">
+      {shortcuts.map(({ label, href, Icon }) => <Link key={label} href={href} className="group flex min-w-0 flex-col items-center gap-1.5 text-center">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFF2E8] text-[#E8751C] transition duration-200 group-hover:bg-[#FFE4D2] group-active:scale-95 sm:h-[54px] sm:w-[54px]"><Icon size={21} strokeWidth={1.8}/></span>
+        <span className="text-[10px] font-semibold leading-tight text-[#444] sm:text-xs">{label}</span>
+      </Link>)}
+    </section>
+
+    <section>
+      <SectionHeading title="Kategorileri keşfet" href="/kategori/kadin" action="Tüm kategoriler"/>
+      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        {categories.map((c) => <Link key={c.id} href={"/kategori/" + c.slug} className="shrink-0 rounded-full border border-[#E9E9E9] bg-white px-3.5 py-2 text-[11px] font-semibold text-[#444] transition duration-200 hover:border-[#F27A1A] hover:bg-[#FFF8F3] hover:text-[#D96813] active:scale-[.97] sm:px-4 sm:text-xs">{c.name}</Link>)}
+      </div>
+    </section>
+
+    <FlashDeals items={products.slice(0, 10)}/>
+
+    <section>
+      <SectionHeading eyebrow="SOSYAL MEDYADAN BULDUN" title="Fenomenleri keşfet" href="/fenomenler"/>
+      <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide sm:gap-5">
+        {sellers.slice(0, 10).map((s) => <Link key={s.id} href={"/magaza/" + s.handle} className="group w-[66px] shrink-0 text-center sm:w-[82px]">
+          <div className="rounded-full border border-[#F27A1A] p-[2px] transition-transform duration-300 group-hover:scale-[1.04]"><Image src={s.avatar} alt={s.name} width={82} height={82} className="aspect-square rounded-full object-cover"/></div>
+          <p className="mt-1.5 truncate text-[10px] font-semibold text-[#444] sm:text-xs">{s.name.split(" ")[0]}</p>
+          <p className="mt-0.5 text-[9px] text-[#999] sm:text-[10px]">{s.followers} takipçi</p>
+        </Link>)}
+      </div>
+    </section>
+
+    <section>
+      <SectionHeading eyebrow="BUGÜN ÖNE ÇIKANLAR" title="Çok satanlar" href="/kategori/cok-satanlar"/>
+      <ProductGrid items={[...products].sort((a, b) => b.sold - a.sold).slice(0, 10)}/>
+    </section>
+
+    <section className="overflow-hidden rounded-xl bg-[#292929]">
+      <div className="flex flex-col justify-between gap-4 p-5 text-white sm:flex-row sm:items-center sm:px-8 sm:py-7">
+        <div><p className="text-[10px] font-bold tracking-[.14em] text-[#FFB078]">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1.5 text-xl font-extrabold tracking-[-.4px] sm:text-2xl">Takipçilerinle mağazanda buluş.</h2><p className="mt-1.5 text-xs text-white/70 sm:text-sm">Kendi seçkini oluştur, Buldabul'da satışa başla.</p></div>
+        <Link href="/satis-yap" className="inline-flex w-fit items-center gap-2 rounded-md bg-[#F27A1A] px-4 py-2.5 text-xs font-bold text-white transition duration-200 hover:bg-[#E06A0D] active:scale-[.98] sm:text-sm">Mağazanı aç <ArrowRight size={16}/></Link>
+      </div>
+    </section>
+
+    <section>
+      <SectionHeading eyebrow="YENİ GELENLER" title="Yeni keşifler" href="/kategori/yeni-gelenler"/>
+      <ProductGrid items={products.slice(20, 30)}/>
+    </section>
+
+    <section>
+      <SectionHeading eyebrow="FENOMENLERDEN SEÇKİLER" title="Onların favorileri" href="/fenomenler"/>
+      <ProductGrid items={products.slice(30, 38)}/>
+    </section>
+  </div>;
 }
