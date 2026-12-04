@@ -10,7 +10,7 @@ const links = [
   { Icon: Compass, label: "Keşfet", href: "/kesfet" },
   { Icon: Heart, label: "Favoriler", href: "/favoriler" },
   { Icon: ShoppingCart, label: "Sepetim", href: "/sepet" },
-  { Icon: UserRound, label: "Hesabım", href: "/giris" }
+  { Icon: UserRound, label: "Hesabım", href: "/hesabim" }
 ];
 
 export function MobileNav() {
