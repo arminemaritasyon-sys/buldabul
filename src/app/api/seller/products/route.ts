@@ -75,3 +75,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Ürün kaydedilemedi. Bilgileri kontrol edip tekrar dene." }, { status: 500 });
   }
 }
+
+export async function PATCH(request:Request){
+ const {data}=await auth.getSession();const user=data?.user;if(!user)return NextResponse.json({error:"Giriş yapmalısın."},{status:401});
+ let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Ürün bilgileri okunamadı."},{status:400});}
+ const id=String(body.productId||"");const price=Number(body.price);const stock=Number(body.stock);const compare=body.compareAtPrice===""||body.compareAtPrice===null?null:Number(body.compareAtPrice);const status=String(body.status||"active");
+ if(!/^[0-9a-f-]{36}$/i.test(id)||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0||stock>100000||!["active","archived"].includes(status)||(compare!==null&&(!Number.isFinite(compare)||compare<price)))return NextResponse.json({error:"Fiyat, stok veya ürün durumu geçersiz."},{status:400});
+ const rows=await sql`
+  UPDATE public.products p SET price=${price},compare_at_price=${compare},status=${status},updated_at=now()
+  WHERE p.id=${id}::uuid AND p.store_id IN (SELECT id FROM public.creator_stores WHERE owner_id=${user.id})
+  RETURNING p.id::text AS id
+ `;
+ if(!rows.length)return NextResponse.json({error:"Ürün bulunamadı."},{status:404});
+ await sql`UPDATE public.product_variants SET stock_quantity=${stock} WHERE product_id=${id}::uuid AND is_active=true`;
+ return NextResponse.json({message:"Ürün bilgileri güncellendi."});
+}
