@@ -81,7 +81,7 @@ export default function KesfetPage() {
   useEffect(()=>{
     const element=feedRef.current;
     if(!element) return;
-    if(sheet){element.style.overflowY="hidden";videoRefs.current.forEach(v=>v.pause());setPlaying(false);}
+    if(sheet){element.style.overflowY="hidden";videoRefs.current.forEach(v=>v.pause());}
     else element.style.overflowY="auto";
     return ()=>{element.style.overflowY="auto";};
   },[sheet]);
