@@ -22,7 +22,7 @@ export default function Home(){
    </Link>
    <div className="grid grid-cols-2 md:grid-cols-1 gap-3">
     <Link href="/fenomenler" className="relative min-h-[145px] md:min-h-0 md:flex-1 overflow-hidden rounded-xl bg-[#FCE9D9] p-4 md:p-6 flex flex-col justify-between">
-     <div><p className="text-xs font-bold text-[#B9530D]">BULDABUL'DA</p><h2 className="mt-1 text-lg md:text-2xl font-bold text-[#333]">Fenomen seçimi</h2></div><span className="flex items-center gap-1 text-sm font-semibold text-[#B9530D]">Keşfet <ChevronRight size={16}/></span>
+     <div><p className="text-xs font-bold text-[#B9530D]">BULDABUL&apos;DA</p><h2 className="mt-1 text-lg md:text-2xl font-bold text-[#333]">Fenomen seçimi</h2></div><span className="flex items-center gap-1 text-sm font-semibold text-[#B9530D]">Keşfet <ChevronRight size={16}/></span>
     </Link>
     <Link href="/satis-yap" className="relative min-h-[145px] md:min-h-0 md:flex-1 overflow-hidden rounded-xl bg-[#292929] p-4 md:p-6 flex flex-col justify-between text-white">
      <div><p className="text-xs font-bold text-[#FFB078]">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1 text-lg md:text-2xl font-bold">Mağazanı aç</h2></div><span className="flex items-center gap-1 text-sm font-semibold text-white">Başvur <ChevronRight size={16}/></span>
