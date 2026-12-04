@@ -1,63 +1,84 @@
-import Image from "next/image";
 import Link from "next/link";
-import { products, sellers } from "@/data/mock";
+import { sql } from "@/lib/db";
 import { ProductGrid } from "@/components/product/ProductGrid";
-import { FlashDeals } from "@/components/home/FlashDeals";
-import { CampaignCarousel } from "@/components/home/CampaignCarousel";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import type { Product } from "@/types";
 
-function SectionHeading({ eyebrow, title, href, action = "Tümünü gör" }: { eyebrow?: string; title: string; href?: string; action?: string }) {
-  return <div className="mb-3 flex items-end justify-between gap-3 sm:mb-4">
-    <div>{eyebrow && <p className="mb-1 text-[11px] font-bold tracking-[.1em] text-[#E8751C] sm:text-xs">{eyebrow}</p>}<h2 className="text-[20px] font-extrabold tracking-[-.45px] text-[#292929] sm:text-[23px]">{title}</h2></div>
-    {href && <Link href={href} className="flex shrink-0 items-center gap-0.5 pb-0.5 text-xs font-bold text-[#E8751C] sm:text-sm">{action}<ChevronRight size={16}/></Link>}
-  </div>;
+export const dynamic = "force-dynamic";
+
+async function getLiveProducts(): Promise<Product[]> {
+  const rows = await sql`
+    SELECT p.id::text AS id, p.slug, p.title, COALESCE(p.description, '') AS description,
+      p.price::float8 AS price, p.compare_at_price::float8 AS "oldPrice",
+      p.average_rating::float8 AS rating, p.review_count AS "reviewCount",
+      p.total_sold AS sold, c.slug AS category, s.id::text AS "storeId",
+      s.name AS "storeName", s.handle AS "storeHandle",
+      (SELECT pm.url FROM public.product_media pm
+        WHERE pm.product_id = p.id AND pm.media_type = 'image'
+        ORDER BY pm.sort_order LIMIT 1) AS image,
+      COALESCE((SELECT json_agg(json_build_object(
+        'id', pv.id::text, 'color', COALESCE(pv.color, 'Standart'),
+        'size', COALESCE(pv.size, 'Standart'), 'stock', pv.stock_quantity
+      ) ORDER BY pv.created_at)
+      FROM public.product_variants pv
+      WHERE pv.product_id = p.id AND pv.is_active = true AND pv.stock_quantity > 0), '[]'::json) AS variants
+    FROM public.products p
+    JOIN public.creator_stores s ON s.id = p.store_id AND s.status = 'active'
+    LEFT JOIN public.categories c ON c.id = p.category_id AND c.is_active = true
+    WHERE p.status = 'active'
+      AND EXISTS (SELECT 1 FROM public.product_media pm
+        WHERE pm.product_id = p.id AND pm.media_type = 'image' AND pm.url <> '')
+      AND EXISTS (SELECT 1 FROM public.product_variants pv
+        WHERE pv.product_id = p.id AND pv.is_active = true AND pv.stock_quantity > 0)
+    ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
+    LIMIT 24
+  `;
+  return rows.map((row: any) => ({
+    id: row.id, slug: row.slug, title: row.title, description: row.description,
+    sellerId: row.storeId, sellerName: row.storeName, sellerHandle: row.storeHandle,
+    category: row.category ?? "", price: Number(row.price),
+    oldPrice: row.oldPrice == null ? undefined : Number(row.oldPrice),
+    rating: Number(row.rating ?? 0), reviewCount: Number(row.reviewCount ?? 0),
+    image: row.image, variants: row.variants ?? [], reviews: [],
+    sold: Number(row.sold ?? 0), merchantName: row.storeName, merchantUrl: "",
+    source: "creator", sourceUpdatedAt: new Date().toISOString(),
+    availability: "in_stock"
+  }));
 }
 
-function InfluencerStories() {
-  return <section className="rounded-xl bg-white px-3 py-3.5 sm:px-4">
-    <div className="mb-3 flex items-center justify-between">
-      <h2 className="text-[16px] font-extrabold tracking-[-.25px] text-[#292929] sm:text-lg">Fenomen mağazaları</h2>
-      <Link href="/fenomenler" className="text-xs font-bold text-[#E8751C] sm:text-sm">Tümünü gör</Link>
-    </div>
-    <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-1 scrollbar-hide sm:gap-5">
-      {sellers.slice(0, 12).map((s, i) => <Link key={s.id} href={"/magaza/" + s.handle} className="group w-[66px] shrink-0 snap-start text-center sm:w-[78px]">
-        <div className="relative mx-auto h-[64px] w-[64px] shrink-0 rounded-full bg-gradient-to-tr from-[#F27A1A] via-[#F7B34D] to-[#E85C38] p-[2.5px] transition-transform duration-200 group-active:scale-95 sm:h-[76px] sm:w-[76px]">
-          <div className="h-full w-full rounded-full bg-white p-[2px]"><Image src={s.avatar} alt={s.name} width={76} height={76} className="h-full w-full rounded-full object-cover"/></div>
-          {i === 0 && <span className="absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-white bg-[#F27A1A]"/>}
-        </div>
-        <p className="mt-1.5 truncate text-[12px] font-semibold text-[#333] sm:text-[13px]">{s.name.split(" ")[0]}</p>
-      </Link>)}
-    </div>
-  </section>;
-}
+export default async function Home() {
+  let products: Product[] = [];
+  let unavailable = false;
+  try { products = await getLiveProducts(); }
+  catch (error) { console.error("[home] live catalog unavailable", error); unavailable = true; }
 
-export default function Home() {
-  return <div className="mx-auto max-w-[1280px] space-y-5 px-2.5 pb-7 pt-2.5 sm:space-y-8 sm:px-5 sm:pt-4">
-    <CampaignCarousel />
-    <InfluencerStories />
-
-    <FlashDeals items={products.slice(0, 10)}/>
-
-    <section>
-      <SectionHeading eyebrow="TOPLULUĞUN FAVORİLERİ" title="Fenomenlerden çok satanlar" href="/kategori/cok-satanlar"/>
-      <ProductGrid items={[...products].sort((a, b) => b.sold - a.sold).slice(0, 10)}/>
-    </section>
-
-    <section className="overflow-hidden rounded-xl bg-[#292929]">
-      <div className="flex flex-col justify-between gap-4 p-5 text-white sm:flex-row sm:items-center sm:px-8 sm:py-7">
-        <div><p className="text-[11px] font-bold tracking-[.14em] text-[#FFB078] sm:text-xs">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1.5 text-xl font-extrabold tracking-[-.4px] sm:text-2xl">Kendi mağazanı Buldabul’da aç.</h2><p className="mt-1.5 text-sm text-white/70">Ürünlerini tek bir pazaryerinde sergile, takipçilerinle ve yeni müşterilerle buluş.</p></div>
-        <Link href="/satis-yap" className="inline-flex w-fit items-center gap-2 rounded-md bg-[#F27A1A] px-4 py-3 text-sm font-bold text-white transition duration-200 hover:bg-[#E06A0D] active:scale-[.98]">Mağazanı aç <ArrowRight size={16}/></Link>
+  return <div className="mx-auto min-h-[60vh] max-w-[1280px] space-y-5 px-3 pb-10 pt-5 sm:px-5 sm:pt-8">
+    <section className="flex items-end justify-between gap-3">
+      <div>
+        <p className="mb-1 text-[11px] font-bold tracking-[.12em] text-[#E8751C]">BULDABUL PAZARYERİ</p>
+        <h1 className="text-[23px] font-extrabold tracking-[-.6px] text-[#292929] sm:text-[28px]">Gerçek mağazalar, gerçek ürünler.</h1>
+        <p className="mt-1 text-sm text-[#777]">Üreticilerin ve içerik üreticilerinin ürünlerini keşfet.</p>
       </div>
+      <Link href="/kesfet" className="shrink-0 text-xs font-bold text-[#E8751C]">Keşfet</Link>
     </section>
 
-    <section>
-      <SectionHeading eyebrow="MAĞAZALARDAN YENİ" title="Yeni ürünler" href="/kategori/yeni-gelenler"/>
-      <ProductGrid items={products.slice(20, 30)}/>
-    </section>
-
-    <section>
-      <SectionHeading eyebrow="FENOMEN MAĞAZALARINDAN" title="Fenomenlerin favorileri" href="/fenomenler"/>
-      <ProductGrid items={products.slice(30, 38)}/>
-    </section>
+    {unavailable ? (
+      <section className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-[#EAEAEA] bg-white px-5 text-center">
+        <h2 className="text-lg font-bold text-[#292929]">Ürün kataloğuna şu anda ulaşılamıyor</h2>
+        <p className="mt-2 max-w-sm text-sm leading-6 text-[#777]">Veritabanı bağlantısı kontrol ediliyor. Lütfen biraz sonra tekrar dene.</p>
+      </section>
+    ) : products.length ? (
+      <section>
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <h2 className="text-lg font-extrabold text-[#292929]">Yayındaki ürünler</h2>
+          <span className="text-xs text-[#888]">{products.length} ürün</span>
+        </div>
+        <ProductGrid items={products}/>
+      </section>
+    ) : (
+      <section className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-[#DCDCDC] bg-white px-5 text-center">
+        <h2 className="text-lg font-bold text-[#292929]">Henüz yayında ürün yok</h2>
+        <p className="mt-2 max-w-sm text-sm leading-6 text-[#777]">Mağazalar ürünlerini yayınladığında burada gerçek ürünleri göreceksin. Demo içerik göstermiyoruz.</p>
+      </section>
+    )}
   </div>;
 }
