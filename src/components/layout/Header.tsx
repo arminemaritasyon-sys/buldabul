@@ -25,7 +25,7 @@ export function Header() {
         </form>}
         <nav className="ml-auto flex items-center gap-4 sm:gap-5">
           <Link href="/favoriler" aria-label="Favorilerim" className="hidden text-[#333] transition hover:text-brand sm:block"><Heart size={21} strokeWidth={1.8}/></Link>
-          <Link href="/giris" aria-label="Hesabım" className="hidden text-[#333] transition hover:text-brand sm:block"><UserRound size={21} strokeWidth={1.8}/></Link>
+          <Link href="/hesabim" aria-label="Hesabım" className="hidden text-[#333] transition hover:text-brand sm:block"><UserRound size={21} strokeWidth={1.8}/></Link>
           <Link href="/sepet" aria-label="Sepetim" className="relative text-[#333] transition hover:text-brand"><ShoppingCart size={23} strokeWidth={1.8}/>{count > 0 && <b className="absolute -right-2 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#F27A1A] px-1 text-[10px] text-white">{count}</b>}</Link>
         </nav>
       </div>
