@@ -12,7 +12,8 @@ const slides = [
 ];
 
 export function CampaignCarousel() {
-  const [active, setActive] = useState(0);\n  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [active, setActive] = useState(0);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
   useEffect(() => {
     const timer = window.setInterval(() => setActive((v) => (v + 1) % slides.length), 5600);
     return () => window.clearInterval(timer);
