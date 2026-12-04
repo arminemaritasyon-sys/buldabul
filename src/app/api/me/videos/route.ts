@@ -18,6 +18,7 @@ export async function POST(request:Request){
  const key=String(body.key||"");const caption=typeof body.caption==="string"?body.caption.trim().slice(0,500):"";
  const productId=typeof body.productId==="string"&&/^[0-9a-f-]{36}$/i.test(body.productId)?body.productId:null;
  if(!key.startsWith("videos/"+user.id+"/")||key.includes(".."))return NextResponse.json({error:"Video dosyası doğrulanamadı."},{status:400});
+ if(productId){const owned=await sql`SELECT id FROM public.products WHERE id=${productId}::uuid AND store_id=${seller[0].id}::uuid AND status='active' LIMIT 1`;if(!owned.length)return NextResponse.json({error:"Seçilen ürün mağazana ait değil veya yayında değil."},{status:400});}
  const endpoint=process.env.AWS_ENDPOINT_URL_S3;
  if(!endpoint)return NextResponse.json({error:"Video depolama ayarı bulunamadı."},{status:503});
  const videoUrl=endpoint.replace(/\/$/,"")+"/buldabul-media/"+key.split("/").map(encodeURIComponent).join("/");
