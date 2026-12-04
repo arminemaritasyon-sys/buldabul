@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     const rows = await sql`
       WITH product AS (
         INSERT INTO public.products(store_id,title,slug,description,price,compare_at_price,status,source,metadata,published_at)
-        VALUES(${storeId}::uuid,${title},${slug},${description || null},${price},${compareAtPrice},'active','creator',jsonb_build_object('category',${category}),now())
+        VALUES(${storeId}::uuid,${title},${slug},${description || null},${price},${compareAtPrice},'active','creator',jsonb_build_object('category',${category}::text),now())
         RETURNING id, title, slug, price
       ), media AS (
         INSERT INTO public.product_media(product_id,url,alt_text,sort_order,media_type)
