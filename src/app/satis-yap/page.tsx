@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {ArrowUpRight,Boxes,ChartNoAxesCombined,ClipboardList,ExternalLink,LoaderCircle,Package,Plus,Settings,Store,Video,Wallet} from "lucide-react";
+import {ArrowUpRight,Boxes,BarChart3,ClipboardList,ExternalLink,LoaderCircle,Package,Plus,Settings,Store,Video,Wallet} from "lucide-react";
 type Data={storeId:string;name:string;handle:string;status:string;productCount:number;activeProducts:number;orderCount:number;openOrders:number;grossSales:number;videoCount:number};
 const money=(n:number)=>Number(n||0).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
 export default function SellerDashboard(){
