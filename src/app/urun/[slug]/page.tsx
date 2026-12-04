@@ -35,8 +35,8 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
  const product=await getProduct((await params).slug);
  if(!product)notFound();
  const discount=product.oldPrice?Math.round((1-product.price/product.oldPrice)*100):0;
- const colors=[...new Set(product.variants.map((v:any)=>v.color).filter(Boolean))];
- const sizes=[...new Set(product.variants.map((v:any)=>v.size).filter(Boolean))];
+ const colors:string[]=[...new Set<string>(product.variants.map((v:any)=>String(v.color)).filter(Boolean))];
+ const sizes:string[]=[...new Set<string>(product.variants.map((v:any)=>String(v.size)).filter(Boolean))];
  const relatedRows=await sql`
   SELECT p.id::text AS id,p.slug,p.title,COALESCE(p.description,'') AS description,p.price::float8 AS price,
    p.compare_at_price::float8 AS "oldPrice",p.average_rating::float8 AS rating,p.review_count AS "reviewCount",
