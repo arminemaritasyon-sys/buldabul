@@ -51,7 +51,7 @@ export function Header() {
           <Link href="/" onClick={close} className="mb-2 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-[#333] hover:bg-[#F7F7F7]"><Home size={18}/> Ana sayfa</Link>
           <Link href="/fenomenler" onClick={close} className="mb-2 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-[#333] hover:bg-[#F7F7F7]"><UserRound size={18}/> Fenomenleri keşfet</Link>
           <Link href="/favoriler" onClick={close} className="mb-2 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-[#333] hover:bg-[#F7F7F7]"><Heart size={18}/> Favorilerim</Link>
-          <Link href="/sepet" onClick={close} className="mb-4 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-[#333] hover:bg-[#F7F7F7]"><ShoppingCart size={18}/> Sepetim</Link>
+          <button type="button" onClick={()=>{close();window.dispatchEvent(new Event("buldabul:open-cart"));}} className="mb-4 flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#333] hover:bg-[#F7F7F7]"><ShoppingCart size={18}/> Sepetim</button>
           <div className="mb-2 border-t border-[#EEEEEE] pt-4 text-[11px] font-bold tracking-[.12em] text-[#999]">KATEGORİLER</div>
           {categories.map((c) => <Link key={c.id} href={"/kategori/" + c.slug} onClick={close} className="flex items-center justify-between border-b border-[#F3F3F3] px-3 py-3 text-[14px] font-medium text-[#444] hover:text-[#E8751C]">{c.name}<ChevronRight size={16} className="text-[#AAA]"/></Link>)}
         </div>
