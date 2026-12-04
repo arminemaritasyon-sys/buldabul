@@ -315,7 +315,7 @@ export default function KesfetPage() {
               <div className="shrink-0 rounded-2xl bg-[#F7F7F5] px-3 py-2 text-right">
                 <p className="text-[10px] font-medium text-[#999]">Fiyat</p>
                 <p className="mt-0.5 text-[21px] font-bold tracking-[-.8px] text-[#171717]">{money(products[activeProduct].price)}</p>
-                {products[activeProduct].oldPrice&&<div className="mt-1 flex items-center justify-end gap-1.5"><del className="text-[10px] text-[#999]">{money(products[activeProduct].oldPrice!)}</del><span className="rounded-full bg-[#FFE9E8] px-1.5 py-0.5 text-[9px] font-bold text-[#E34A4A]">%{Math.round((1-products[activeProduct].price/products[activeProduct].oldPrice!)*100}</span></div>}
+                {products[activeProduct].oldPrice&&<div className="mt-1 flex items-center justify-end gap-1.5"><del className="text-[10px] text-[#999]">{money(products[activeProduct].oldPrice!)}</del><span className="rounded-full bg-[#FFE9E8] px-1.5 py-0.5 text-[9px] font-bold text-[#E34A4A]">%{Math.round((1-products[activeProduct].price/products[activeProduct].oldPrice!)*100)}</span></div>}
               </div>
             </div>
             <div className="my-4 h-px bg-[#EEEEEB]"/>
