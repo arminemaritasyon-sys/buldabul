@@ -27,10 +27,10 @@ export function Header() {
       </nav>
     </div>
     <form action="/ara" className="relative px-3 pb-2.5 md:hidden">
-      <input name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün, marka veya fenomen ara" className="h-[40px] w-full rounded-lg border border-[#EDEDED] bg-[#F7F7F7] pl-3.5 pr-10 text-[13px] outline-none transition placeholder:text-[#888] focus:border-[#F27A1A] focus:bg-white" />
+      <input name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün, marka veya fenomen ara" className="h-[40px] w-full rounded-lg border border-[#EDEDED] bg-[#F7F7F7] pl-3.5 pr-10 text-[14px] outline-none transition placeholder:text-[#888] focus:border-[#F27A1A] focus:bg-white" />
       <button aria-label="Ara" className="absolute right-6 top-[10px] text-[#F27A1A]"><Search size={19}/></button>
     </form>
-    <nav className="mx-auto flex h-[38px] max-w-[1280px] items-center gap-5 overflow-x-auto border-t border-[#F4F4F4] px-3 text-[12px] font-semibold md:h-[42px] md:gap-7 md:border-0 md:px-5 md:text-[13px] scrollbar-hide">
+    <nav className="mx-auto flex h-[40px] max-w-[1280px] items-center gap-5 overflow-x-auto border-t border-[#F4F4F4] px-3 text-[13px] font-semibold md:h-[42px] md:gap-7 md:border-0 md:px-5 md:text-[13px] scrollbar-hide">
       {categories.map((c) => <Link key={c.id} href={"/kategori/" + c.slug} className="shrink-0 text-[#444] transition-colors hover:text-brand">{c.name}</Link>)}
       <Link href="/kategori/flas-urunler" className="flex shrink-0 items-center gap-1 text-[#E86E17]">Flaş Ürünler <span className="rounded bg-[#FFF0E5] px-1 py-0.5 text-[9px] font-bold">YENİ</span></Link>
       <Link href="/fenomenler" className="shrink-0 text-[#444] transition-colors hover:text-brand">Fenomenler</Link>
