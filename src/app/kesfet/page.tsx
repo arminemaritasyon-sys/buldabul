@@ -79,6 +79,12 @@ export default function KesfetPage() {
   },[offline,visibleClips]);
 
   useEffect(()=>{
+    const previousPadding=document.body.style.paddingBottom;
+    document.body.style.paddingBottom="0px";
+    return()=>{document.body.style.paddingBottom=previousPadding;};
+  },[]);
+
+  useEffect(()=>{
     const update=()=>setOffline(!navigator.onLine);
     update(); window.addEventListener("online",update); window.addEventListener("offline",update);
     return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
@@ -195,7 +201,7 @@ export default function KesfetPage() {
     catch{}
   };
 
-  return <main className="relative isolate h-[calc(100dvh-56px-env(safe-area-inset-bottom))] min-h-[480px] overflow-hidden bg-black text-white md:mx-auto md:my-5 md:h-[min(900px,calc(100dvh-40px))] md:max-w-[480px] md:rounded-[22px] md:shadow-2xl">
+  return <div className="relative isolate h-[calc(100dvh-56px-env(safe-area-inset-bottom))] min-h-[480px] overflow-hidden bg-black text-white md:mx-auto md:my-5 md:h-[min(900px,calc(100dvh-40px))] md:max-w-[480px] md:rounded-[22px] md:shadow-2xl">
     <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[148px] bg-gradient-to-b from-black/45 to-transparent"/>
     <header className="absolute inset-x-0 top-0 z-40 flex h-[60px] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
       <Link href="/" aria-label="Buldabul ana sayfa" className="text-[18px] font-bold tracking-[-.8px] text-white drop-shadow">buldabul<span className="text-[#F27A1A]">.</span></Link>
@@ -281,5 +287,5 @@ export default function KesfetPage() {
         {sheet==="login"&&<div><p className="mb-5 text-sm leading-6 text-[#666]">Fenomenleri takip etmek ve etkileşimlerini hesabında saklamak için giriş yap.</p><Link href="/giris" className="flex min-h-12 items-center justify-center rounded-xl bg-[#F27A1A] font-bold text-white">Giriş yap</Link></div>}
       </section>
     </div>}
-  </main>;
+  </div>;
 }
