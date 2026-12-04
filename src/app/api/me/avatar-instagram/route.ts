@@ -56,7 +56,13 @@ export async function POST() {
     if (image.protocol !== "https:" || !/(^|\.)cdninstagram\.com$|(^|\.)fbcdn\.net$/.test(image.hostname)) {
       return NextResponse.json({ error: "Instagram profil fotoğrafı güvenli biçimde alınamadı." }, { status: 422 });
     }
-    return NextResponse.json({ imageUrl: image.toString() });
+    const photoResponse = await fetch(image.toString(), { signal: AbortSignal.timeout(9000), cache: "no-store" });
+    if (!photoResponse.ok) throw new Error("Instagram profil fotoğrafı indirilemedi.");
+    const contentType = photoResponse.headers.get("content-type") || "image/jpeg";
+    if (!contentType.startsWith("image/")) throw new Error("Instagram geçerli bir fotoğraf döndürmedi.");
+    const bytes = Buffer.from(await photoResponse.arrayBuffer());
+    if (bytes.length > 3 * 1024 * 1024) throw new Error("Instagram fotoğrafı çok büyük.");
+    return NextResponse.json({ imageDataUrl: `data:${contentType};base64,${bytes.toString("base64")}` });
   } catch (error) {
     console.error("[profile] Instagram avatar import failed", error);
     return NextResponse.json({ error: "Instagram fotoğrafına şu anda erişilemiyor. Profilin herkese açık olduğundan emin ol veya telefonundan fotoğraf yükle." }, { status: 502 });
