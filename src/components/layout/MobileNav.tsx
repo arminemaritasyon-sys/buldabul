@@ -6,7 +6,7 @@ import { useCart } from "@/store/cart";
 
 const links = [
   { Icon: House, label: "Anasayfa", href: "/" },
-  { Icon: Compass, label: "Keşfet", href: "/kategori/kadin" },
+  { Icon: Compass, label: "Keşfet", href: "/kesfet" },
   { Icon: Heart, label: "Favoriler", href: "/favoriler" },
   { Icon: ShoppingCart, label: "Sepetim", href: "/sepet" },
   { Icon: UserRound, label: "Hesabım", href: "/giris" }
