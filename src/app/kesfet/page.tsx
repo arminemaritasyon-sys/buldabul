@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BadgeCheck, Bookmark, Check, Heart, MessageCircle, Pause, Play, Search, Send, Volume2, VolumeX, X, WifiOff, RefreshCw } from "lucide-react";
 import { products, sellers } from "@/data/mock";
@@ -295,7 +296,7 @@ export default function KesfetPage() {
 
     {offline&&<div className="absolute left-3 top-[68px] z-[60] flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-[11px] text-white"><WifiOff size={14}/> Çevrimdışısın</div>}
 
-    {sheet&&<div style={{top:viewportMetrics.top,bottom:viewportMetrics.bottom}} className="fixed inset-x-0 z-[120] flex items-end bg-black/60 overscroll-none touch-none" onTouchMove={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onWheel={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onClick={()=>setSheet(null)}>
+    {sheet&&typeof document!=="undefined"&&createPortal(<div style={{top:viewportMetrics.top,bottom:viewportMetrics.bottom}} className="fixed inset-x-0 z-[120] flex items-end bg-black/60 overscroll-none touch-none" onTouchMove={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onWheel={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onClick={()=>setSheet(null)}>
       <section role="dialog" aria-modal="true" style={viewportMetrics.height?{maxHeight:`${Math.max(240,viewportMetrics.height-16)}px`}:undefined} className="relative z-[121] max-h-[calc(100%-72px-env(safe-area-inset-bottom))] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(28px+env(safe-area-inset-bottom))] pt-2.5 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()} onTouchStart={e=>{sheetTouchStartY.current=e.touches[0]?.clientY??null;}} onTouchEnd={e=>{const start=sheetTouchStartY.current;const end=e.changedTouches[0]?.clientY??start;sheetTouchStartY.current=null;if(start!==null&&end!==null&&end-start>85&&e.currentTarget.scrollTop<=2)setSheet(null);}}>
         <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[#D8D8D8]"/>
         <div className="mb-2 flex items-center justify-between"><h2 className="text-[16px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
@@ -339,6 +340,6 @@ export default function KesfetPage() {
         {sheet==="search"&&<form action="/ara" className="flex gap-2"><input name="q" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Fenomen veya ürün ara" className="h-12 min-w-0 flex-1 rounded-xl bg-[#F5F5F5] px-3 text-base outline-none focus:ring-2 focus:ring-[#F27A1A]"/><button className="h-12 rounded-xl bg-[#F27A1A] px-4 font-bold text-white">Ara</button></form>}
         {sheet==="login"&&<div><p className="mb-5 text-sm leading-6 text-[#666]">Fenomenleri takip etmek ve etkileşimlerini hesabında saklamak için giriş yap.</p><Link href="/giris" className="flex min-h-12 items-center justify-center rounded-xl bg-[#F27A1A] font-bold text-white">Giriş yap</Link></div>}
       </section>
-    </div>}
+    </div>,document.body)}
   </div>;
 }
