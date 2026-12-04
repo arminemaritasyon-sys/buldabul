@@ -22,7 +22,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         <Heart size={19} strokeWidth={1.8} className={fav ? "fill-[#F27A1A] text-[#F27A1A]" : ""} />
       </button>
       {discount > 0 && <span className="absolute left-2 top-2 rounded-[4px] bg-[#E84C3D] px-2 py-1 text-[11px] font-bold text-white">%{discount}</span>}
-      <div className="absolute inset-x-0 bottom-0 flex h-[25px] items-center justify-center bg-gradient-to-r from-[#F27A1A] to-[#FFB21A] px-1 text-center text-[10px] font-extrabold tracking-[.01em] text-white sm:h-[28px] sm:text-[11px]">{ribbon}</div>
+      <div className="absolute left-2 top-2 max-w-[calc(100%-58px)] rounded-br-lg rounded-tl-md bg-gradient-to-r from-[#F27A1A] to-[#FFB21A] px-2 py-1.5 text-[9px] font-extrabold leading-tight tracking-[.01em] text-white shadow-sm sm:text-[10px]">{ribbon}</div>
     </div>
     <div className="p-2.5 sm:p-3">
       <Link href={"/magaza/" + (seller?.handle ?? "")} className="flex min-w-0 items-center gap-1 text-[12px] font-bold text-[#333] hover:text-brand sm:text-[13px]">
