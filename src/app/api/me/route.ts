@@ -4,6 +4,9 @@ import { auth } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
 
+type JsonRecord = Record<string, unknown>;
+const isRecord = (value: unknown): value is JsonRecord => typeof value === "object" && value !== null && !Array.isArray(value);
+
 export async function GET() {
   const { data } = await auth.getSession();
   const user = data?.user;
@@ -53,8 +56,9 @@ export async function PATCH(request: Request) {
   const { data } = await auth.getSession();
   const user = data?.user;
   if (!user) return NextResponse.json({ error: "Oturum süreniz dolmuş. Yeniden giriş yapın." }, { status: 401 });
-  let body: any;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Gönderilen bilgiler okunamadı." }, { status: 400 }); }
+  let parsed: unknown;
+  try { parsed = await request.json(); } catch { return NextResponse.json({ error: "Gönderilen bilgiler okunamadı." }, { status: 400 }); }
+  const body = isRecord(parsed) ? parsed : {};
 
   const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0, 60) : null;
   const username = typeof body.username === "string" ? body.username.trim().toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24) : null;
@@ -91,8 +95,8 @@ export async function PATCH(request: Request) {
         bio, instagram_url AS "instagramUrl", tiktok_url AS "tiktokUrl", role, is_verified AS "isVerified"
     `;
     return NextResponse.json({ profile: rows[0] });
-  } catch (error: any) {
-    if (error?.code === "23505") return NextResponse.json({ error: "Bu kullanıcı adı zaten kullanılıyor." }, { status: 409 });
+  } catch (error: unknown) {
+    if (isRecord(error) && error.code === "23505") return NextResponse.json({ error: "Bu kullanıcı adı zaten kullanılıyor." }, { status: 409 });
     console.error("[profile] update failed", error);
     return NextResponse.json({ error: "Profil kaydedilemedi. Lütfen tekrar deneyin." }, { status: 500 });
   }
