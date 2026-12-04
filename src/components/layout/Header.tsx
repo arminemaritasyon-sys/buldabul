@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Search, Heart, ShoppingCart, UserRound, Menu, X, ChevronRight, Store, Headphones, Home } from "lucide-react";
+import { Search, Heart, ShoppingCart, UserRound, Menu, X, ChevronRight, Headphones, Home } from "lucide-react";
 import { categories } from "@/data/mock";
 import { useCart } from "@/store/cart";
 
@@ -56,7 +56,6 @@ export function Header() {
           {categories.map((c) => <Link key={c.id} href={"/kategori/" + c.slug} onClick={close} className="flex items-center justify-between border-b border-[#F3F3F3] px-3 py-3 text-[14px] font-medium text-[#444] hover:text-[#E8751C]">{c.name}<ChevronRight size={16} className="text-[#AAA]"/></Link>)}
         </div>
         <div className="border-t border-[#EEEEEE] p-4">
-          <Link href="/satis-yap" onClick={close} className="mb-2 flex items-center gap-3 rounded-lg bg-[#FFF3E9] px-3 py-3 text-sm font-bold text-[#D96B17]"><Store size={18}/> Fenomen olarak satış yap</Link>
           <Link href="/yardim" onClick={close} className="flex items-center gap-3 px-3 py-2 text-xs font-medium text-[#777]"><Headphones size={16}/> Yardım ve destek</Link>
         </div>
       </aside>
