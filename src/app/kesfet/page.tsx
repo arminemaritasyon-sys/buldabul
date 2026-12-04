@@ -224,7 +224,7 @@ export default function KesfetPage() {
     catch{}
   };
 
-  return <div className="relative isolate h-[calc(100dvh-56px-env(safe-area-inset-bottom))] min-h-[480px] overflow-hidden bg-black text-white md:mx-auto md:my-5 md:h-[min(900px,calc(100dvh-40px))] md:max-w-[480px] md:rounded-[22px] md:shadow-2xl">
+  return <div className={"relative isolate "+(sheet?"z-[80] ":"")+"h-[calc(100dvh-56px-env(safe-area-inset-bottom))] min-h-[480px] overflow-hidden bg-black text-white md:mx-auto md:my-5 md:h-[min(900px,calc(100dvh-40px))] md:max-w-[480px] md:rounded-[22px] md:shadow-2xl">
     <style jsx global>{`@keyframes heartPop{0%{transform:scale(.35);opacity:0}42%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:0}}`}</style>
     <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[148px] bg-gradient-to-b from-black/45 to-transparent"/>
     <header className="absolute inset-x-0 top-0 z-40 flex h-[calc(60px+env(safe-area-inset-top))] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
@@ -321,11 +321,16 @@ export default function KesfetPage() {
               </div>
             </div>
             <div className="my-3 h-px bg-[#EEEEEB]"/>
-            <div className="flex items-center justify-between"><p className="text-[12px] font-semibold text-[#262626]">Renk</p><span className="text-[11px] text-[#999]">{selectedColor}</span></div>
-            <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(products[activeProduct].variants.map(v=>v.color))].map(c=><button key={c} onClick={()=>setSelectedColor(c)} className={"rounded-full border px-3 py-1.5 text-[10px] transition "+(selectedColor===c?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{c}</button>)}</div>
-            <div className="mt-3 flex items-center justify-between"><p className="text-[11px] font-semibold text-[#262626]">Beden</p></div>
-            <div className="mt-2.5 flex flex-wrap gap-2">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(s=><button key={s} onClick={()=>setSelectedSize(s)} className={"flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-[10px] transition "+(selectedSize===s?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{s}</button>)}</div>
-            
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-1"><p className="text-[11px] font-semibold text-[#262626]">Renk</p><span className="truncate text-[10px] text-[#999]">{selectedColor}</span></div>
+                <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(products[activeProduct].variants.map(v=>v.color))].map(c=><button key={c} onClick={()=>setSelectedColor(c)} className={"rounded-full border px-2.5 py-1.5 text-[10px] transition "+(selectedColor===c?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{c}</button>)}</div>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-[#262626]">Beden</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(s=><button key={s} onClick={()=>setSelectedSize(s)} className={"flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-[10px] transition "+(selectedSize===s?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{s}</button>)}</div>
+              </div>
+            </div>
             <div className="mt-3 flex items-center gap-2"><button onClick={()=>addProduct(activeProduct)} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#171717] text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(0,0,0,.10)] transition active:scale-[.98]">{added?<><Check size={16}/> Sepete eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex h-[44px] items-center justify-center rounded-xl border border-[#E7E7E4] px-4 text-[10px] font-semibold text-[#262626]">Ürüne Git</Link></div>
           </div>
         </div>}
