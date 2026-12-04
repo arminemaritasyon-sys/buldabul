@@ -97,7 +97,7 @@ export default async function Home() {
       <section aria-label="Kategoriler" className="rounded-2xl border border-[#EEEEEE] bg-white px-3 py-4 sm:px-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[15px] font-extrabold text-[#292929]">Kategoriler</h2>
-          <Link href="/kategori" className="text-xs font-bold text-[#E8751C]">Tümünü gör</Link>
+          <span className="text-[11px] font-medium text-[#999]">10 kategori</span>
         </div>
         <div className="grid grid-cols-5 gap-x-2 gap-y-4 sm:grid-cols-10">
           {categories.map((category, index) => {
