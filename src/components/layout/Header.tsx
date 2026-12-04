@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Search, Heart, ShoppingBag, UserRound, ChevronDown } from "lucide-react";
+import { Search, Heart, ShoppingBag, UserRound } from "lucide-react";
 import { categories } from "@/data/mock";
 import { useCart } from "@/store/cart";
 
