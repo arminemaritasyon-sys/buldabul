@@ -38,7 +38,6 @@ export default function KesfetPage() {
   const [following, setFollowing] = useState<number[]>([]);
   const [activeId, setActiveId] = useState(clips[0].id);
   const activeIdRef = useRef(activeId);
-  activeIdRef.current = activeId;
   const [sheet, setSheet] = useState<Sheet>(null);
   const [viewportMetrics,setViewportMetrics] = useState({height:0,top:0,bottom:0});
   const [activeProduct, setActiveProduct] = useState(0);
@@ -159,6 +158,7 @@ export default function KesfetPage() {
   const changeFeed=(next:"following"|"for-you")=>{
     const nextClips=next==="following"?followingClips:clips;
     setFeed(next);
+    activeIdRef.current=nextClips[0]?.id??clips[0].id;
     setActiveId(nextClips[0]?.id??clips[0].id);
     setProgress(0);
     feedRef.current?.scrollTo({top:0,behavior:"auto"});
@@ -168,6 +168,7 @@ export default function KesfetPage() {
     setFollowing(next);
     if(feed==="following"){
       const first=clips.find(clip=>next.includes(clip.seller));
+      activeIdRef.current=first?.id??clips[0].id;
       setActiveId(first?.id??clips[0].id);
       setProgress(0);
       feedRef.current?.scrollTo({top:0,behavior:"auto"});
