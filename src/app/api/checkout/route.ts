@@ -2,15 +2,18 @@ import {NextResponse} from "next/server";
 import {auth} from "@/lib/auth/server";
 import {sql} from "@/lib/db";
 export const dynamic="force-dynamic";
+
+type JsonRecord = Record<string, unknown>;
+const isRecord = (value: unknown): value is JsonRecord => typeof value === "object" && value !== null && !Array.isArray(value);
 export async function POST(request:Request){
  const {data}=await auth.getSession();const user=data?.user;
  if(!user)return NextResponse.json({error:"Sipariş vermek için giriş yapmalısın."},{status:401});
- let body:any;try{body=await request.json();}catch{return NextResponse.json({error:"Sipariş bilgileri okunamadı."},{status:400});}
- const a=body.address||{};const items=Array.isArray(body.items)?body.items:[];
+ let parsed: unknown;try{parsed=await request.json();}catch{return NextResponse.json({error:"Sipariş bilgileri okunamadı."},{status:400});}
+ const body = isRecord(parsed) ? parsed : {}; const a = isRecord(body.address) ? body.address : {}; const items = Array.isArray(body.items) ? body.items : [];
  const recipientName=String(a.recipientName||"").trim().slice(0,100),phone=String(a.phone||"").trim().slice(0,30),city=String(a.city||"").trim().slice(0,80),district=String(a.district||"").trim().slice(0,80),neighborhood=String(a.neighborhood||"").trim().slice(0,100),addressLine=String(a.addressLine||"").trim().slice(0,500);
  if(!recipientName||!phone||!city||!district||!addressLine||!items.length||items.length>30)return NextResponse.json({error:"Teslimat bilgilerini ve sepetindeki ürünleri kontrol et."},{status:400});
- const normalized=items.map((x:any)=>({product_id:String(x.productId||""),variant_id:String(x.variantId||""),quantity:Math.max(0,Math.min(99,Math.floor(Number(x.quantity)||0)))}));
- if(normalized.some((x:any)=>!x.product_id||!x.variant_id||!x.quantity))return NextResponse.json({error:"Sepetindeki ürünlerden biri geçersiz. Sepetini yenile."},{status:400});
+ const normalized=items.map((item: unknown)=>{const x=isRecord(item)?item:{};return {product_id:String(x.productId||""),variant_id:String(x.variantId||""),quantity:Math.max(0,Math.min(99,Math.floor(Number(x.quantity)||0)))};});
+ if(normalized.some((item)=>!item.product_id||!item.variant_id||!item.quantity))return NextResponse.json({error:"Sepetindeki ürünlerden biri geçersiz. Sepetini yenile."},{status:400});
  try{
   const payload=JSON.stringify(normalized);
   const rows=await sql`
