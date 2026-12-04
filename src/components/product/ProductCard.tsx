@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Star, CheckCircle2 } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import { useFavorites } from "@/store/favorites";
 import type { Product } from "@/types";
 import { money } from "@/lib/utils";
@@ -25,7 +25,7 @@ export function ProductCard({ product: p }: { product: Product }) {
     </div>
     <div className="p-2.5 sm:p-3">
       <Link href={"/magaza/" + (seller?.handle ?? "")} className="flex min-w-0 items-center gap-1 text-[11px] font-bold text-[#444] hover:text-brand">
-        <span className="truncate">{seller?.name ?? "Buldabul seçkisi"}</span><CheckCircle2 size={12} className="shrink-0 text-[#239A68]" />
+        <span className="truncate">{seller?.name ?? "Buldabul seçkisi"}</span>
       </Link>
       <Link href={"/urun/" + p.slug} className="mt-1 block min-h-[34px] text-[12px] leading-[17px] text-[#555] line-clamp-2 sm:text-[13px] sm:leading-[18px]">{p.title}</Link>
       <div className="mt-1.5 flex items-center gap-1 text-[10px] text-[#777] sm:text-[11px]">
