@@ -36,7 +36,7 @@ function imageToCompactData(file:File):Promise<string>{
 
 export default function AccountPage(){
   const router=useRouter();
-  const fileRef=useRef<HTMLInputElement>(null);
+  const fileRef=useRef<HTMLInputElement>(null);\n  const videoRef=useRef<HTMLInputElement>(null);
   const [p,setP]=useState<Profile|null>(null);
   const [videos,setVideos]=useState<any[]>([]);
   const [items,setItems]=useState<any[]>([]);
@@ -47,7 +47,7 @@ export default function AccountPage(){
   const [tab,setTab]=useState<"videos"|"products">("videos");
   const [editing,setEditing]=useState(false);
   const [saving,setSaving]=useState(false);
-  const [avatarBusy,setAvatarBusy]=useState(false);
+  const [avatarBusy,setAvatarBusy]=useState(false);\n  const [videoBusy,setVideoBusy]=useState(false);\n  const [videoProgress,setVideoProgress]=useState(0);\n  const [videoCaption,setVideoCaption]=useState("");
   const [form,setForm]=useState<FormState>(EMPTY_FORM);
 
   useEffect(()=>{let active=true;(async()=>{
@@ -110,6 +110,27 @@ export default function AccountPage(){
     finally{setAvatarBusy(false);}
   }
 
+  async function uploadVideo(file?:File){
+    if(!file)return;
+    if(!["video/mp4","video/webm","video/quicktime"].includes(file.type)){setError("MP4, MOV veya WEBM formatında video seç.");return;}
+    if(file.size>200*1024*1024){setError("Video en fazla 200 MB olabilir.");return;}
+    setVideoBusy(true);setVideoProgress(0);setError("");setNotice("");
+    try{
+      const presign=await fetch("/api/media/upload-url",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",contentType:file.type,size:file.size})});
+      const signed=await presign.json();if(!presign.ok)throw new Error(signed.error||"Video yükleme başlatılamadı.");
+      await new Promise<void>((resolve,reject)=>{
+        const xhr=new XMLHttpRequest();xhr.open("PUT",signed.uploadUrl);xhr.setRequestHeader("Content-Type",file.type);
+        xhr.upload.onprogress=e=>{if(e.lengthComputable)setVideoProgress(Math.round(e.loaded/e.total*100));};
+        xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error("Video depoya yüklenemedi. Tekrar dene."));
+        xhr.onerror=()=>reject(new Error("Bağlantı kesildi. Video yüklenemedi."));xhr.send(file);
+      });
+      const published=await fetch("/api/me/videos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:signed.key,caption:videoCaption})});
+      const result=await published.json();if(!published.ok)throw new Error(result.error||"Video yayınlanamadı.");
+      setVideos(old=>[result.video,...old]);setP(old=>old?{...old,videos:old.videos+1}:old);setVideoCaption("");setNotice("Videon keşfette yayınlandı.");
+    }catch(e:any){setError(e.message||"Video yüklenemedi.");}
+    finally{setVideoBusy(false);setVideoProgress(0);if(videoRef.current)videoRef.current.value="";}
+  }
+
   async function logout(){await authClient.signOut();router.replace("/");router.refresh();}
   if(loading)return <main data-immersive-account className="mx-auto max-w-[760px] px-3 py-6"><div className="skeleton h-32 rounded-2xl"/><div className="mt-5 flex gap-4"><div className="skeleton h-24 w-24 rounded-full"/><div className="flex-1 space-y-3 pt-3"><div className="skeleton h-5 w-40"/><div className="skeleton h-4 w-28"/></div></div><div className="mt-7 grid grid-cols-3 gap-3">{[1,2,3].map(i=><div key={i} className="skeleton h-16 rounded-xl"/> )}</div><div className="mt-7 grid grid-cols-3 gap-2">{[1,2,3,4,5,6].map(i=><div key={i} className="skeleton aspect-square rounded-lg"/> )}</div></main>;
   if(error&&!p)return <main data-immersive-account className="mx-auto max-w-[600px] px-4 py-16 text-center"><p role="alert" className="rounded-xl bg-[#FFF4F2] p-4 text-sm text-[#A33D32]">{error}</p><button onClick={()=>location.reload()} className="mt-4 rounded-lg bg-[#F27A1A] px-5 py-3 text-sm font-bold text-white">Tekrar dene</button></main>;
@@ -148,6 +169,8 @@ export default function AccountPage(){
       </form>}
     </section>
     <div className="mt-7 grid grid-cols-3 border-y border-[#ECECEC] bg-white sm:rounded-xl sm:border"><Link href="/siparislerim" className="flex min-w-0 items-center justify-center gap-2 py-4 text-xs font-semibold"><Package size={17}/> Siparişlerim</Link><Link href="/favoriler" className="flex min-w-0 items-center justify-center gap-2 border-x py-4 text-xs font-semibold"><Heart size={17}/> Favorilerim</Link><Link href="/satis-yap" className="flex min-w-0 items-center justify-center gap-2 py-4 text-xs font-semibold"><ShoppingBag size={17}/> Satış yap</Link></div>
+    <div className="mt-6 flex items-center justify-between gap-3 px-3"><div><h2 className="text-sm font-extrabold">İçeriklerin</h2><p className="mt-0.5 text-[11px] text-[#888]">Videolarını paylaş, ürünlerini tanıt</p></div><button type="button" disabled={videoBusy} onClick={()=>videoRef.current?.click()} className="flex min-h-10 items-center gap-2 rounded-lg bg-[#F27A1A] px-3.5 text-xs font-bold text-white disabled:opacity-60"><Video size={15}/>{videoBusy?"Yükleniyor %"+videoProgress:"Video paylaş"}</button><input ref={videoRef} type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={e=>uploadVideo(e.target.files?.[0])}/></div>
+    <div className="px-3 pt-2"><input value={videoCaption} onChange={e=>setVideoCaption(e.target.value)} maxLength={500} placeholder="Videona kısa bir açıklama ekle (isteğe bağlı)" className="h-10 w-full rounded-lg border border-[#EAEAEA] bg-white px-3 text-xs outline-none focus:border-[#F27A1A]"/>{videoBusy&&<div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EEE]"><div className="h-full rounded-full bg-[#F27A1A] transition-all" style={{width:videoProgress+"%"}}/></div>}</div>
     <div className="mt-6 flex border-b"><button onClick={()=>setTab("videos")} className={"flex flex-1 items-center justify-center gap-2 border-b-2 py-3 text-sm font-bold "+(tab==="videos"?"border-[#262626] text-[#262626]":"border-transparent text-[#999]")}><Grid3X3 size={17}/> Gönderiler</button><button onClick={()=>setTab("products")} className={"flex flex-1 items-center justify-center gap-2 border-b-2 py-3 text-sm font-bold "+(tab==="products"?"border-[#262626] text-[#262626]":"border-transparent text-[#999]")}><ShoppingBag size={17}/> Ürünler <span className="text-xs font-normal">({p.products})</span></button></div>
     {tab==="videos"?(videos.length?<div className="grid grid-cols-3 gap-1.5 px-1">{videos.map(v=><div key={v.id} className="relative aspect-square overflow-hidden bg-[#F1F1F1]"><video src={v.videoUrl} poster={v.posterUrl||undefined} controls playsInline preload="metadata" className="h-full w-full object-cover"/><span className="absolute right-1 top-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-bold text-white">{Number(v.viewCount||0).toLocaleString("tr-TR")} görüntülenme</span></div>)}</div>:<div className="flex min-h-[180px] flex-col items-center justify-center px-5 text-center"><Video size={26} className="text-[#AAA]"/><h2 className="mt-3 text-sm font-bold">Henüz gönderi yok</h2><p className="mt-1 text-xs text-[#888]">Paylaştığın videolar burada görünecek.</p></div>):(items.length?<div className="grid grid-cols-2 gap-2 px-2 sm:grid-cols-3">{items.map(item=><Link key={item.id} href={"/urun/"+item.slug} className="overflow-hidden rounded-lg border border-[#EEEEEE] bg-white"><div className="aspect-square bg-[#F4F4F4]">{item.image&&<img src={item.image} alt={item.title} className="h-full w-full object-cover"/>}</div><div className="p-2"><p className="line-clamp-2 text-xs font-semibold text-[#333]">{item.title}</p><p className="mt-1 text-sm font-extrabold text-[#292929]">₺{Number(item.price).toLocaleString("tr-TR")}</p></div></Link>)}</div>:<div className="flex min-h-[180px] flex-col items-center justify-center px-5 text-center"><ShoppingBag size={26} className="text-[#AAA]"/><h2 className="mt-3 text-sm font-bold">Henüz ürün yok</h2><p className="mt-1 text-xs text-[#888]">Mağazana eklediğin ürünler burada listelenecek.</p></div>)}
     <p className="px-4 py-5 text-[11px] text-[#999]">{email}</p>
