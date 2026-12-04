@@ -1,6 +1,5 @@
 "use client";
 import Link from"next/link";
-import Image from"next/image";
 import{useEffect,useState}from"react";
 import{Clock3,ChevronRight}from"lucide-react";
 import type{Product}from"@/types";
