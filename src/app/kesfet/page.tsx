@@ -225,7 +225,8 @@ export default function KesfetPage() {
   };
 
   return <div className="relative isolate h-[calc(100dvh-56px-env(safe-area-inset-bottom))] min-h-[480px] overflow-hidden bg-black text-white md:mx-auto md:my-5 md:h-[min(900px,calc(100dvh-40px))] md:max-w-[480px] md:rounded-[22px] md:shadow-2xl">
-    <style jsx global>{`@keyframes heartPop{0%{transform:scale(.35);opacity:0}42%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:0}}`}</style>\n    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[148px] bg-gradient-to-b from-black/45 to-transparent"/>
+    <style jsx global>{`@keyframes heartPop{0%{transform:scale(.35);opacity:0}42%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:0}}`}</style>
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[148px] bg-gradient-to-b from-black/45 to-transparent"/>
     <header className="absolute inset-x-0 top-0 z-40 flex h-[calc(60px+env(safe-area-inset-top))] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
       <Link href="/" aria-label="Buldabul ana sayfa" className="text-[18px] font-bold tracking-[-.8px] text-white drop-shadow">buldabul<span className="text-[#F27A1A]">.</span></Link>
       <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-5">
