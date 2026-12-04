@@ -34,7 +34,7 @@ export default function KesfetPage() {
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
   const [feed, setFeed] = useState<"following"|"for-you">("for-you");
-  const [playing, setPlaying] = useState(true);
+  const [, setPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
   const [liked, setLiked] = useState<string[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
