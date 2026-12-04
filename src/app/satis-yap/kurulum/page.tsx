@@ -1,0 +1,25 @@
+"use client";
+import Link from "next/link";
+import { useEffect,useState } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, LoaderCircle, Store, ArrowRight } from "lucide-react";
+type StoreData={id:string;name:string;handle:string;bio:string|null;category:string|null;status:string};
+export default function SellPage(){
+ const router=useRouter();const [name,setName]=useState("");const [handle,setHandle]=useState("");const [bio,setBio]=useState("");const [category,setCategory]=useState("Moda");const [store,setStore]=useState<StoreData|null>(null);const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");
+ useEffect(()=>{let live=true;(async()=>{try{const r=await fetch("/api/seller",{cache:"no-store"});if(r.status===401){router.replace("/giris?redirectTo=%2Fsatis-yap");return;}const d=await r.json();if(!r.ok)throw new Error(d.error||"Satış alanı yüklenemedi.");if(live&&d.store){setStore(d.store);setName(d.store.name||"");setHandle(d.store.handle||"");setBio(d.store.bio||"");setCategory(d.store.category||"Moda");}}catch(e:any){if(live)setError(e.message||"Bir hata oluştu.");}finally{if(live)setLoading(false);}})();return()=>{live=false;}},[router]);
+ async function submit(e:React.FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{const r=await fetch("/api/seller",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,handle,bio,category})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Mağaza açılamadı.");setStore(d.store);setNotice(d.message||"Mağazan açıldı.");}catch(e:any){setError(e.message||"Mağaza açılamadı.");}finally{setSaving(false);}}
+ return <main className="mx-auto min-h-[70vh] max-w-[760px] px-3 pb-24 pt-5 sm:px-5">
+  <div className="mb-4 flex items-center justify-between"><h1 className="text-xl font-extrabold text-[#292929]">Satış paneli</h1>{store&&<Link href="/satici-urunler" className="text-xs font-bold text-[#E8751C]">Ürünlerini yönet</Link>}</div>
+  {loading?<div className="skeleton mt-5 h-64 rounded-2xl"/>:<form onSubmit={submit} className="mt-5 space-y-4 rounded-2xl border border-[#EAEAEA] bg-white p-4 sm:p-6">
+   <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#E8751C]"><Store size={20}/></div><div><h2 className="font-bold">{store?"Mağaza bilgilerin":"Mağazanı oluştur"}</h2><p className="text-[11px] text-[#888]">Bu bilgiler mağaza profilinde gösterilir</p></div></div>
+   
+   <label className="block text-xs font-semibold text-[#555]">Mağaza adı<input required minLength={2} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder="Örn. Ayşe'nin seçtikleri" className="mt-1.5 h-12 w-full rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] px-3 text-base font-normal outline-none focus:border-[#F27A1A]"/></label>
+   <label className="block text-xs font-semibold text-[#555]">Mağaza bağlantısı<div className="mt-1.5 flex h-12 items-center overflow-hidden rounded-lg border border-[#E5E5E5] bg-[#FAFAFA]"><span className="pl-3 text-xs text-[#999]">buldabul.com/</span><input required minLength={3} maxLength={28} value={handle} onChange={e=>setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"-"))} placeholder="magaza-adin" className="h-full min-w-0 flex-1 bg-transparent pr-3 text-base font-normal outline-none"/></div></label>
+   <label className="block text-xs font-semibold text-[#555]">Kategori<select value={category} onChange={e=>setCategory(e.target.value)} className="mt-1.5 h-12 w-full rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] px-3 text-base font-normal outline-none focus:border-[#F27A1A]"><option>Moda</option><option>Güzellik</option><option>Elektronik</option><option>Ev ve yaşam</option><option>Spor</option><option>Diğer</option></select></label>
+   <label className="block text-xs font-semibold text-[#555]">Mağaza açıklaması<textarea rows={3} maxLength={300} value={bio} onChange={e=>setBio(e.target.value)} placeholder="Mağazanı ve önerilerini kısaca anlat." className="mt-1.5 w-full resize-y rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] p-3 text-base font-normal outline-none focus:border-[#F27A1A]"/></label>
+   {error&&<p role="alert" className="rounded-lg bg-[#FFF2EF] p-3 text-xs text-[#A33D32]">{error}</p>}{notice&&<p role="status" className="rounded-lg bg-[#EFF9F2] p-3 text-xs text-[#237A47]">{notice}</p>}
+   <button disabled={saving} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#F27A1A] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{saving?<LoaderCircle size={18} className="animate-spin"/>:store?"Mağazayı güncelle":"Mağazayı aç ve satışa başla"}<ArrowRight size={17}/></button>
+   {store&&<Link href={"/magaza/"+store.handle} className="block text-center text-xs font-bold text-[#555] underline underline-offset-4">Mağazamı görüntüle</Link>}
+  </form>}
+ </main>;
+}
