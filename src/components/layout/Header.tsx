@@ -16,7 +16,7 @@ export function Header() {
   return <>
     <header className="sticky top-0 z-40 border-b border-[#EEEEEE] bg-white">
       <div className="mx-auto flex h-[54px] max-w-[1280px] items-center gap-2 pl-0 pr-3 sm:h-[62px] sm:pl-0 sm:pr-5">
-        <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menüyü aç" className="flex h-10 w-8 shrink-0 items-center justify-start text-[#333] transition active:scale-95"><Menu size={25} strokeWidth={1.9}/></button>
+        <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menüyü aç" className="flex h-10 w-7 shrink-0 items-center justify-start text-[#333] transition active:scale-95"><Menu size={25} strokeWidth={1.9}/></button>
         <Link href="/" className="shrink-0 font-[Arial,sans-serif] text-[25px] font-medium leading-none tracking-[-1.1px] text-[#252525] sm:text-[27px]">buldabul<span className="font-normal text-[#F27A1A]">.</span></Link>
         {!hideDiscoveryChrome && <form action="/ara" className="relative mx-2 hidden max-w-[620px] flex-1 md:block">
           <input name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Aradığın ürün, kategori veya markayı yaz" className="h-11 w-full rounded-lg border border-transparent bg-[#F5F5F5] pl-4 pr-12 text-sm outline-none transition focus:border-[#F27A1A] focus:bg-white" />
