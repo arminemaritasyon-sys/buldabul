@@ -25,9 +25,12 @@ export default function KesfetPage() {
   const [loadedProductImage, setLoadedProductImage] = useState<number | null>(null);
   const productCardTouchY = useRef<number | null>(null);
   const playFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const heartFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const videoTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resumeAfterSheetRef = useRef(false);
   const [showPlayFeedback, setShowPlayFeedback] = useState(false);
+  const [playFeedbackType, setPlayFeedbackType] = useState<"play"|"pause">("play");
+  const [heartFeedback, setHeartFeedback] = useState<string|null>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
   const [feed, setFeed] = useState<"following"|"for-you">("for-you");
@@ -188,6 +191,9 @@ export default function KesfetPage() {
       clearTimeout(videoTapTimer.current);
       videoTapTimer.current=null;
       setLiked(old=>old.includes(id)?old:[...old,id]);
+      setHeartFeedback(id);
+      if(heartFeedbackTimer.current)clearTimeout(heartFeedbackTimer.current);
+      heartFeedbackTimer.current=setTimeout(()=>setHeartFeedback(null),750);
       return;
     }
     videoTapTimer.current=setTimeout(()=>{videoTapTimer.current=null;toggleVideo(id);},230);
@@ -196,12 +202,14 @@ export default function KesfetPage() {
     const video=videoRefs.current.get(id); if(!video)return;
     if(video.paused){
       void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));
+      setPlayFeedbackType("play");
       setShowPlayFeedback(true);
       if(playFeedbackTimer.current)clearTimeout(playFeedbackTimer.current);
-      playFeedbackTimer.current=setTimeout(()=>setShowPlayFeedback(false),1000);
+      playFeedbackTimer.current=setTimeout(()=>setShowPlayFeedback(false),650);
     } else {
-      video.pause();setPlaying(false);setShowPlayFeedback(false);
+      video.pause();setPlaying(false);setPlayFeedbackType("pause");setShowPlayFeedback(true);
       if(playFeedbackTimer.current)clearTimeout(playFeedbackTimer.current);
+      playFeedbackTimer.current=setTimeout(()=>setShowPlayFeedback(false),650);
     }
   };
   const openProduct=(productIndex:number)=>{setActiveProduct(productIndex);setAdded(false);setSelectedSize("S");setSelectedColor("Siyah");setSheet("product");};
@@ -240,7 +248,8 @@ export default function KesfetPage() {
           {loading.includes(clip.id)&&<div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-black/10"><div className="h-7 w-7 animate-spin rounded-full border-2 border-white/35 border-t-white"/></div>}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/65 via-transparent to-black/20"/>
           {videoError.includes(clip.id)&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/60 text-sm"><p>Video yüklenemedi</p><button onClick={()=>{setVideoError(old=>old.filter(x=>x!==clip.id));setLoading(old=>[...old,clip.id]);const v=videoRefs.current.get(clip.id);if(v){v.load();void v.play().catch(()=>{});}}} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-black"><RefreshCw size={15}/> Tekrar dene</button></div>}
-          {isActive&&<div className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white shadow-lg">{!playing?<Pause size={30} fill="currentColor"/>:showPlayFeedback?<Play size={30} fill="currentColor"/>:null}</div>}
+          {isActive&&showPlayFeedback&&<div key={playFeedbackType} className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 animate-[pulse_650ms_ease-out] items-center justify-center rounded-full bg-black/40 text-white shadow-lg">{playFeedbackType==="pause"?<Pause size={30} fill="currentColor"/>:<Play size={30} fill="currentColor"/>}</div>}
+          {isActive&&heartFeedback===clip.id&&<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"><Heart size={104} strokeWidth={1.2} className="animate-[ping_650ms_ease-out] fill-[#FF2D55] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,.45)]"/></div>}
           
           <div className="absolute right-2 z-30 flex flex-col items-center gap-3" style={{bottom:"132px"}}>
             <Link href={"/magaza/"+seller.handle} aria-label={seller.name+" profilini aç"} className="mb-1 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white shadow-lg"><Image src={seller.avatar} alt={seller.name} width={44} height={44} className="h-11 w-11 rounded-full object-cover"/></Link>
@@ -255,8 +264,7 @@ export default function KesfetPage() {
               <Link href={"/magaza/"+seller.handle} className="text-[14px] font-bold text-white [text-shadow:0_1px_4px_#000]">{seller.name}</Link><BadgeCheck size={15} className="fill-white text-[#F27A1A]"/>
               <button onClick={()=>toggleFollowing(clip.seller)} className="ml-1 min-h-7 rounded-full border border-white/80 px-2.5 text-[10px] font-semibold text-white shadow-sm">{isFollowing?"Takip ediliyor":"Takip et"}</button>
             </div>
-            {showCaptions&&<p className="mt-1 max-w-[min(72vw,320px)] text-[12px] leading-4 text-white [text-shadow:0_1px_5px_#000]">{clip.caption}</p>}
-            <button onClick={()=>setShowCaptions(v=>!v)} aria-label="Video açıklamasını aç veya kapat" className={"ml-2 rounded border border-white/70 px-1.5 py-0.5 text-[9px] font-bold "+(showCaptions?"bg-white text-black":"text-white")}>CC</button>
+            <p className="mt-1 max-w-[min(72vw,320px)] text-[12px] leading-4 text-white [text-shadow:0_1px_5px_#000]">{clip.caption}</p>
           </section>
 
           <div className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-white/25"><div className="h-full bg-[#F27A1A] transition-[width] duration-150" style={{width:progress+"%"}}/></div>
@@ -267,7 +275,7 @@ export default function KesfetPage() {
 
     {visibleClips.length>0&&<div
       className={"absolute inset-x-0 z-[55] px-3 transition-all duration-200 "+(isFeedScrolling?"pointer-events-none translate-y-2 opacity-0":"translate-y-0 opacity-100")}
-      style={{bottom:"calc(2px + env(safe-area-inset-bottom))"}}
+      style={{bottom:"calc(12px + env(safe-area-inset-bottom))"}}
       onTouchStart={e=>{productCardTouchY.current=e.touches[0]?.clientY??null;}}
       onTouchMove={e=>{const y=e.touches[0]?.clientY;if(y==null||productCardTouchY.current==null)return;const delta=productCardTouchY.current-y;productCardTouchY.current=y;if(feedRef.current)feedRef.current.scrollTop+=delta;e.preventDefault();}}
       onTouchEnd={()=>{productCardTouchY.current=null;}}
@@ -290,11 +298,26 @@ export default function KesfetPage() {
       <section role="dialog" aria-modal="true" style={viewportMetrics.height?{maxHeight:`${Math.max(240,viewportMetrics.height-16)}px`}:undefined} className="relative z-[121] max-h-[calc(100%-72px-env(safe-area-inset-bottom))] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-3 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()}>
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#D8D8D8]"/>
         <div className="mb-4 flex items-center justify-between"><h2 className="text-[17px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
-        {sheet==="product"&&<div>
-          <div className="flex gap-3"><Image src={products[activeProduct].image} alt={products[activeProduct].title} width={112} height={112} className="h-28 w-28 rounded-xl bg-[#F6F6F6] object-contain"/><div className="min-w-0 flex-1"><p className="text-[14px] font-semibold">{products[activeProduct].title}</p><p className="mt-2 text-[20px] font-extrabold">{money(products[activeProduct].price)}</p><p className="mt-1 text-[11px] text-[#777]">{products[activeProduct].availability==="out_of_stock"?"Stokta yok":"Stok bilgisi sipariş öncesi doğrulanır"}</p></div></div>
-          <div className="mt-5"><p className="text-[12px] font-bold">Renk</p><div className="mt-2 flex gap-2">{[...new Set(products[activeProduct].variants.map(v=>v.color))].map(c=><button key={c} onClick={()=>setSelectedColor(c)} className={"min-h-10 rounded-lg border px-3 text-[12px] "+(selectedColor===c?"border-[#F27A1A] bg-[#FFF5ED] font-bold":"border-[#E5E5E5]")}>{c}</button>)}</div></div>
-          <div className="mt-4"><p className="text-[12px] font-bold">Beden</p><div className="mt-2 flex gap-2">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(s=><button key={s} onClick={()=>setSelectedSize(s)} className={"min-h-10 min-w-10 rounded-lg border px-3 text-[12px] "+(selectedSize===s?"border-[#F27A1A] bg-[#FFF5ED] font-bold":"border-[#E5E5E5]")}>{s}</button>)}</div></div>
-          <div className="mt-5 grid grid-cols-2 gap-2"><button onClick={()=>addProduct(activeProduct)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F27A1A] text-[13px] font-bold text-white">{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex min-h-12 items-center justify-center rounded-xl border border-[#DDD] text-[13px] font-bold">Ürüne Git</Link></div>
+        {sheet==="product"&&<div className="pb-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+            <div className="relative flex h-[156px] touch-pan-x items-center justify-center overflow-hidden rounded-[18px] bg-[#F5F5F4]" onTouchStart={e=>{(e.currentTarget as HTMLDivElement).dataset.touchX=String(e.touches[0]?.clientX??0);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLDivElement).dataset.touchX??0);const delta=(e.changedTouches[0]?.clientX??start)-start;if(Math.abs(delta)>35)setProductImageIndex(0);}}>
+              <Image src={products[activeProduct].image} alt={products[activeProduct].title} width={220} height={220} className="h-full w-full object-contain p-2"/>
+            </div>
+            <div className="flex min-w-0 flex-col justify-center">
+              <p className="line-clamp-3 text-[13px] font-semibold leading-5 text-[#202020]">{products[activeProduct].title}</p>
+              <div className="mt-2 flex items-center gap-1 text-[10px] text-[#777]"><span className="text-[#E9A126]">★</span>{products[activeProduct].rating.toFixed(1)} <span>({compact(products[activeProduct].reviewCount)} değerlendirme)</span></div>
+              <p className="mt-3 text-[23px] font-extrabold tracking-tight text-[#171717]">{money(products[activeProduct].price)}</p>
+              {products[activeProduct].oldPrice&&<div className="mt-0.5 flex items-center gap-1.5"><del className="text-[11px] text-[#999]">{money(products[activeProduct].oldPrice!)}</del><span className="rounded-md bg-[#FFF0E5] px-1.5 py-0.5 text-[10px] font-bold text-[#E66B12]">%{Math.round((1-products[activeProduct].price/products[activeProduct].oldPrice!)*100)} indirim</span></div>}
+              <p className="mt-2 text-[10px] leading-4 text-[#777]">{products[activeProduct].availability==="out_of_stock"?"Stokta yok":"Stok bilgisi sipariş öncesi doğrulanır"}</p>
+            </div>
+          </div>
+          <div className="mt-3 rounded-2xl bg-[#F7F7F7] p-3">
+            <div className="flex items-center justify-between"><p className="text-[11px] font-bold text-[#333]">Renk</p><p className="text-[10px] text-[#888]">{selectedColor}</p></div>
+            <div className="mt-2 flex flex-wrap gap-2">{[...new Set(products[activeProduct].variants.map(v=>v.color))].map(c=><button key={c} onClick={()=>setSelectedColor(c)} className={"min-h-9 rounded-xl border px-3 text-[11px] "+(selectedColor===c?"border-[#F27A1A] bg-white font-bold text-[#D95E0A] shadow-sm":"border-[#E5E5E5] bg-white text-[#555]")}>{c}</button>)}</div>
+            <div className="mt-3 flex items-center justify-between"><p className="text-[11px] font-bold text-[#333]">Beden</p><p className="text-[10px] text-[#888]">Beden seç</p></div>
+            <div className="mt-2 flex flex-wrap gap-2">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(s=><button key={s} onClick={()=>setSelectedSize(s)} className={"h-9 min-w-9 rounded-xl border px-3 text-[11px] "+(selectedSize===s?"border-[#F27A1A] bg-white font-bold text-[#D95E0A] shadow-sm":"border-[#E5E5E5] bg-white text-[#555]")}>{s}</button>)}</div>
+          </div>
+          <div className="mt-3 flex items-center gap-2"><button onClick={()=>addProduct(activeProduct)} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#F27A1A] text-[12px] font-bold text-white shadow-[0_5px_14px_rgba(242,122,26,.24)]">{added?<><Check size={16}/> Sepete eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex min-h-11 items-center justify-center rounded-xl border border-[#E5E5E5] px-4 text-[11px] font-semibold text-[#333]">Detay</Link></div>
         </div>}
         {sheet==="comments"&&<div><div className="mb-4 space-y-3">{(comments[activeId]??[]).length===0?<p className="py-8 text-center text-sm text-[#888]">İlk yorumu sen yap.</p>:(comments[activeId]??[]).map((c,i)=><p key={i} className="rounded-xl bg-[#F6F6F6] px-3 py-3 text-sm">{c}</p>)}</div><div className="sticky bottom-[-1px] -mx-4 mt-2 flex shrink-0 items-center gap-2 border-t border-[#EEEEEE] bg-white px-4 pb-2 pt-3"><input value={comment} onChange={e=>setComment(e.target.value)} inputMode="text" autoComplete="off" placeholder="Yorumunu yaz..." className="h-11 min-w-0 flex-1 rounded-full bg-[#F4F4F4] px-4 text-base outline-none focus:ring-2 focus:ring-[#F27A1A]"/><button onClick={()=>{if(comment.trim()){setComments(old=>({...old,[activeId]:[...(old[activeId]??[]),comment.trim()]}));setComment("");}}} aria-label="Yorumu gönder" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F27A1A] text-white"><Send size={19}/></button></div></div>}
         {sheet==="share"&&<button onClick={()=>{void navigator.clipboard?.writeText(window.location.href);setSheet(null);}} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#F27A1A] font-bold text-white">Linki kopyala</button>}
