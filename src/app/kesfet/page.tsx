@@ -255,10 +255,10 @@ export default function KesfetPage() {
           
           <div className="absolute right-2 z-30 flex flex-col items-center gap-3" style={{bottom:"132px"}}>
             <Link href={"/magaza/"+seller.handle} aria-label={seller.name+" profilini aç"} className="mb-1 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white shadow-lg"><Image src={seller.avatar} alt={seller.name} width={44} height={44} className="h-11 w-11 rounded-full object-cover"/></Link>
-            <button onClick={()=>setLiked(old=>isLiked?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isLiked?"Beğeniyi kaldır":"Videoyu beğen"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Heart size={27} strokeWidth={2.2} className={isLiked?"fill-[#FF304F] text-[#FF304F] drop-shadow":"drop-shadow"}/><span className="text-[10px] font-semibold">{compact(clip.likes+(isLiked?1:0))}</span></button>
-            <button onClick={openComments} aria-label="Yorumları aç" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><MessageCircle size={26}/><span className="text-[10px] font-semibold">{compact(clip.comments+(comments[clip.id]?.length??0))}</span></button>
-            <button onClick={()=>setSaved(old=>isSaved?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isSaved?"Kaydedilenlerden çıkar":"Videoyu kaydet"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Bookmark size={25} className={isSaved?"fill-white":""}/></button>
-            <button onClick={share} aria-label="Videoyu paylaş" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Send size={24}/></button>
+            <button onClick={()=>setLiked(old=>isLiked?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isLiked?"Beğeniyi kaldır":"Videoyu beğen"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Heart size={27} strokeWidth={2.2} className={isLiked?"fill-[#FF304F] text-[#FF304F] drop-shadow":"fill-white text-white drop-shadow"}/><span className="text-[10px] font-semibold">{compact(clip.likes+(isLiked?1:0))}</span></button>
+            <button onClick={openComments} aria-label="Yorumları aç" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><MessageCircle size={26} fill="white" stroke="white" className="drop-shadow"/><span className="text-[10px] font-semibold">{compact(clip.comments+(comments[clip.id]?.length??0))}</span></button>
+            <button onClick={()=>setSaved(old=>isSaved?old.filter(x=>x!==clip.id):[...old,clip.id])} aria-label={isSaved?"Kaydedilenlerden çıkar":"Videoyu kaydet"} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Bookmark size={25} fill="white" stroke="white" className="drop-shadow"/></button>
+            <button onClick={share} aria-label="Videoyu paylaş" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-white [text-shadow:0_1px_4px_#000] focus-visible:outline-white"><Send size={24} fill="white" stroke="white" className="drop-shadow"/></button>
           </div>
 
           <section className="absolute inset-x-0 z-20 px-4 pr-[76px]" style={{bottom:"116px"}}>
@@ -276,7 +276,7 @@ export default function KesfetPage() {
     </div>
 
     {visibleClips.length>0&&<div
-      className={"absolute inset-x-0 z-[55] px-3 transition-all duration-200 "+(isFeedScrolling?"pointer-events-none translate-y-2 opacity-0":"translate-y-0 opacity-100")}
+      className="absolute inset-x-0 z-[55] px-3"
       style={{bottom:"calc(12px + env(safe-area-inset-bottom))"}}
       onTouchStart={e=>{productCardTouchY.current=e.touches[0]?.clientY??null;}}
       onTouchMove={e=>{const y=e.touches[0]?.clientY;if(y==null||productCardTouchY.current==null)return;const delta=productCardTouchY.current-y;productCardTouchY.current=y;if(feedRef.current)feedRef.current.scrollTop+=delta;e.preventDefault();}}
@@ -290,7 +290,7 @@ export default function KesfetPage() {
           </span>
           <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-semibold text-white [text-shadow:0_1px_5px_rgba(0,0,0,.55)]">{activeProductData.title}</span><span className="mt-1 inline-flex max-w-full items-center rounded-lg bg-white/90 px-2 py-1 text-[14px] font-extrabold text-[#202020] shadow-sm">{money(activeProductData.price)} {activeProductData.oldPrice != null && activeProductData.oldPrice > 0 && <><del className="ml-1 text-[10px] font-medium text-[#858585]">{money(activeProductData.oldPrice)}</del><em className="ml-1 text-[9px] not-italic font-bold text-[#E65C24]">%{Math.round((1-activeProductData.price/activeProductData.oldPrice)*100)}</em></>}</span></span>
         </button>
-        <button onClick={()=>openProduct(activeClip.product)} className="flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/50 bg-[#F27A1A] px-3 text-[12px] font-bold text-white shadow-lg backdrop-blur-xl transition hover:bg-[#E66B12]">İncele</button>
+        <button onClick={()=>openProduct(activeClip.product)} className="flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/50 bg-[#F27A1A] px-3 text-[12px] font-bold text-white shadow-lg backdrop-blur-xl transition hover:bg-[#E66B12]">Sepete Ekle</button>
       </div>
     </div>}
 
