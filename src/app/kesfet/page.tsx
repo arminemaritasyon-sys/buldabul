@@ -22,6 +22,7 @@ export default function KesfetPage() {
   const feedRef = useRef<HTMLDivElement>(null);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isFeedScrolling, setIsFeedScrolling] = useState(false);
+  const [loadedProductImage, setLoadedProductImage] = useState<number | null>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
   const [feed, setFeed] = useState<"following"|"for-you">("for-you");
@@ -82,9 +83,36 @@ export default function KesfetPage() {
   useEffect(()=>{
     const element=feedRef.current;
     if(!element) return;
-    if(sheet){element.style.overflowY="hidden";videoRefs.current.forEach(v=>v.pause());}
-    else element.style.overflowY="auto";
-    return ()=>{element.style.overflowY="auto";};
+    const body=document.body;
+    const html=document.documentElement;
+    const previousBodyOverflow=body.style.overflow;
+    const previousHtmlOverflow=html.style.overflow;
+    const previousBodyTouch=body.style.touchAction;
+    const previousHtmlOverscroll=html.style.overscrollBehavior;
+    if(sheet){
+      element.style.overflowY="hidden";
+      element.style.touchAction="none";
+      body.style.overflow="hidden";
+      body.style.touchAction="none";
+      html.style.overflow="hidden";
+      html.style.overscrollBehavior="none";
+      videoRefs.current.forEach(v=>v.pause());
+    } else {
+      element.style.overflowY="auto";
+      element.style.touchAction="pan-y";
+      body.style.overflow=previousBodyOverflow;
+      body.style.touchAction=previousBodyTouch;
+      html.style.overflow=previousHtmlOverflow;
+      html.style.overscrollBehavior=previousHtmlOverscroll;
+    }
+    return ()=>{
+      element.style.overflowY="auto";
+      element.style.touchAction="pan-y";
+      body.style.overflow=previousBodyOverflow;
+      body.style.touchAction=previousBodyTouch;
+      html.style.overflow=previousHtmlOverflow;
+      html.style.overscrollBehavior=previousHtmlOverscroll;
+    };
   },[sheet]);
 
   const handleFeedScroll=()=>{
@@ -127,7 +155,7 @@ export default function KesfetPage() {
       </div>
     </header>
 
-    <div ref={feedRef} onScroll={handleFeedScroll} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain scrollbar-hide">
+    <div ref={feedRef} onScroll={handleFeedScroll} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-none touch-pan-y scrollbar-hide">
       {visibleClips.length===0 ? <div className="flex h-full min-h-full snap-start items-center justify-center px-8 text-center"><div><p className="text-lg font-bold">Henüz takip ettiğin fenomen yok</p><p className="mt-2 text-sm text-white/75">Fenomenleri takip etmeye başladığında videoları burada göreceksin.</p><div className="mt-5 flex justify-center gap-3">{[0,2,4].map(id=><button key={id} onClick={()=>setFollowing(old=>[...old,id])} className="flex flex-col items-center gap-2"><Image src={sellers[id].avatar} alt={sellers[id].name} width={52} height={52} className="h-[52px] w-[52px] rounded-full border-2 border-white object-cover"/><span className="text-[11px]">{sellers[id].name.split(" ")[0]}</span></button>)}</div></div></div> : visibleClips.map((clip,index)=>{
         const seller=sellers[clip.seller], isLiked=liked.includes(clip.id), isSaved=saved.includes(clip.id), isFollowing=following.includes(clip.seller);
         const isActive=activeId===clip.id;
@@ -161,19 +189,24 @@ export default function KesfetPage() {
     </div>
 
     <div className={"pointer-events-none absolute inset-x-0 z-[55] px-3 transition-all duration-200 "+(isFeedScrolling?"translate-y-2 opacity-0":"translate-y-0 opacity-100")} style={{bottom:"calc(12px + env(safe-area-inset-bottom))"}}>
-      <div className="pointer-events-auto flex h-[76px] items-center gap-2 rounded-[22px] border border-white/45 bg-white/25 p-2 text-white shadow-[0_8px_32px_rgba(0,0,0,.22)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/15">
+      {loadedProductImage!==activeClip.product ? <div aria-label="Ürün yükleniyor" className="pointer-events-auto flex h-[76px] items-center gap-3 rounded-[22px] border border-white/25 bg-white/20 p-3 shadow-[0_8px_32px_rgba(0,0,0,.22)] backdrop-blur-2xl">
+        <div className="h-14 w-14 shrink-0 animate-pulse rounded-xl bg-white/35"/>
+        <div className="min-w-0 flex-1 space-y-2"><div className="h-3 w-3/4 animate-pulse rounded bg-white/35"/><div className="h-4 w-1/3 animate-pulse rounded bg-white/45"/></div>
+        <div className="h-11 w-[112px] shrink-0 animate-pulse rounded-xl bg-white/30"/>
+        <Image src={activeProductData.image} alt="" width={56} height={56} className="hidden" onLoad={()=>setLoadedProductImage(activeClip.product)} onError={()=>setLoadedProductImage(activeClip.product)}/>
+      </div> : <div className="pointer-events-auto flex h-[76px] items-center gap-2 rounded-[22px] border border-white/45 bg-white/25 p-2 text-white shadow-[0_8px_32px_rgba(0,0,0,.22)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/15">
         <button onClick={()=>openProduct(activeClip.product)} aria-label="Ürün detaylarını aç" className="flex min-w-0 flex-1 items-center gap-2 text-left">
-          <Image src={activeProductData.image} alt={activeProductData.title} width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl border border-white/35 bg-white/35 object-contain backdrop-blur-md"/>
-          <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-semibold text-white [text-shadow:0_1px_5px_rgba(0,0,0,.55)]">{products[activeClip.product].title}</span><span className="mt-1 inline-flex max-w-full items-center rounded-lg bg-white/90 px-2 py-1 text-[14px] font-extrabold text-[#202020] shadow-sm">{money(activeProductData.price)} {activeProductData.oldPrice != null && activeProductData.oldPrice > 0 && <><del className="ml-1 text-[10px] font-medium text-[#858585]">{money(activeProductData.oldPrice)}</del><em className="ml-1 text-[9px] not-italic font-bold text-[#E65C24]">%{Math.round((1-activeProductData.price/activeProductData.oldPrice)*100)}</em></>}</span></span>
+          <Image src={activeProductData.image} alt={activeProductData.title} width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl border border-white/35 bg-white/35 object-contain backdrop-blur-md" onLoad={()=>setLoadedProductImage(activeClip.product)}/>
+          <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-semibold text-white [text-shadow:0_1px_5px_rgba(0,0,0,.55)]">{activeProductData.title}</span><span className="mt-1 inline-flex max-w-full items-center rounded-lg bg-white/90 px-2 py-1 text-[14px] font-extrabold text-[#202020] shadow-sm">{money(activeProductData.price)} {activeProductData.oldPrice != null && activeProductData.oldPrice > 0 && <><del className="ml-1 text-[10px] font-medium text-[#858585]">{money(activeProductData.oldPrice)}</del><em className="ml-1 text-[9px] not-italic font-bold text-[#E65C24]">%{Math.round((1-activeProductData.price/activeProductData.oldPrice)*100)}</em></>}</span></span>
         </button>
         <button onClick={()=>addProduct(activeClip.product)} className={"flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/50 px-3 text-[12px] font-bold text-white shadow-lg backdrop-blur-xl transition "+(added?"bg-[#168A59]":"bg-[#F27A1A] hover:bg-[#E66B12]")}>{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button>
-      </div>
+      </div>}
     </div>
 
     {offline&&<div className="absolute left-3 top-[68px] z-[60] flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-[11px] text-white"><WifiOff size={14}/> Çevrimdışısın</div>}
 
-    {sheet&&<div className="absolute inset-0 z-[80] flex items-end bg-black/55" onClick={()=>setSheet(null)}>
-      <section role="dialog" aria-modal="true" className="max-h-[84%] w-full overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(18px+env(safe-area-inset-bottom))] pt-3 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()}>
+    {sheet&&<div className="fixed inset-0 z-[80] flex items-end bg-black/55 overscroll-none touch-none" onTouchMove={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onWheel={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onClick={()=>setSheet(null)}>
+      <section role="dialog" aria-modal="true" className="max-h-[84%] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(18px+env(safe-area-inset-bottom))] pt-3 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()}>
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#D8D8D8]"/>
         <div className="mb-4 flex items-center justify-between"><h2 className="text-[17px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
         {sheet==="product"&&<div>
