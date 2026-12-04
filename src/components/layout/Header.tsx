@@ -14,7 +14,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-[#EEEEEE] bg-white">
       <div className="mx-auto flex h-[54px] max-w-[1280px] items-center gap-3 px-3 sm:h-[62px] sm:px-5">
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menüyü aç" className="flex h-10 w-9 shrink-0 items-center justify-start text-[#333] transition active:scale-95"><Menu size={25} strokeWidth={1.9}/></button>
-        <Link href="/" className="shrink-0 text-[25px] font-black leading-none tracking-[-1.7px] text-[#272727] sm:text-[28px]">buldabul<span className="font-semibold text-[#F27A1A]">.</span></Link>
+        <Link href="/" className="shrink-0 text-[26px] font-extrabold leading-none tracking-[-1.35px] text-[#252525] sm:text-[29px]">buldabul<span className="font-semibold text-[#F27A1A]">.</span></Link>
         <form action="/ara" className="relative mx-2 hidden max-w-[620px] flex-1 md:block">
           <input name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Aradığın ürün, kategori veya markayı yaz" className="h-11 w-full rounded-lg border border-transparent bg-[#F5F5F5] pl-4 pr-12 text-sm outline-none transition focus:border-[#F27A1A] focus:bg-white" />
           <button aria-label="Ara" className="absolute right-4 top-[11px] text-[#F27A1A]"><Search size={19}/></button>
@@ -39,7 +39,7 @@ export function Header() {
       <button aria-label="Menüyü kapat" onClick={close} className="absolute inset-0 bg-black/40"/>
       <aside role="dialog" aria-modal="true" aria-label="Ana menü" className="absolute inset-y-0 left-0 flex w-[min(86vw,360px)] max-w-[360px] flex-col bg-white shadow-2xl animate-[drawer-in_.22s_ease-out]">
         <div className="flex h-[62px] items-center justify-between border-b border-[#EEEEEE] px-5">
-          <Link href="/" onClick={close} className="text-[26px] font-black tracking-[-1.7px] text-[#272727]">buldabul<span className="text-[#F27A1A]">.</span></Link>
+          <Link href="/" onClick={close} className="text-[27px] font-extrabold tracking-[-1.35px] text-[#252525]">buldabul<span className="text-[#F27A1A]">.</span></Link>
           <button onClick={close} aria-label="Kapat" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F5] text-[#444]"><X size={19}/></button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">
