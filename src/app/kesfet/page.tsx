@@ -37,6 +37,7 @@ export default function KesfetPage() {
   const [following, setFollowing] = useState<number[]>([]);
   const [activeId, setActiveId] = useState(clips[0].id);
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [viewportMetrics,setViewportMetrics] = useState({height:0,top:0,bottom:0});
   const [activeProduct, setActiveProduct] = useState(0);
   const [selectedSize, setSelectedSize] = useState("S");
   const [selectedColor, setSelectedColor] = useState("Siyah");
@@ -88,6 +89,25 @@ export default function KesfetPage() {
     const first=visibleClips[0];
     if(first){setActiveId(first.id);setProgress(0);feedRef.current?.scrollTo({top:0,behavior:"auto"});}
   },[feed,visibleClips]);
+
+  useEffect(()=>{
+    if(!sheet)return;
+    const viewport=window.visualViewport;
+    const update=()=>{
+      const height=viewport?.height??window.innerHeight;
+      const top=viewport?.offsetTop??0;
+      setViewportMetrics({height,top,bottom:Math.max(0,window.innerHeight-(height+top))});
+    };
+    update();
+    viewport?.addEventListener("resize",update);
+    viewport?.addEventListener("scroll",update);
+    window.addEventListener("resize",update);
+    return()=>{
+      viewport?.removeEventListener("resize",update);
+      viewport?.removeEventListener("scroll",update);
+      window.removeEventListener("resize",update);
+    };
+  },[sheet]);
 
   useEffect(()=>{
     const element=feedRef.current;
@@ -234,8 +254,8 @@ export default function KesfetPage() {
 
     {offline&&<div className="absolute left-3 top-[68px] z-[60] flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-[11px] text-white"><WifiOff size={14}/> Çevrimdışısın</div>}
 
-    {sheet&&<div className="fixed inset-0 z-[120] flex items-end bg-black/60 overscroll-none touch-none" onTouchMove={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onWheel={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onClick={()=>setSheet(null)}>
-      <section role="dialog" aria-modal="true" className="relative z-[121] max-h-[calc(100%-72px-env(safe-area-inset-bottom))] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-3 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()}>
+    {sheet&&<div style={{top:viewportMetrics.top,bottom:viewportMetrics.bottom}} className="fixed inset-x-0 z-[120] flex items-end bg-black/60 overscroll-none touch-none" onTouchMove={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onWheel={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onClick={()=>setSheet(null)}>
+      <section role="dialog" aria-modal="true" style={viewportMetrics.height?{maxHeight:`${Math.max(240,viewportMetrics.height-16)}px`}:undefined} className="relative z-[121] max-h-[calc(100%-72px-env(safe-area-inset-bottom))] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-3 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()}>
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#D8D8D8]"/>
         <div className="mb-4 flex items-center justify-between"><h2 className="text-[17px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
         {sheet==="product"&&<div>
