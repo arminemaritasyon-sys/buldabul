@@ -69,6 +69,7 @@ export default function KesfetPage() {
         const video=entry.target as HTMLVideoElement;
         const id=video.dataset.clipId ?? "";
         if(entry.isIntersecting && entry.intersectionRatio>=0.72){
+          if(activeIdRef.current!==id){setProgress(0);activeIdRef.current=id;}
           setActiveId(id);
           videoRefs.current.forEach((other,key)=>{if(key!==id)other.pause();});
           if(!slow && !offline) void video.play().then(()=>setPlaying(true)).catch(()=>{ video.muted=true; setMuted(true); void video.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false)); });
@@ -95,11 +96,6 @@ export default function KesfetPage() {
   useEffect(()=>{videoRefs.current.forEach(v=>{v.muted=muted;});},[muted]);
 
   useEffect(()=>{
-    const first=visibleClips[0];
-    if(first){setActiveId(first.id);setProgress(0);feedRef.current?.scrollTo({top:0,behavior:"auto"});}
-  },[feed,visibleClips]);
-
-  useEffect(()=>{
     if(!sheet)return;
     const viewport=window.visualViewport;
     const update=()=>{
@@ -117,8 +113,6 @@ export default function KesfetPage() {
       window.removeEventListener("resize",update);
     };
   },[sheet]);
-
-  useEffect(()=>{setProgress(0);},[activeId]);
 
   useEffect(()=>{
     const element=feedRef.current;
@@ -161,6 +155,24 @@ export default function KesfetPage() {
       html.style.overscrollBehavior=previousHtmlOverscroll;
     };
   },[sheet,activeId,offline]);
+
+  const changeFeed=(next:"following"|"for-you")=>{
+    const nextClips=next==="following"?followingClips:clips;
+    setFeed(next);
+    setActiveId(nextClips[0]?.id??clips[0].id);
+    setProgress(0);
+    feedRef.current?.scrollTo({top:0,behavior:"auto"});
+  };
+  const toggleFollowing=(sellerId:number)=>{
+    const next=following.includes(sellerId)?following.filter(id=>id!==sellerId):[...following,sellerId];
+    setFollowing(next);
+    if(feed==="following"){
+      const first=clips.find(clip=>next.includes(clip.seller));
+      setActiveId(first?.id??clips[0].id);
+      setProgress(0);
+      feedRef.current?.scrollTo({top:0,behavior:"auto"});
+    }
+  };
 
   const handleFeedScroll=()=>{
     setIsFeedScrolling(true);
@@ -208,8 +220,8 @@ export default function KesfetPage() {
     <header className="absolute inset-x-0 top-0 z-40 flex h-[60px] items-center justify-between px-3 pt-[env(safe-area-inset-top)]">
       <Link href="/" aria-label="Buldabul ana sayfa" className="text-[18px] font-bold tracking-[-.8px] text-white drop-shadow">buldabul<span className="text-[#F27A1A]">.</span></Link>
       <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-5">
-        <button onClick={()=>setFeed("following")} className={"relative min-h-[44px] py-[14px] text-[13px] "+(feed==="following"?"font-bold text-white after:absolute after:bottom-[8px] after:left-0 after:h-[2px] after:w-full after:bg-[#F27A1A]":"font-medium text-white/70")}>Takip</button>
-        <button onClick={()=>setFeed("for-you")} className={"relative min-h-[44px] py-[14px] text-[13px] "+(feed==="for-you"?"font-bold text-white after:absolute after:bottom-[8px] after:left-0 after:h-[2px] after:w-full after:bg-[#F27A1A]":"font-medium text-white/70")}>Senin için</button>
+        <button onClick={()=>changeFeed("following")} className={"relative min-h-[44px] py-[14px] text-[13px] "+(feed==="following"?"font-bold text-white after:absolute after:bottom-[8px] after:left-0 after:h-[2px] after:w-full after:bg-[#F27A1A]":"font-medium text-white/70")}>Takip</button>
+        <button onClick={()=>changeFeed("for-you")} className={"relative min-h-[44px] py-[14px] text-[13px] "+(feed==="for-you"?"font-bold text-white after:absolute after:bottom-[8px] after:left-0 after:h-[2px] after:w-full after:bg-[#F27A1A]":"font-medium text-white/70")}>Senin için</button>
       </div>
       <div className="flex items-center gap-1">
         <button onClick={()=>setSheet("search")} aria-label="Keşfet içinde ara" className="flex h-11 w-11 items-center justify-center rounded-full text-white drop-shadow focus-visible:outline-white"><Search size={22}/></button>
@@ -219,7 +231,7 @@ export default function KesfetPage() {
     </header>
 
     <div ref={feedRef} onScroll={handleFeedScroll} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-none touch-pan-y scrollbar-hide">
-      {visibleClips.length===0 ? <div className="flex h-full min-h-full snap-start items-center justify-center px-8 text-center"><div><p className="text-lg font-bold">Henüz takip ettiğin fenomen yok</p><p className="mt-2 text-sm text-white/75">Takip ettiğin fenomenlerin videoları burada görünecek.</p><div className="mt-5 flex justify-center gap-3">{[0,2,4].map(id=><button key={id} onClick={()=>setFollowing(old=>old.includes(id)?old:[...old,id])} className="flex flex-col items-center gap-2"><Image src={sellers[id].avatar} alt={sellers[id].name} width={52} height={52} className="h-[52px] w-[52px] rounded-full border-2 border-white object-cover"/><span className="text-[11px]">{sellers[id].name.split(" ")[0]}</span></button>)}</div></div></div> : visibleClips.map((clip,index)=>{
+      {visibleClips.length===0 ? <div className="flex h-full min-h-full snap-start items-center justify-center px-8 text-center"><div><p className="text-lg font-bold">Henüz takip ettiğin fenomen yok</p><p className="mt-2 text-sm text-white/75">Takip ettiğin fenomenlerin videoları burada görünecek.</p><div className="mt-5 flex justify-center gap-3">{[0,2,4].map(id=><button key={id} onClick={()=>toggleFollowing(id)} className="flex flex-col items-center gap-2"><Image src={sellers[id].avatar} alt={sellers[id].name} width={52} height={52} className="h-[52px] w-[52px] rounded-full border-2 border-white object-cover"/><span className="text-[11px]">{sellers[id].name.split(" ")[0]}</span></button>)}</div></div></div> : visibleClips.map((clip,index)=>{
         const seller=sellers[clip.seller], isLiked=liked.includes(clip.id), isSaved=saved.includes(clip.id), isFollowing=following.includes(clip.seller);
         const isActive=activeId===clip.id;
         return <article key={clip.id} className="relative h-full min-h-full snap-start snap-always overflow-hidden bg-[#171717]">
@@ -240,7 +252,7 @@ export default function KesfetPage() {
           <section className="absolute inset-x-0 z-20 px-4 pr-[76px]" style={{bottom:"116px"}}>
             <div className="mb-0 flex items-center gap-1.5">
               <Link href={"/magaza/"+seller.handle} className="text-[14px] font-bold text-white [text-shadow:0_1px_4px_#000]">{seller.name}</Link><BadgeCheck size={15} className="fill-white text-[#F27A1A]"/>
-              <button onClick={()=>setFollowing(old=>isFollowing?old.filter(x=>x!==clip.seller):[...old,clip.seller])} className="ml-1 min-h-7 rounded-full border border-white/80 px-2.5 text-[10px] font-semibold text-white shadow-sm">{isFollowing?"Takip ediliyor":"Takip et"}</button>
+              <button onClick={()=>toggleFollowing(clip.seller)} className="ml-1 min-h-7 rounded-full border border-white/80 px-2.5 text-[10px] font-semibold text-white shadow-sm">{isFollowing?"Takip ediliyor":"Takip et"}</button>
             </div>
             {showCaptions&&<p className="mt-1 max-w-[min(72vw,320px)] text-[12px] leading-4 text-white [text-shadow:0_1px_5px_#000]">{clip.caption}</p>}
             <button onClick={()=>setShowCaptions(v=>!v)} aria-label="Video açıklamasını aç veya kapat" className={"ml-2 rounded border border-white/70 px-1.5 py-0.5 text-[9px] font-bold "+(showCaptions?"bg-white text-black":"text-white")}>CC</button>
