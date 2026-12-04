@@ -12,14 +12,14 @@ const slides = [
 ];
 
 export function CampaignCarousel() {
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(0);\n  const [touchStart, setTouchStart] = useState<number | null>(null);
   useEffect(() => {
     const timer = window.setInterval(() => setActive((v) => (v + 1) % slides.length), 5600);
     return () => window.clearInterval(timer);
   }, []);
   const previous = () => setActive((v) => (v + slides.length - 1) % slides.length);
   const next = () => setActive((v) => (v + 1) % slides.length);
-  return <section className="relative overflow-hidden rounded-[14px] bg-[#33251C] shadow-[0_2px_10px_rgba(0,0,0,.06)]" aria-label="Kampanyalar">
+  return <section onTouchStart={(e) => setTouchStart(e.touches[0].clientX)} onTouchEnd={(e) => { if (touchStart === null) return; const delta = e.changedTouches[0].clientX - touchStart; if (Math.abs(delta) > 40) setActive((v) => (v + (delta < 0 ? 1 : slides.length - 1)) % slides.length); setTouchStart(null); }} onMouseDown={(e) => setTouchStart(e.clientX)} onMouseUp={(e) => { if (touchStart === null) return; const delta = e.clientX - touchStart; if (Math.abs(delta) > 50) setActive((v) => (v + (delta < 0 ? 1 : slides.length - 1)) % slides.length); setTouchStart(null); }} className="relative overflow-hidden rounded-[14px] bg-[#33251C] shadow-[0_2px_10px_rgba(0,0,0,.06)]" aria-label="Kaydırılabilir kampanyalar">
     <div className="relative aspect-[2.05/1] min-h-[165px] max-h-[205px] w-full sm:aspect-[2.6/1] sm:min-h-[240px] sm:max-h-[300px]">
       {slides.map((slide, index) => <div key={slide.eyebrow} aria-hidden={index !== active} className={"absolute inset-0 transition-opacity duration-700 ease-out " + (index === active ? "opacity-100" : "pointer-events-none opacity-0")}>
         <Image src={slide.image} alt="" fill priority={index === 0} sizes="(max-width:768px) 100vw, 1200px" className="object-cover" />
