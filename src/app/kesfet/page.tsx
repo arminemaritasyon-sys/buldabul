@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, Bookmark, Check, ChevronDown, Heart, MessageCircle, Music2, Pause, Play, Search, Send, ShoppingBag, Volume2, VolumeX, X, Captions, WifiOff, RefreshCw } from "lucide-react";
+import { BadgeCheck, Bookmark, Check, Heart, MessageCircle, Music2, Pause, Play, Search, Send, ShoppingBag, Volume2, VolumeX, X, Captions, WifiOff, RefreshCw } from "lucide-react";
 import { products, sellers } from "@/data/mock";
 import { money } from "@/lib/utils";
 import { useCart } from "@/store/cart";
@@ -22,7 +22,8 @@ export default function KesfetPage() {
   const feedRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const tapRef = useRef<number>(0);
-  const [muted, setMuted] = useState(true);\n  const [feed, setFeed] = useState<"following"|"for-you">("for-you");
+  const [muted, setMuted] = useState(true);
+  const [feed, setFeed] = useState<"following"|"for-you">("for-you");
   const [playing, setPlaying] = useState(true);
   const [liked, setLiked] = useState<string[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
@@ -42,12 +43,9 @@ export default function KesfetPage() {
   const [videoError, setVideoError] = useState<string[]>([]);
   const [loading, setLoading] = useState<string[]>(clips.map(c=>c.id));
   const addToCart = useCart(s=>s.add);
-  const count = useCart(s=>s.items.reduce((n,i)=>n+i.quantity,0));
   const activeClip = clips.find(c=>c.id===activeId) ?? clips[0];
-  const activeSeller = sellers[activeClip.seller];
-  const activeProductData = products[activeClip.product];
-  const currentVariant = activeProductData.variants.find(v=>v.size===selectedSize&&v.color===selectedColor) ?? activeProductData.variants[0];
-  const followingClips = useMemo(()=>clips.filter(c=>following.includes(c.seller)),[following]);\n  const visibleClips = feed==="following" ? followingClips : clips;
+  const followingClips = useMemo(()=>clips.filter(c=>following.includes(c.seller)),[following]);
+  const visibleClips = feed==="following" ? followingClips : clips;
 
   useEffect(() => {
     const root=feedRef.current;
