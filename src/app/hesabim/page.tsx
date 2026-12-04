@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
-import { Check, ExternalLink, Heart, LoaderCircle, LogOut, Package, Pencil, X } from "lucide-react";
+import { Check, Heart, LoaderCircle, LogOut, Package, Pencil, X, Users } from "lucide-react";
 
 type Profile = { id:string; displayName:string; username:string; avatarUrl:string|null; bio:string|null; instagramUrl:string|null; tiktokUrl:string|null; isVerified:boolean; followers:number; following:number; videos:number };
 type FormState = { displayName:string; username:string; bio:string; instagramUrl:string; tiktokUrl:string };
@@ -38,8 +38,6 @@ export default function AccountPage(){
   const router=useRouter();
   const fileRef=useRef<HTMLInputElement>(null);
   const [p,setP]=useState<Profile|null>(null);
-  const [videos,setVideos]=useState<any[]>([]);
-  const [email,setEmail]=useState("");
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
@@ -55,7 +53,7 @@ export default function AccountPage(){
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||"Profil yüklenemedi.");
       if(active){
-        setP(d.profile);setVideos(d.videos||[]);setEmail(d.user?.email||"");
+        setP(d.profile);
         setForm({displayName:d.profile.displayName||"",username:d.profile.username||"",bio:d.profile.bio||"",instagramUrl:d.profile.instagramUrl||"",tiktokUrl:d.profile.tiktokUrl||""});
       }
     }catch(e:any){if(active)setError(e.message||"Profil bilgileri yüklenemedi.");}
@@ -111,8 +109,7 @@ export default function AccountPage(){
         <p className="mt-0.5 text-xs text-[#777]">@{p.username}</p>
         {p.bio&&<p className="mt-3 max-w-lg whitespace-pre-wrap break-words text-sm leading-5 text-[#444]">{p.bio}</p>}
       </div>
-      <div className="mt-5 grid max-w-[390px] grid-cols-3 gap-2 text-center"><div><b className="block text-lg font-extrabold">{p.videos}</b><span className="text-xs text-[#777]">Paylaşım</span></div><div><b className="block text-lg font-extrabold">{p.followers}</b><span className="text-xs text-[#777]">Takipçi</span></div><div><b className="block text-lg font-extrabold">{p.following}</b><span className="text-xs text-[#777]">Takip</span></div></div>
-      <div className="mt-5 flex flex-wrap gap-2">{p.instagramUrl&&<a href={p.instagramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold">Instagram <ExternalLink size={12}/></a>}{p.tiktokUrl&&<a href={p.tiktokUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold">TikTok <ExternalLink size={12}/></a>}</div>
+      <div className="mt-5 flex max-w-[390px] items-center gap-2 text-sm text-[#666]"><Users size={16}/><b className="text-[#252525]">{p.following}</b> takip edilen mağaza</div>
       {notice&&<p role="status" className="mt-3 rounded-lg bg-[#EDF8F1] px-3 py-2 text-xs text-[#247448]">{notice}</p>}
       {error&&<p role="alert" className="mt-3 rounded-lg bg-[#FFF4F2] px-3 py-2 text-xs text-[#A33D32]">{error}</p>}
       {editing&&<form onSubmit={save} className="mt-5 space-y-3 rounded-xl border border-[#EAEAEA] bg-white p-4">
@@ -122,8 +119,5 @@ export default function AccountPage(){
       </form>}
     </section>
     <div className="mt-7 grid grid-cols-2 border-y border-[#ECECEC] bg-white sm:rounded-xl sm:border"><Link href="/siparislerim" className="flex min-w-0 items-center justify-center gap-2 py-4 text-xs font-semibold"><Package size={17}/> Siparişlerim</Link><Link href="/favoriler" className="flex min-w-0 items-center justify-center gap-2 border-l py-4 text-xs font-semibold"><Heart size={17}/> Favorilerim</Link></div>
-    <div className="mt-7 px-3"><h2 className="text-sm font-extrabold">Paylaşımlarım</h2></div>
-    {videos.length?<div className="mt-3 grid grid-cols-3 gap-1.5 px-1">{videos.map(v=><div key={v.id} className="relative aspect-square overflow-hidden bg-[#F1F1F1]"><video src={v.videoUrl} poster={v.posterUrl||undefined} controls playsInline preload="metadata" className="h-full w-full object-cover"/><span className="absolute right-1 top-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-bold text-white">{Number(v.viewCount||0).toLocaleString("tr-TR")} görüntülenme</span></div>)}</div>:<div className="flex min-h-[150px] flex-col items-center justify-center px-5 text-center"><h2 className="text-sm font-bold">Henüz paylaşım yok</h2><p className="mt-1 text-xs text-[#888]">Paylaşımların burada görünecek.</p></div>}
-    <p className="px-4 py-5 text-[11px] text-[#999]">{email}</p>
   </main>;
 }
