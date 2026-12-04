@@ -2,13 +2,13 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {ArrowUpRight,Boxes,BarChart3,ClipboardList,ExternalLink,LoaderCircle,Package,Plus,Settings,Store,Video,Wallet} from "lucide-react";
+import {ArrowUpRight,Boxes,BarChart3,ClipboardList,ExternalLink,LoaderCircle,Package,Plus,Settings,Store,Wallet} from "lucide-react";
 type Data={storeId:string;name:string;handle:string;status:string;productCount:number;activeProducts:number;orderCount:number;openOrders:number;grossSales:number;videoCount:number};
 const money=(n:number)=>Number(n||0).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
 export default function SellerDashboard(){
  const router=useRouter();const [data,setData]=useState<Data|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  useEffect(()=>{let live=true;(async()=>{try{const r=await fetch("/api/seller/dashboard",{cache:"no-store"});if(r.status===401){router.replace("/giris?redirectTo=%2Fsatis-yap");return;}const d=await r.json();if(!r.ok)throw new Error(d.error||"Panel yüklenemedi.");if(live)setData(d.dashboard||null);}catch(e:any){if(live)setError(e.message||"Panel yüklenemedi.");}finally{if(live)setLoading(false);}})();return()=>{live=false;}},[router]);
- const links=[{href:"/satici-urunler",title:"Ürün yönetimi",desc:"Ürün ekle, fiyat ve stok düzenle",icon:Package},{href:"/satici-siparisler",title:"Siparişler",desc:"Yeni siparişleri ve teslimatları takip et",icon:ClipboardList},{href:"/hesabim",title:"Video ve içerikler",desc:"Keşfet için video paylaş",icon:Video},{href:"/satis-yap/kurulum",title:"Mağaza ayarları",desc:"Mağaza bilgilerini düzenle",icon:Settings}];
+ const links=[{href:"/satici-urunler",title:"Ürün yönetimi",desc:"Ürün ekle, fiyat ve stok düzenle",icon:Package},{href:"/satici-siparisler",title:"Siparişler",desc:"Yeni siparişleri ve teslimatları takip et",icon:ClipboardList},{href:"/satis-yap/kurulum",title:"Mağaza ayarları",desc:"Mağaza bilgilerini düzenle",icon:Settings}];
  if(loading)return <main className="mx-auto max-w-6xl px-4 py-8"><div className="skeleton h-36 rounded-2xl"/><div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">{[1,2,3,4].map(i=><div key={i} className="skeleton h-24 rounded-xl"/> )}</div></main>;
  if(!data)return <main className="mx-auto max-w-xl px-4 py-20 text-center"><Store size={34} className="mx-auto text-[#E8751C]"/><h1 className="mt-4 text-xl font-extrabold">Satış alanını oluştur</h1><p className="mt-2 text-sm text-[#777]">Mağazanı aç, ürünlerini yayınla ve siparişlerini tek yerden yönet.</p><Link href="/satis-yap/kurulum" className="mt-5 inline-flex rounded-xl bg-[#F27A1A] px-6 py-3 text-sm font-bold text-white">Mağaza oluştur</Link></main>;
  return <main className="mx-auto min-h-[70vh] max-w-6xl px-3 pb-28 pt-5 sm:px-5 sm:pt-8">
