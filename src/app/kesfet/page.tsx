@@ -49,6 +49,7 @@ export default function KesfetPage() {
   const [selectedSize, setSelectedSize] = useState("S");
   const [selectedColor, setSelectedColor] = useState("Siyah");
   const [added, setAdded] = useState(false);
+  const [sheetExpanded, setSheetExpanded] = useState(false);
   
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState<Record<string,string[]>>({});
@@ -213,7 +214,7 @@ export default function KesfetPage() {
       playFeedbackTimer.current=setTimeout(()=>setShowPlayFeedback(false),650);
     }
   };
-  const openProduct=(productIndex:number)=>{setActiveProduct(productIndex);setAdded(false);setSelectedSize("S");setSelectedColor("Siyah");setSheet("product");};
+  const openProduct=(productIndex:number)=>{const first=products[productIndex].variants[0];setActiveProduct(productIndex);setAdded(false);setSelectedSize(first?.size??"Standart");setSelectedColor(first?.color??"Standart");setSheetExpanded(false);setSheet("product");};
   const addProduct=(productIndex:number)=>{
     const p=products[productIndex]; const variant=p.variants.find(v=>v.size===selectedSize&&v.color===selectedColor)??p.variants[0];
     addToCart({productId:p.id,variantId:variant.id,quantity:1}); setAdded(true);
@@ -289,52 +290,43 @@ export default function KesfetPage() {
           </span>
           <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-semibold text-white [text-shadow:0_1px_5px_rgba(0,0,0,.55)]">{activeProductData.title}</span><span className="mt-1 inline-flex max-w-full items-center rounded-lg bg-white/90 px-2 py-1 text-[14px] font-extrabold text-[#202020] shadow-sm">{money(activeProductData.price)} {activeProductData.oldPrice != null && activeProductData.oldPrice > 0 && <><del className="ml-1 text-[10px] font-medium text-[#858585]">{money(activeProductData.oldPrice)}</del><em className="ml-1 text-[9px] not-italic font-bold text-[#E65C24]">%{Math.round((1-activeProductData.price/activeProductData.oldPrice)*100)}</em></>}</span></span>
         </button>
-        <button onClick={()=>addProduct(activeClip.product)} className={"flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/50 px-3 text-[12px] font-bold text-white shadow-lg backdrop-blur-xl transition "+(added?"bg-[#168A59]":"bg-[#F27A1A] hover:bg-[#E66B12]")}>{added?<><Check size={17}/> Eklendi</>:"Sepete Ekle"}</button>
+        <button onClick={()=>openProduct(activeClip.product)} className="flex h-11 min-w-[112px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/50 bg-[#F27A1A] px-3 text-[12px] font-bold text-white shadow-lg backdrop-blur-xl transition hover:bg-[#E66B12]">İncele</button>
       </div>
     </div>}
 
     {offline&&<div className="absolute left-3 top-[68px] z-[60] flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-[11px] text-white"><WifiOff size={14}/> Çevrimdışısın</div>}
 
     {sheet&&typeof document!=="undefined"&&createPortal(<div style={{top:viewportMetrics.top,bottom:viewportMetrics.bottom}} className="fixed inset-x-0 z-[120] flex items-end bg-black/60 overscroll-none touch-none" onTouchMove={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onWheel={e=>{if(e.target===e.currentTarget)e.preventDefault();}} onClick={()=>setSheet(null)}>
-      <section role="dialog" aria-modal="true" style={viewportMetrics.height?{maxHeight:`${Math.max(240,viewportMetrics.height-16)}px`}:undefined} className="relative z-[121] max-h-[calc(100%-72px-env(safe-area-inset-bottom))] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(28px+env(safe-area-inset-bottom))] pt-2.5 text-[#242424] shadow-2xl" onClick={e=>e.stopPropagation()} onTouchStart={e=>{sheetTouchStartY.current=e.touches[0]?.clientY??null;}} onTouchEnd={e=>{const start=sheetTouchStartY.current;const end=e.changedTouches[0]?.clientY??start;sheetTouchStartY.current=null;if(start!==null&&end!==null&&end-start>85&&e.currentTarget.scrollTop<=2)setSheet(null);}}>
-        <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[#D8D8D8]"/>
+      <section role="dialog" aria-modal="true" style={viewportMetrics.height?{maxHeight:`${Math.max(240,viewportMetrics.height-16)}px`}:undefined} className={"relative z-[121] w-full touch-pan-y overscroll-y-contain overflow-y-auto rounded-t-[22px] bg-white px-4 pb-[calc(28px+env(safe-area-inset-bottom))] pt-2.5 text-[#242424] shadow-2xl transition-[max-height] duration-300 "+(sheet==="product"?(sheetExpanded?"max-h-[92dvh]":"max-h-[58dvh]"):"max-h-[calc(100%-72px-env(safe-area-inset-bottom))]") } onClick={e=>e.stopPropagation()} onTouchStart={e=>{sheetTouchStartY.current=e.touches[0]?.clientY??null;}} onTouchEnd={e=>{const start=sheetTouchStartY.current;const end=e.changedTouches[0]?.clientY??start;sheetTouchStartY.current=null;if(start!==null&&end!==null&&end-start>85&&e.currentTarget.scrollTop<=2)setSheet(null);}}>
+        <button type="button" aria-label={sheetExpanded?"Ürün panelini küçült":"Ürün panelini genişlet"} onClick={()=>setSheetExpanded(v=>!v)} className="mx-auto mb-2.5 flex h-5 w-12 items-center justify-center"><span className="h-1 w-9 rounded-full bg-[#D8D8D8]"/></button>
         <div className="mb-2 flex items-center justify-between"><h2 className="text-[16px] font-bold">{sheet==="product"?"Ürün detayları":sheet==="comments"?"Yorumlar":sheet==="share"?"Paylaş":sheet==="search"?"Keşfet’te ara":"Buldabul’a giriş yap"}</h2><button onClick={()=>setSheet(null)} aria-label="Paneli kapat" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F4]"><X size={19}/></button></div>
         {sheet==="product"&&<div className="pb-1">
-          <div className="overflow-hidden rounded-[18px] bg-[#F5F5F2]">
-            <div className="relative flex h-[118px] items-center justify-center">
-              <Image src={products[activeProduct].image} alt={products[activeProduct].title} width={240} height={240} className="h-full w-full object-contain p-2"/>
-              <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[9px] font-semibold tracking-wide text-[#454545] shadow-sm backdrop-blur">ÜRÜN</span>
-              <button onClick={()=>setSaved(old=>old.includes(activeClip.id)?old.filter(x=>x!==activeClip.id):[...old,activeClip.id])} aria-label="Ürünü kaydet" className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#222] shadow-sm"><Bookmark size={17}/></button>
+          <div className="flex items-center gap-3">
+            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#F5F5F2]">
+              <Image src={products[activeProduct].image} alt={products[activeProduct].title} width={160} height={160} className="h-full w-full object-contain p-1"/>
+              <button onClick={()=>setSaved(old=>old.includes(activeClip.id)?old.filter(x=>x!==activeClip.id):[...old,activeClip.id])} aria-label="Ürünü kaydet" className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#222] shadow-sm"><Bookmark size={15}/></button>
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-[15px] font-semibold leading-[1.3] tracking-[-.35px] text-[#171717]">{products[activeProduct].title}</h3>
+              <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-[#777]"><span className="text-[#E4A52B]">★</span><span className="font-semibold text-[#333]">{products[activeProduct].rating.toFixed(1)}</span><span>·</span><span>{compact(products[activeProduct].reviewCount)} değerlendirme</span></div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-[19px] font-bold tracking-[-.6px] text-[#171717]">{money(products[activeProduct].price)}</span>
+                {products[activeProduct].oldPrice&&<><del className="text-[11px] text-[#999]">{money(products[activeProduct].oldPrice!)}</del><span className="rounded-md bg-[#FFE9E8] px-1.5 py-0.5 text-[10px] font-bold text-[#E34A4A]">%{Math.round((1-products[activeProduct].price/products[activeProduct].oldPrice!)*100)}</span></>}
+              </div>
             </div>
           </div>
-          <div className="px-1 pt-3">
-            <div className="rounded-2xl border border-[#F3D8C5] bg-[#FFF8F2] p-3">
-              <div className="mb-2 inline-flex rounded-full bg-[#FCE7D8] px-2.5 py-1 text-[9px] font-bold tracking-[.7px] text-[#C85A16]">ÖNE ÇIKAN ÜRÜN</div>
-              <div className="flex items-end justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-[15px] font-semibold leading-[1.25] tracking-[-.35px] text-[#171717]">{products[activeProduct].title}</h3>
-                  <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-[#777]"><span className="text-[#E4A52B]">★</span><span className="font-semibold text-[#333]">{products[activeProduct].rating.toFixed(1)}</span><span>·</span><span>{compact(products[activeProduct].reviewCount)} değerlendirme</span></div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-[10px] font-medium text-[#999]">Fiyat</p>
-                  <p className="mt-0.5 text-[18px] font-bold tracking-[-.6px] text-[#171717]">{money(products[activeProduct].price)}</p>
-                  {products[activeProduct].oldPrice&&<div className="mt-1 flex items-center justify-end gap-1.5"><del className="text-[10px] text-[#999]">{money(products[activeProduct].oldPrice!)}</del><span className="rounded-full bg-[#FFE9E8] px-1.5 py-0.5 text-[9px] font-bold text-[#E34A4A]">%{Math.round((1-products[activeProduct].price/products[activeProduct].oldPrice!)*100)}</span></div>}
-                </div>
-              </div>
+          <div className="my-3 h-px bg-[#EEEEEB]"/>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-1"><p className="text-[11px] font-semibold text-[#262626]">Renk</p><span className="truncate text-[10px] text-[#999]">{selectedColor}</span></div>
+              <div className="mt-2 flex flex-wrap gap-2">{[...new Set(products[activeProduct].variants.map(v=>v.color))].map((color,i)=><button key={color} onClick={()=>setSelectedColor(color)} aria-label={color} aria-pressed={selectedColor===color} className={"flex h-8 items-center gap-1.5 rounded-full border px-2.5 transition "+(selectedColor===color?"border-[#222] bg-[#F7F7F7]":"border-[#E7E7E4] bg-white")}><span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{backgroundColor:(/siyah|black/i.test(color)?"#242424":/beyaz|white/i.test(color)?"#FFFFFF":/krem|bej|cream/i.test(color)?"#E9DCC8":/gold|altın/i.test(color)?"#D6B15D":/silver|gümüş/i.test(color)?"#C7C9CC":/kahve|kahverengi/i.test(color)?"#80583D":/terracotta|kiremit/i.test(color)?"#B86D52":/rose|pembe/i.test(color)?"#D99AA8":"#D7D7D7")}}/><span className="text-[10px] text-[#555]">{color}</span></button>)}</div>
             </div>
-            <div className="my-3 h-px bg-[#EEEEEB]"/>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center justify-between gap-1"><p className="text-[11px] font-semibold text-[#262626]">Renk</p><span className="truncate text-[10px] text-[#999]">{selectedColor}</span></div>
-                <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(products[activeProduct].variants.map(v=>v.color))].map(c=><button key={c} onClick={()=>setSelectedColor(c)} className={"rounded-full border px-2.5 py-1.5 text-[10px] transition "+(selectedColor===c?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{c}</button>)}</div>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#262626]">Beden</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(s=><button key={s} onClick={()=>setSelectedSize(s)} className={"flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-[10px] transition "+(selectedSize===s?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{s}</button>)}</div>
-              </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-[#262626]">Seçenek</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(products[activeProduct].variants.map(v=>v.size))].map(option=><button key={option} onClick={()=>setSelectedSize(option)} className={"flex min-h-8 items-center justify-center rounded-lg border px-2.5 text-[10px] transition "+(selectedSize===option?"border-[#202020] bg-[#202020] font-semibold text-white":"border-[#E7E7E4] bg-white text-[#555]")}>{option}</button>)}</div>
             </div>
-            <div className="mt-3 flex items-center gap-2"><button onClick={()=>addProduct(activeProduct)} className={"flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(0,0,0,.10)] transition active:scale-[.98] "+(added?"bg-[#E66B12]":"bg-[#F27A1A] hover:bg-[#E66B12]")}>{added?<><Check size={16}/> Sepete eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex h-[44px] items-center justify-center rounded-xl border border-[#E7E7E4] px-4 text-[10px] font-semibold text-[#262626]">Ürüne Git</Link></div>
           </div>
+          <div className="mt-3 flex items-center gap-2"><button onClick={()=>addProduct(activeProduct)} className={"flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(0,0,0,.10)] transition active:scale-[.98] "+(added?"bg-[#168A59]":"bg-[#F27A1A] hover:bg-[#E66B12]")}>{added?<><Check size={16}/> Sepete eklendi</>:"Sepete Ekle"}</button><Link href={"/urun/"+products[activeProduct].slug} className="flex h-[44px] items-center justify-center rounded-xl border border-[#E7E7E4] px-4 text-[10px] font-semibold text-[#262626]">Ürüne Git</Link></div>
         </div>}
         {sheet==="comments"&&<div><div className="mb-4 space-y-3">{(comments[activeId]??[]).length===0?<p className="py-8 text-center text-sm text-[#888]">İlk yorumu sen yap.</p>:(comments[activeId]??[]).map((c,i)=><p key={i} className="rounded-xl bg-[#F6F6F6] px-3 py-3 text-sm">{c}</p>)}</div><div className="sticky bottom-[-1px] -mx-4 mt-2 flex shrink-0 items-center gap-2 border-t border-[#EEEEEE] bg-white px-4 pb-2 pt-3"><input value={comment} onChange={e=>setComment(e.target.value)} inputMode="text" autoComplete="off" placeholder="Yorumunu yaz..." className="h-11 min-w-0 flex-1 rounded-full bg-[#F4F4F4] px-4 text-base outline-none focus:ring-2 focus:ring-[#F27A1A]"/><button onClick={()=>{if(comment.trim()){setComments(old=>({...old,[activeId]:[...(old[activeId]??[]),comment.trim()]}));setComment("");}}} aria-label="Yorumu gönder" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F27A1A] text-white"><Send size={19}/></button></div></div>}
         {sheet==="share"&&<button onClick={()=>{void navigator.clipboard?.writeText(window.location.href);setSheet(null);}} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#F27A1A] font-bold text-white">Linki kopyala</button>}
