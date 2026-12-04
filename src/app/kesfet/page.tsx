@@ -31,9 +31,6 @@ export default function KesfetPage() {
   const [showPlayFeedback, setShowPlayFeedback] = useState(false);
   const [playFeedbackType, setPlayFeedbackType] = useState<"play"|"pause">("play");
   const [heartFeedback, setHeartFeedback] = useState<string|null>(null);
-  const heartFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [playFeedbackType, setPlayFeedbackType] = useState<"play"|"pause">("play");
-  const [heartFeedback, setHeartFeedback] = useState<string|null>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [muted, setMuted] = useState(false);
   const [feed, setFeed] = useState<"following"|"for-you">("for-you");
