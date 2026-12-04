@@ -21,7 +21,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       <button onClick={() => toggle(p.id)} aria-label={fav ? "Favorilerden çıkar" : "Favorilere ekle"} aria-pressed={fav} className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#444] shadow-[0_2px_8px_rgba(0,0,0,.15)] transition duration-200 hover:scale-105 active:scale-90">
         <Heart size={19} strokeWidth={1.8} className={fav ? "fill-[#F27A1A] text-[#F27A1A]" : ""} />
       </button>
-      {discount > 0 && <span className="absolute left-2 top-2 rounded-[4px] bg-[#E84C3D] px-2 py-1 text-[11px] font-bold text-white">%{discount}</span>}
+      {discount > 0 && <span className="absolute bottom-2 left-2 rounded-[4px] bg-[#E84C3D] px-2 py-1 text-[11px] font-bold text-white">%{discount}</span>}
       <div className="absolute left-2 top-2 max-w-[calc(100%-58px)] rounded-br-lg rounded-tl-md bg-gradient-to-r from-[#F27A1A] to-[#FFB21A] px-2 py-1.5 text-[9px] font-extrabold leading-tight tracking-[.01em] text-white shadow-sm sm:text-[10px]">{ribbon}</div>
     </div>
     <div className="p-2.5 sm:p-3">
