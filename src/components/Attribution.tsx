@@ -1,1 +1,0 @@
-"use client";import{useEffect}from"react";import{useSearchParams}from"next/navigation";import{saveAttribution}from"@/lib/attribution";export function Attribution(){const params=useSearchParams();useEffect(()=>{saveAttribution(new URLSearchParams(params.toString()));},[params]);return null;}
