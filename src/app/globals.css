@@ -15,8 +15,8 @@ body {
   text-rendering: optimizeLegibility;
 }
 a { -webkit-tap-highlight-color: transparent; }
-button, input { font: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible {
+button, input, textarea { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid #F27A1A;
   outline-offset: 2px;
 }
@@ -52,3 +52,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .skeleton::after { position: absolute; inset: 0; content: ""; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent); animation: skeleton-shimmer 1.35s ease-in-out infinite; }
 @keyframes skeleton-shimmer { 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
+
+/* Account and profile flows: no sticky discovery chrome, bottom nav or reserved footer space. */
+body:has([data-immersive-account]) { padding-bottom: 0; }
+html:has([data-immersive-account]) { scroll-behavior: auto; scroll-padding-top: 72px; }
+[data-immersive-account] { min-width: 0; overflow-x: clip; }
+[data-immersive-account] input,
+[data-immersive-account] textarea { font-size: 16px; }
+[data-immersive-account] label { scroll-margin-top: 84px; }
+@supports (height: 100dvh) {
+  [data-immersive-account] { min-height: calc(100dvh - 54px); }
+}
