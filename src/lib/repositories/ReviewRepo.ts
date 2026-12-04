@@ -1,0 +1,1 @@
+import{products}from"@/data/mock";export const ReviewRepo={all:()=>products.flatMap(p=>p.reviews)};

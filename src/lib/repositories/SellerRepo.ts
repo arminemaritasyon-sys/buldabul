@@ -1,0 +1,1 @@
+import{sellers}from"@/data/mock";export const SellerRepo={all:()=>sellers,byId:(id:string)=>sellers.find(s=>s.id===id),byHandle:(h:string)=>sellers.find(s=>s.handle===h)};
