@@ -58,7 +58,7 @@ export default function Home() {
 
     <section className="overflow-hidden rounded-xl bg-[#292929]">
       <div className="flex flex-col justify-between gap-4 p-5 text-white sm:flex-row sm:items-center sm:px-8 sm:py-7">
-        <div><p className="text-[10px] font-bold tracking-[.14em] text-[#FFB078]">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1.5 text-xl font-extrabold tracking-[-.4px] sm:text-2xl">Takipçilerinle mağazanda buluş.</h2><p className="mt-1.5 text-xs text-white/70 sm:text-sm">Kendi seçkini oluştur, Buldabul'da satışa başla.</p></div>
+        <div><p className="text-[10px] font-bold tracking-[.14em] text-[#FFB078]">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1.5 text-xl font-extrabold tracking-[-.4px] sm:text-2xl">Takipçilerinle mağazanda buluş.</h2><p className="mt-1.5 text-xs text-white/70 sm:text-sm">Kendi seçkini oluştur, Buldabul&apos;da satışa başla.</p></div>
         <Link href="/satis-yap" className="inline-flex w-fit items-center gap-2 rounded-md bg-[#F27A1A] px-4 py-2.5 text-xs font-bold text-white transition duration-200 hover:bg-[#E06A0D] active:scale-[.98] sm:text-sm">Mağazanı aç <ArrowRight size={16}/></Link>
       </div>
     </section>
