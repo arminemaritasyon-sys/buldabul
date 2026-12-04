@@ -23,7 +23,7 @@ export async function POST(request:Request){
  if(name.length<2)return NextResponse.json({error:"Mağaza adı en az 2 karakter olmalı."},{status:400});
  if(handle.length<3)return NextResponse.json({error:"Mağaza bağlantısı en az 3 karakter olmalı."},{status:400});
  try{
-  const existing=await sql`SELECT id::text AS id,owner_id AS "ownerId" FROM public.creator_stores WHERE handle=${handle} AND owner_id<>${user.id} LIMIT 1`;
+  await sql`INSERT INTO public.profiles(id,display_name,role) VALUES(${user.id},${name},'creator') ON CONFLICT(id) DO UPDATE SET role='creator',updated_at=now()`;\n  const existing=await sql`SELECT id::text AS id,owner_id AS "ownerId" FROM public.creator_stores WHERE handle=${handle} AND owner_id<>${user.id} LIMIT 1`;
   if(existing.length)return NextResponse.json({error:"Bu mağaza bağlantısı kullanılıyor. Başka bir bağlantı dene."},{status:409});
   const rows=await sql`
    INSERT INTO public.creator_stores(owner_id,name,handle,bio,category,status)
