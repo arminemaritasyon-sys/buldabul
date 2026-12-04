@@ -8,7 +8,7 @@ export function AddToCart({ productId, variantId, price }: { productId: string; 
   const add = useCart((s) => s.add);
   const [quantity, setQuantity] = useState(1);
   const [done, setDone] = useState(false);
-  const addItem = () => { add({ productId, variantId, quantity }); setDone(true); };
+  const addItem = () => { add({ productId, variantId, quantity }); setDone(true); window.dispatchEvent(new Event("buldabul:open-cart")); };
   return <div className="mt-5 pb-[142px] md:pb-0">
     <div className="mb-4 flex items-center gap-3">
       <b className="text-xs text-[#444]">Adet</b>
