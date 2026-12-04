@@ -47,7 +47,7 @@ async function getLiveProducts(): Promise<Product[]> {
 }
 
 export default async function Home() {
-  let stores: {id:string;name:string;handle:string;avatar:string|null;category:string|null}[] = [];
+  let stores: any[] = [];
   let products: Product[] = [];
   let unavailable = false;
   try { stores = await sql`SELECT id::text AS id,name,handle,avatar_url AS avatar,category FROM public.creator_stores WHERE status='active' ORDER BY created_at DESC LIMIT 24`; } catch (error) { console.error("[home] stores unavailable", error); }
