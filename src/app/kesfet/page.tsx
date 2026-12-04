@@ -9,9 +9,9 @@ import { money } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 
 const clips = [
-  { id: "look-1", seller: 0, product: 0, video: "https://videos.pexels.com/video-files/3195394/3195394-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85", caption: "Günlük kombinimin favorisi. Sizce nasıl olmuş?", likes: 1200, comments: 34, audio: "Orijinal ses · Derya" },
-  { id: "look-2", seller: 2, product: 3, video: "https://videos.pexels.com/video-files/3738084/3738084-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85", caption: "Bakım rutinime eklediğim yeni favorim.", likes: 3400000, comments: 128, audio: "Orijinal ses · Selin" },
-  { id: "look-3", seller: 4, product: 6, video: "https://videos.pexels.com/video-files/6208147/6208147-hd_1080_1920_25fps.mp4", poster: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85", caption: "Dekorasyon favorisi", likes: 8600, comments: 92, audio: "Orijinal ses" },
+  { id: "look-1", seller: 0, product: 0, video: "https://videos.pexels.com/video-files/29041748/12554717_640_360_50fps.mp4", poster: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85", caption: "Günlük kombinimin favorisi. Sizce nasıl olmuş?", likes: 1200, comments: 34, audio: "Orijinal ses · Derya" },
+  { id: "look-2", seller: 2, product: 3, video: "https://videos.pexels.com/video-files/9947024/9947024-sd_640_360_30fps.mp4", poster: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85", caption: "Bakım rutinime eklediğim yeni favorim.", likes: 3400000, comments: 128, audio: "Orijinal ses · Selin" },
+  { id: "look-3", seller: 4, product: 6, video: "https://videos.pexels.com/video-files/34633227/14679101_640_360_30fps.mp4", poster: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85", caption: "Dekorasyon favorisi", likes: 8600, comments: 92, audio: "Orijinal ses" },
 ];
 
 const compact = (n:number) => n >= 1_000_000 ? (n/1_000_000).toFixed(1).replace(".",",")+" Mn" : n >= 1_000 ? (n/1_000).toFixed(1).replace(".",",")+" B" : String(n);
