@@ -37,7 +37,7 @@ export function Header() {
     </header>
     {menuOpen && <div className="fixed inset-0 z-[70]">
       <button aria-label="Menüyü kapat" onClick={close} className="absolute inset-0 bg-black/40"/>
-      <aside role="dialog" aria-modal="true" aria-label="Ana menü" className="absolute inset-y-0 left-0 flex w-[ min(86vw,360px)] max-w-[360px] flex-col bg-white shadow-2xl animate-[drawer-in_.22s_ease-out]">
+      <aside role="dialog" aria-modal="true" aria-label="Ana menü" className="absolute inset-y-0 left-0 flex w-[min(86vw,360px)] max-w-[360px] flex-col bg-white shadow-2xl animate-[drawer-in_.22s_ease-out]">
         <div className="flex h-[62px] items-center justify-between border-b border-[#EEEEEE] px-5">
           <Link href="/" onClick={close} className="text-[26px] font-black tracking-[-1.7px] text-[#272727]">buldabul<span className="text-[#F27A1A]">.</span></Link>
           <button onClick={close} aria-label="Kapat" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F5] text-[#444]"><X size={19}/></button>
