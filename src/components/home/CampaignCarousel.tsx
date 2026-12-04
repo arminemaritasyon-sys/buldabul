@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -22,10 +21,6 @@ export function CampaignCarousel() {
     <div className="relative aspect-[2.35/1] min-h-[150px] max-h-[190px] w-full sm:aspect-[2.6/1] sm:min-h-[240px] sm:max-h-[300px]">
       {slides.map((slide, index) => <div key={slide.title} aria-hidden={index !== active} className={"absolute inset-0 transition-opacity duration-700 ease-out " + (index === active ? "opacity-100" : "pointer-events-none opacity-0")}>
         <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${slide.image}")` }} />
-        <div className="absolute inset-0 flex flex-col items-start justify-center px-4 py-4 text-[#35271D] sm:px-10 md:px-14">
-          <h1 className="whitespace-pre-line text-[20px] font-bold leading-[1.08] tracking-[-.035em] sm:text-4xl md:text-[46px]">{slide.title}</h1>
-          <Link href={slide.href} tabIndex={index === active ? 0 : -1} className="mt-3 inline-flex items-center gap-1.5 border-b border-[#C86A2C] pb-1 text-[10px] font-bold text-[#A94F1B] transition-colors hover:text-[#71300F] sm:mt-4 sm:text-sm">{slide.action}<ChevronRight size={14}/></Link>
-        </div>
       </div>)}
     </div>
     <button onClick={previous} aria-label="Önceki kampanya" className="absolute left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#333] shadow-sm transition hover:bg-white sm:flex"><ChevronLeft size={19}/></button>
