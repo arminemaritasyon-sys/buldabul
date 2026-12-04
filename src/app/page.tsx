@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { products, sellers, categories } from "@/data/mock";
+import { products, sellers } from "@/data/mock";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { FlashDeals } from "@/components/home/FlashDeals";
 import { CampaignCarousel } from "@/components/home/CampaignCarousel";
@@ -16,7 +16,7 @@ function SectionHeading({ eyebrow, title, href, action = "Tümünü gör" }: { e
 function InfluencerStories() {
   return <section className="rounded-xl bg-white px-3 py-3.5 sm:px-4">
     <div className="mb-3 flex items-center justify-between">
-      <h2 className="text-[16px] font-extrabold tracking-[-.25px] text-[#292929] sm:text-lg">Fenomenleri keşfet</h2>
+      <h2 className="text-[16px] font-extrabold tracking-[-.25px] text-[#292929] sm:text-lg">Fenomen mağazaları</h2>
       <Link href="/fenomenler" className="text-xs font-bold text-[#E8751C] sm:text-sm">Tümünü gör</Link>
     </div>
     <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-1 scrollbar-hide sm:gap-5">
@@ -36,34 +36,27 @@ export default function Home() {
     <CampaignCarousel />
     <InfluencerStories />
 
-    <section>
-      <SectionHeading title="Kategorileri keşfet" href="/kategori/kadin" action="Tüm kategoriler"/>
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        {categories.map((c) => <Link key={c.id} href={"/kategori/" + c.slug} className="shrink-0 rounded-full border border-[#E5E5E5] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#444] transition duration-200 hover:border-[#F27A1A] hover:bg-[#FFF8F3] active:scale-[.97] sm:text-sm">{c.name}</Link>)}
-      </div>
-    </section>
-
     <FlashDeals items={products.slice(0, 10)}/>
 
     <section>
-      <SectionHeading eyebrow="BUGÜN ÖNE ÇIKANLAR" title="Çok satanlar" href="/kategori/cok-satanlar"/>
+      <SectionHeading eyebrow="TOPLULUĞUN FAVORİLERİ" title="Fenomenlerden çok satanlar" href="/kategori/cok-satanlar"/>
       <ProductGrid items={[...products].sort((a, b) => b.sold - a.sold).slice(0, 10)}/>
     </section>
 
     <section className="overflow-hidden rounded-xl bg-[#292929]">
       <div className="flex flex-col justify-between gap-4 p-5 text-white sm:flex-row sm:items-center sm:px-8 sm:py-7">
-        <div><p className="text-[11px] font-bold tracking-[.14em] text-[#FFB078] sm:text-xs">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1.5 text-xl font-extrabold tracking-[-.4px] sm:text-2xl">Takipçilerinle mağazanda buluş.</h2><p className="mt-1.5 text-sm text-white/70">Kendi seçkini oluştur, Buldabul&apos;da satışa başla.</p></div>
+        <div><p className="text-[11px] font-bold tracking-[.14em] text-[#FFB078] sm:text-xs">İÇERİK ÜRETİCİLERİNE</p><h2 className="mt-1.5 text-xl font-extrabold tracking-[-.4px] sm:text-2xl">Kendi mağazanı Buldabul’da aç.</h2><p className="mt-1.5 text-sm text-white/70">Ürünlerini tek bir pazaryerinde sergile, takipçilerinle ve yeni müşterilerle buluş.</p></div>
         <Link href="/satis-yap" className="inline-flex w-fit items-center gap-2 rounded-md bg-[#F27A1A] px-4 py-3 text-sm font-bold text-white transition duration-200 hover:bg-[#E06A0D] active:scale-[.98]">Mağazanı aç <ArrowRight size={16}/></Link>
       </div>
     </section>
 
     <section>
-      <SectionHeading eyebrow="YENİ GELENLER" title="Yeni keşifler" href="/kategori/yeni-gelenler"/>
+      <SectionHeading eyebrow="MAĞAZALARDAN YENİ" title="Yeni ürünler" href="/kategori/yeni-gelenler"/>
       <ProductGrid items={products.slice(20, 30)}/>
     </section>
 
     <section>
-      <SectionHeading eyebrow="FENOMENLERDEN SEÇKİLER" title="Onların favorileri" href="/fenomenler"/>
+      <SectionHeading eyebrow="FENOMEN MAĞAZALARINDAN" title="Fenomenlerin favorileri" href="/fenomenler"/>
       <ProductGrid items={products.slice(30, 38)}/>
     </section>
   </div>;
