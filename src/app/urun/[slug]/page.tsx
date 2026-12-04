@@ -9,7 +9,7 @@ import { AddToCart } from "@/components/product/AddToCart";
 import type { Product } from "@/types";
 
 export const dynamic = "force-dynamic";
-async function getProduct(slug:string) {
+async function getProduct(slug:string):Promise<any> {
  const rows=await sql`
   SELECT p.id::text AS id,p.slug,p.title,COALESCE(p.description,'') AS description,
    p.price::float8 AS price,p.compare_at_price::float8 AS "oldPrice",
