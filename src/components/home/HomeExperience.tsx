@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, Store, ArrowRight, ChevronRight, Sparkles, Heart, ShoppingBag, BadgeCheck, SlidersHorizontal } from "lucide-react";
+import { Search, Store, ArrowRight, ChevronRight, Sparkles, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import type { Product, Category } from "@/types";
 
@@ -40,16 +40,6 @@ export function HomeExperience({ stores, products, categories, unavailable }: Pr
   return (
     <div className="min-h-[60vh] bg-[#FAFAFA] pb-10">
       <div className="mx-auto max-w-[1320px] space-y-4 px-3 pt-3 sm:space-y-5 sm:px-5 sm:pt-5">
-        <div className="flex items-center justify-between gap-3 rounded-md border border-[#EAEAEA] bg-white px-3 py-2.5 text-[11px] sm:px-4">
-          <span className="font-semibold text-[#555]">Sosyal medyada keşfet, Buldabul’da alışveriş yap.</span>
-          <div className="hidden items-center gap-5 text-[#666] sm:flex">
-            <Link href="/satis-yap" className="hover:text-[#F27A1A]">Fenomen Mağazası Aç</Link>
-            <Link href="/hesabim/kuponlar" className="hover:text-[#F27A1A]">İndirim Kuponlarım</Link>
-            <Link href="/siparislerim" className="hover:text-[#F27A1A]">Sipariş Takibi</Link>
-            <Link href="/yardim" className="hover:text-[#F27A1A]">Yardım & Destek</Link>
-          </div>
-        </div>
-
         <section className="grid gap-3 lg:grid-cols-[1.65fr_.85fr]">
           <div className="relative isolate flex min-h-[220px] overflow-hidden rounded-md border border-[#F0D9C7] bg-[#FFF3E9] sm:min-h-[300px]">
             <div className="relative z-10 flex w-[65%] flex-col justify-center px-4 py-6 sm:w-[58%] sm:px-9">
