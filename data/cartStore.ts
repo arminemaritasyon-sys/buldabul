@@ -8,7 +8,7 @@ export function readCart(): CartProduct[] {
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     const value = raw ? JSON.parse(raw) : [];
-    return Array.isArray(value) ? value.filter((x) => x && (typeof x.id === "number" || typeof x.id === "string") && x.seller && typeof x.name === "string") : [];
+    return Array.isArray(value) ? value.filter((x) => x && typeof x.id === "number" && x.seller && typeof x.name === "string") : [];
   } catch {
     return [];
   }
@@ -41,7 +41,7 @@ export function addCartProduct(item: CartProduct): CartProduct[] {
   return next;
 }
 
-export function removeCartProduct(id: number|string, sellerId?: string): CartProduct[] {
+export function removeCartProduct(id: number, sellerId?: string): CartProduct[] {
   const next = readCart().filter((item) => !(item.id === id && (!sellerId || item.seller.id === sellerId)));
   writeCart(next);
   return next;
