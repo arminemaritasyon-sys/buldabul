@@ -5,6 +5,7 @@ import {sellerAll,sellerClear,sellerGet,sellerPut,sellerDelete,sellerStorageUnav
 import {PRODUCT_LIMITS as L} from "./productLimits";
 import {getCompleteness,canPublishProduct} from "./productUtils";
 import {usernameState} from "./sellerValidators";
+import {canPublish} from "./sellerUtils";
 import {VIDEO_LIMITS as VL} from "./videoLimits";
 import {canPublishVideo,getVideoCompleteness} from "./videoUtils";
 const SESSION_KEY="buldabul_seller_session",SESSION_MS=7*24*60*60*1000;
