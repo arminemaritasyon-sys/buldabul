@@ -81,3 +81,14 @@ main { padding-bottom:86px; }
 .drawer-intro { background:linear-gradient(145deg,#faf9f7 0%,#f4f2ef 100%); border:1px solid #efede9; box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
 .drawer-editorial { font-family:"Playfair Display",Georgia,serif; font-weight:500; letter-spacing:-.035em; }
 @media (prefers-reduced-motion:reduce) { .skeleton { animation:none; } }
+
+/* Side drawer interaction polish */
+.drawer-shine{isolation:isolate;overflow:hidden}
+.drawer-shine:after{content:"";position:absolute;inset:-60% auto -60% -45%;width:28%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:drawerShine 7s ease-in-out infinite;pointer-events:none}
+@keyframes drawerShine{0%,72%,100%{left:-45%}86%{left:125%}}
+#side-drawer,#side-drawer *{-webkit-tap-highlight-color:transparent}
+#side-drawer button,#side-drawer a{touch-action:manipulation}
+#side-drawer button:active,#side-drawer a:active{transform:scale(.98);transition:transform .1s}
+#side-drawer button:focus-visible,#side-drawer a:focus-visible{outline:2px solid #f27a1a;outline-offset:2px}
+@media(hover:hover){#side-drawer button:hover,#side-drawer a:hover{background-color:#f7f7f7}}
+@media(prefers-reduced-motion:reduce){.drawer-shine:after{animation:none}#side-drawer *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
