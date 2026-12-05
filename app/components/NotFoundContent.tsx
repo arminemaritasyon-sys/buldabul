@@ -8,7 +8,8 @@ import {ArrowLeft,Compass,Home,Play,Search,ShoppingCart,ChevronLeft,ChevronRight
 import SearchBox from "../components/SearchBox";
 import {categoryTree,type CatalogProduct} from "../../data/catalogMock";
 import {readCart,cartCount,CART_UPDATED_EVENT} from "../../data/cartStore";
-import {formatTL} from "../../data/cartMath";\nimport {searchProducts} from "../../data/catalogService";
+import {formatTL} from "../../data/cartMath";
+import {searchProducts} from "../../data/catalogService";
 import {isPlannedRoute,findRouteSuggestion,guessQueryFromPath} from "../../data/not-found/notFoundUtils";
 
 function Illustration({soon=false}:{soon?:boolean}){return <svg viewBox="0 0 160 160" width="160" height="160" aria-hidden="true" className="nf-illustration"><ellipse cx="77" cy="145" rx="43" ry="5" fill="none" stroke="#D4D4D4" strokeDasharray="3 4"/><g className="nf-bag-float" fill="none" stroke="#D4D4D4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M43 55h70l6 76H37z"/><path d="M57 56V43a21 21 0 0 1 42 0v13"/>{soon?<><circle cx="78" cy="91" r="17" stroke="#F27A1A"/><path d="M78 80v12l8 5" stroke="#F27A1A"/></>:<path d="M78 76c-9 0-12 12-2 17 5 3 5 7 5 10m-1 10v1" stroke="#F27A1A" strokeWidth="4"/>}<circle cx="118" cy="117" r="13"/><path d="m128 127 10 10"/></g></svg>}
