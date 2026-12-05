@@ -46,7 +46,7 @@ async function getLiveProducts(): Promise<Product[]> {
 }
 
 export default async function Home() {
-  let stores: { id: string; name: string; handle: string; avatar: string | null; category: string | null }[] = [];
+  let stores: any[] = [];
   let products: Product[] = [];
   let unavailable = false;
   try {
