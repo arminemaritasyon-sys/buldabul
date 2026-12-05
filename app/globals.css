@@ -260,3 +260,5 @@ html:has(.fav-page) { scroll-behavior:smooth; }
 @media(prefers-reduced-motion:reduce){.nf-bag-float,.nf-product-skeleton{animation:none}.nf-page *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 .nf-top-back{width:40px;height:40px;border-radius:50%;background:#F0F0F0;display:grid;place-items:center;color:#333;justify-self:start}.nf-top-spacer{display:block;width:40px;height:40px}
+
+.nf-mobile-bottom{display:contents}.nf-mobile-bottom .bottom-nav{bottom:calc(12px + env(safe-area-inset-bottom))}@media(min-width:1024px){.nf-mobile-bottom{display:none}}
