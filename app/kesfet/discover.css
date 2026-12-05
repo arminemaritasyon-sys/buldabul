@@ -196,3 +196,57 @@
  .discover-action-rail>button small{font-size:12px}
  .discover-record{width:34px;height:34px}
 }
+
+
+/* Final polish: pause state, compact rail and non-overlapping product sheet */
+.discover-paused{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);pointer-events:none;animation:pausefade .18s ease-out}
+.discover-paused svg{width:30px;height:30px;margin-left:3px;filter:drop-shadow(0 2px 5px #0008)}
+@keyframes pausefade{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
+.discover-action-rail{gap:clamp(6px,1dvh,10px)!important}
+.discover-action-rail>button svg{width:29px!important;height:29px!important;stroke-width:2.2!important}
+.discover-action-rail>button small{font-size:11px!important}
+.discover-action-rail>button[aria-label="Beğen"] svg,
+.discover-action-rail>button[aria-label="Yorumlar"] svg,
+.discover-action-rail>button[aria-label="Favorilere ekle"] svg,
+.discover-action-rail>button[aria-label="Paylaş"] svg,
+.discover-action-rail>button.rail-cart svg{fill:#fff!important;stroke:#fff!important}
+.discover-action-rail>button.liked svg{fill:#ff3040!important;stroke:#ff3040!important}
+.product-sheet{display:flex!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain}
+.product-sheet header{flex:0 0 auto}
+.product-gallery{flex:0 0 auto!important;height:min(27dvh,205px)!important;min-height:145px!important;margin:10px 0 12px!important;gap:10px!important}
+.product-gallery figure{flex:0 0 62%!important;height:100%!important;min-width:0;border-radius:16px;overflow:hidden;background:#eeede9}
+.product-gallery figure img{object-fit:contain!important;background:#eeede9!important}
+.product-gallery figcaption{position:absolute;right:9px;bottom:9px;padding:4px 7px;border-radius:20px;background:#171717b8;color:#fff;font-size:10px}
+.product-brand-line{margin:2px 0 6px!important}
+.product-sheet h2{font-size:18px!important;line-height:1.22!important;margin:0 0 7px!important}
+.product-rating{margin:0 0 8px!important}
+.product-price{margin:7px 0 9px!important;flex-wrap:wrap}
+.product-price b{font-size:24px!important}
+.product-stock-line{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px!important}
+.product-sheet section{margin:8px 0!important;padding-top:8px!important}
+.product-sheet .color-options,.product-sheet .size-options{margin-top:7px!important}
+.product-detail-link{margin:8px 0 14px!important;min-height:25px}
+.product-sheet footer{position:sticky!important;bottom:calc(-12px - env(safe-area-inset-bottom))!important;z-index:20!important;flex:0 0 auto!important;margin-top:auto!important;padding:11px 0 calc(11px + env(safe-area-inset-bottom))!important;background:#f7f7f5!important;box-shadow:0 -10px 22px rgba(20,18,14,.09)!important}
+.product-sheet footer button{min-height:48px!important}
+@media(max-width:767px){
+ .discover-action-rail{right:12px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;gap:clamp(5px,.85dvh,9px)!important}
+ .discover-action-rail>button svg{width:27px!important;height:27px!important}
+ .discover-action-rail>button small{font-size:10px!important}
+ .discover-avatar-wrap{width:45px!important;height:45px!important}
+ .discover-avatar-wrap .discover-follow-plus{width:27px!important;height:27px!important;min-height:27px!important}
+ .discover-record{width:37px!important;height:37px!important}
+ .product-sheet{padding-left:16px!important;padding-right:16px!important}
+ .product-gallery{margin-left:-16px!important;margin-right:-16px!important;padding:0 16px!important;height:min(25dvh,190px)!important;min-height:135px!important}
+ .product-gallery figure{flex-basis:68%!important}
+ .product-sheet footer{margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important}
+}
+@media(max-height:700px) and (max-width:767px){
+ .discover-action-rail{bottom:calc(74px + env(safe-area-inset-bottom))!important;gap:3px!important}
+ .discover-action-rail>button svg{width:23px!important;height:23px!important}
+ .discover-action-rail>button small{font-size:9px!important}
+ .discover-avatar-wrap{width:38px!important;height:38px!important}
+ .discover-record{width:31px!important;height:31px!important}
+ .product-gallery{height:21dvh!important;min-height:112px!important}
+ .product-sheet h2{font-size:16px!important}
+ .product-price b{font-size:21px!important}
+}
