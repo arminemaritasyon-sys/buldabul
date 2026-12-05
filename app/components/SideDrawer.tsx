@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { UserRound, X, Play, ChevronRight, ChevronLeft, Package, Heart, Users, Ticket, Sparkles, BriefcaseBusiness, Instagram, Youtube, Music2, LogOut } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { categories, influencers } from "../../data/mock";
-import { useMockAuth } from "./AuthContext";\nimport { useMockAuth } from "./AuthContext";
+import { useMockAuth } from "./AuthContext";
 
 
 
