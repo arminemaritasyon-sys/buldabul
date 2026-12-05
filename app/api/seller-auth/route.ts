@@ -42,8 +42,8 @@ export async function POST(req:NextRequest){
    response.cookies.set(COOKIE,token,cookieOptions);return response;
   }
   if(action==="login"){
-   const identifier=String(body.identifier||"").trim().toLowerCase(),password=String(body.password||"");
-   const rows=await sql`SELECT a.user_id,a.password_hash FROM public.seller_accounts a JOIN public.profiles p ON p.id=a.user_id JOIN public.creator_stores s ON s.owner_id=p.id WHERE lower(a.email)=${identifier} OR regexp_replace(a.phone,'\\D','','g')=regexp_replace(${identifier},'\\D','','g') OR lower(s.handle)=${identifier} LIMIT 1`;
+   const identifier=String(body.identifier||"").trim().toLowerCase(),digits=identifier.replace(/\\D/g,""),password=String(body.password||"");
+   const rows=await sql`SELECT a.user_id,a.password_hash FROM public.seller_accounts a JOIN public.profiles p ON p.id=a.user_id JOIN public.creator_stores s ON s.owner_id=p.id WHERE lower(a.email)=${identifier} OR a.phone=${digits} OR lower(s.handle)=${identifier} LIMIT 1`;
    if(!rows[0]||!passwordMatches(password,rows[0].password_hash))return NextResponse.json({ok:false,error:"INVALID_CREDENTIALS"},{status:401});
    const token=randomBytes(32).toString("hex");
    await sql`INSERT INTO public.seller_sessions(token_hash,user_id,expires_at) VALUES (${digest(token)},${rows[0].user_id},now()+interval '30 days')`;
