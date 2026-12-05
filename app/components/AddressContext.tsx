@@ -1,6 +1,7 @@
 "use client";
 import {createContext,useCallback,useContext,useEffect,useMemo,useState} from "react";
-import {useMockAuth} from "./AuthContext";\nimport {accountMock,ACCOUNT_TEST_EMAIL} from "./accountMock";
+import {useMockAuth} from "./AuthContext";
+import {accountMock,ACCOUNT_TEST_EMAIL} from "./accountMock";
 export type AddressTitle="Ev"|"İş"|"Diğer";
 export type AccountAddress={id:string;baslik:AddressTitle;ozelBaslik?:string;adSoyad:string;telefon:string;il:string;ilce:string;mahalle:string;acikAdres:string;postaKodu?:string;varsayilan:boolean;createdAt:number};
 type AddressInput=Omit<AccountAddress,"id"|"createdAt"> & {id?:string;createdAt?:number};
