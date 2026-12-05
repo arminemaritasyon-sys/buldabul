@@ -3,7 +3,6 @@ export async function readVideoMeta(file:File):Promise<{sure:number;genislik:num
  if(!file||file.size===0)throw new Error("READ");
  // Dosyanın türü, codec'i, süresi veya yönü yüzünden yüklemeyi engelleme.
  // iOS Fotoğraflar varlıkları Safari'de metadata vermeyebilir; metadata yalnızca önizleme için yardımcı bilgidir.
- const fallback={sure:0,genislik:0,yukseklik:0,mime:file.type||"application/octet-stream"};
  const url=URL.createObjectURL(file);
  return await new Promise(resolve=>{
   const v=document.createElement("video");
