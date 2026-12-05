@@ -92,7 +92,7 @@ function DiscoverVideoCard({v}:{v:(typeof discoverVideos)[number]}) {
   return()=>observer.disconnect();
  },[]);
  const fallback="https://videos.pexels.com/video-files/9620654/9620654-hd_1080_1920_30fps.mp4";
- return <a href="/kesfet" className="video-card relative min-w-[155px] overflow-hidden rounded-xl bg-[#222] text-white sm:min-w-[180px]">
+ return <a href={`/kesfet?video=${v.id}`} className="video-card relative min-w-[155px] overflow-hidden rounded-xl bg-[#222] text-white sm:min-w-[180px]">
   {!loaded&&<div className="skeleton absolute inset-0 z-[1]"/>}<video ref={ref} poster={v.posterUrl} muted loop playsInline preload="none" data-src={v.videoUrl} aria-label={v.description} onLoadedData={()=>setLoaded(true)} onCanPlay={()=>setLoaded(true)} className={"h-[270px] w-full object-cover transition-opacity duration-300 sm:h-[315px] "+(loaded?"opacity-100":"opacity-0")} onError={e=>{const el=e.currentTarget;if(!el.dataset.fallback){el.dataset.fallback="1";el.src=fallback;el.load();el.play().catch(()=>{});}}} />
   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/5 to-black/20"/>
   <span className={"absolute left-2 top-2 rounded px-2 py-1 text-[9px] font-extrabold "+(v.badge==="CANLI"?"bg-red-500":"bg-[#f27a1a]")}>{v.badge==="CANLI"?"CANLI":v.badge==="YENİ"?"YENİ":"ÖNE ÇIKAN"}</span>
