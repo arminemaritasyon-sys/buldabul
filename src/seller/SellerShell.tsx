@@ -12,7 +12,7 @@ function Brand(){return <div className="flex items-center gap-2"><span className
 function Avatar({name,onClick}:{name:string;onClick:()=>void}){return <button onClick={onClick} aria-label="Hesap" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#EAEAEA] text-[13px] font-bold text-[#555]">{name.trim().charAt(0).toLocaleUpperCase("tr-TR")||"S"}</button>}
 export default function SellerShell({children}:{children:React.ReactNode}){
  const {status,seller,logout,storageWarning}=useSellerAuth(),router=useRouter(),pathname=usePathname();const [scrolled,setScrolled]=useState(false),[devOpen,setDevOpen]=useState(false);
- const subPage=/\/hesap\/(magaza|ticari|kargo|guvenlik|sozlesme|destek)$/.test(pathname);
+ const productEditorPage=/\/urunler\/(yeni|[^/]+)$/.test(pathname);const subPage=/\/hesap\/(magaza|ticari|kargo|guvenlik|sozlesme|destek)$/.test(pathname)||productEditorPage;
  const current=nav.find(n=>n.path==="/"?(pathname==="/"||pathname==="/satici"):(pathname.endsWith(n.path)))?.path||"";
  useEffect(()=>{const onScroll=()=>setScrolled(window.scrollY>0);window.addEventListener("scroll",onScroll,{passive:true});onScroll();return()=>window.removeEventListener("scroll",onScroll)},[]);
  useEffect(()=>{if(status==="guest"){const p=pathname+(window.location.search||"");router.replace(sellerHref("/giris?next="+encodeURIComponent(p)))}},[status,pathname,router]);
