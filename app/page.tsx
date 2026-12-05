@@ -7,6 +7,7 @@ import { banners, brands, categories, categoryIcons, influencers, products, type
 import { discoverVideos } from "../data/discoverVideos";
 import { addCartProduct, cartCount, readCart, CART_UPDATED_EVENT } from "../data/cartStore";
 import { useFavorites } from "./components/FavoritesContext";
+import SearchBox from "./components/SearchBox";
 
 const money = (n:number) => n.toLocaleString("tr-TR",{style:"currency",currency:"TRY"});
 const photo = (id:string,w=500) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -23,7 +24,7 @@ function Header({cart}:{cart:number}) {
   <div className="container-main flex items-center gap-3 py-3">
    <button ref={drawerButton} type="button" onClick={()=>{setDrawerLoaded(true);setMenuOpen(true)}} aria-expanded={menuOpen} aria-controls="side-drawer" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f5f5f5] text-[#171717] transition active:scale-[.98] lg:hidden" aria-label="Menüyü aç"><Menu size={21} strokeWidth={1.8}/></button>
    <a href="/" aria-label="Buldabul ana sayfa" className="brand-wordmark shrink-0 text-[32px] sm:text-[36px]">Buldabul</a>
-   <form className="hidden md:flex flex-1 max-w-[650px] mx-auto search-shell" onSubmit={e=>{e.preventDefault();window.location.href="/arama?q="+encodeURIComponent(query)}}><Search size={18} className="ml-4 shrink-0 text-[#e97924]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ürün, kategori veya içerik üreticisi ara..." className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-[#222] outline-none placeholder:text-[#999]"/><button aria-label="Ara" className="m-1.5 grid h-10 w-11 shrink-0 place-items-center rounded-full bg-[#e97924] text-white transition hover:bg-[#d96816]"><Search size={17}/></button></form>
+   <div className="hidden md:flex flex-1 max-w-[650px] mx-auto"><SearchBox/></div>
    <div className="ml-auto hidden md:flex items-center gap-6 text-xs font-semibold text-[#444]">
     <a href="/giris" className="flex items-center gap-2 hover:text-[#f27a1a]"><UserRound size={20}/>Giriş Yap</a>
     <a href="/favoriler" className="flex items-center gap-2 hover:text-[#f27a1a]"><Heart size={20}/>Favorilerim</a>
@@ -31,7 +32,7 @@ function Header({cart}:{cart:number}) {
    </div>
    <a href="/sepet" className="relative ml-auto md:hidden"><ShoppingCart size={23}/><span className="absolute -right-2 -top-2 rounded-full bg-[#f27a1a] px-1.5 text-[10px] text-white">{cart}</span></a>
   </div>
-  <div className="container-main pb-3 md:hidden"><form className="search-shell flex" onSubmit={e=>{e.preventDefault();window.location.href="/arama?q="+encodeURIComponent(query)}}><Search size={17} className="ml-3.5 shrink-0 text-[#e97924]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ürün, kategori veya içerik üreticisi ara..." className="min-w-0 flex-1 bg-transparent px-2.5 py-3 text-xs text-[#222] outline-none placeholder:text-[#999]"/><button aria-label="Ara" className="m-1 grid h-9 w-10 shrink-0 place-items-center rounded-full bg-[#e97924] text-white"><Search size={16}/></button></form></div>
+  <div className="container-main pb-3 md:hidden"><SearchBox compact/></div>
   <CategoryNav mobile={false} close={()=>setMenuOpen(false)}/>
  </header>
  {drawerLoaded&&<Drawer open={menuOpen} onClose={()=>setMenuOpen(false)}/>}
