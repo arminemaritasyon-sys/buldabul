@@ -1,0 +1,1 @@
+export const collectionMap:Record<string,{title:string;sort?:string;filter?:string}>={"yeni-gelenler":{title:"Yeni Gelenler",sort:"yeni"},"cok-satanlar":{title:"Çok Satanlar",sort:"cok-satan"},"indirimdekiler":{title:"İndirimdekiler",filter:"indirim"},"fenomen-urunleri":{title:"Fenomen Ürünleri",filter:"fenomen"}};
