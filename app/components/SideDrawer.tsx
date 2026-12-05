@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { UserRound, X, Play, ChevronRight, ChevronLeft, Package, Heart, Users, Ticket, Shirt, User, Baby, Sofa, ShoppingBasket, Sparkles, BriefcaseBusiness, Footprints, Laptop, Dumbbell, Watch, Truck, HelpCircle, RotateCcw, Instagram, Youtube, Music2, LogOut, BadgeCheck } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { categories, influencers } from "../../data/mock";\nimport { useMockAuth } from "./AuthContext";
+import { categories, influencers } from "../../data/mock";
+import { useMockAuth } from "./AuthContext";\nimport { useMockAuth } from "./AuthContext";
 
 type MockUser={name:string;avatar:string};
 
@@ -43,11 +44,11 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
     <motion.div className="h-full overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-2" animate={category?{x:-34,opacity:.28}:{x:0,opacity:1}} transition={transition} aria-hidden={!!category}>
      <div className="mb-3 rounded-2xl bg-[#f5f5f5] p-3">
       <div className="flex items-center gap-3 rounded-xl bg-white p-3">
-       {auth.isLoggedIn&&user?.avatar?<img src={auth.user.avatar} alt="" className="h-12 w-12 rounded-full object-cover"/>:<span className="grid h-12 w-12 place-items-center rounded-full bg-[#f0f0f0] text-[#888]"><UserRound size={23}/></span>}
-       <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{auth.isLoggedIn?auth.user?.name:"Hoş geldin"}</p><p className="mt-1 text-[12px] text-[#888]">{auth.isLoggedIn?"Hesabımı Yönet":"Alışverişe ve Keşfet'e katılmak için giriş yap"}</p></div>
-       {auth.isLoggedIn&&<button onClick={()=>go("/hesabim")} aria-label="Hesabımı yönet" className="grid h-10 w-10 place-items-center"><ChevronRight size={19}/></button>}
+       {isLoggedIn&&user?.avatar?<img src={user.avatar} alt="" className="h-12 w-12 rounded-full object-cover"/>:<span className="grid h-12 w-12 place-items-center rounded-full bg-[#f0f0f0] text-[#888]"><UserRound size={23}/></span>}
+       <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{isLoggedIn?user?.name:"Hoş geldin"}</p><p className="mt-1 text-[12px] text-[#888]">{isLoggedIn?"Hesabımı Yönet":"Alışverişe ve Keşfet'e katılmak için giriş yap"}</p></div>
+       {isLoggedIn&&<button onClick={()=>go("/hesabim")} aria-label="Hesabımı yönet" className="grid h-10 w-10 place-items-center"><ChevronRight size={19}/></button>}
       </div>
-      {!auth.isLoggedIn&&<button onClick={()=>go("/giris")} className="mt-3 h-11 w-full rounded-xl bg-[#f27a1a] text-[14px] font-semibold text-white active:scale-[.98]">Giriş Yap / Üye Ol</button>}
+      {!isLoggedIn&&<button onClick={()=>go("/giris")} className="mt-3 h-11 w-full rounded-xl bg-[#f27a1a] text-[14px] font-semibold text-white active:scale-[.98]">Giriş Yap / Üye Ol</button>}
      </div>
      <button onClick={()=>go("/kesfet")} className="drawer-shine relative mb-4 flex h-[88px] w-full items-center overflow-hidden rounded-2xl bg-gradient-to-r from-[#f27a1a] to-[#ff9a4d] px-3 text-left text-white">
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/20"><Play size={21} fill="white"/></span>
@@ -71,7 +72,7 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
      </div>
      <p className="mb-2 px-1 text-[11px] font-semibold tracking-wider text-[#888]">YARDIM</p>
      <div className="mb-4 rounded-2xl bg-white px-3">{help.map((item,i)=><button key={item.href} onClick={()=>go(item.href)} className="flex min-h-12 w-full items-center justify-between text-left text-[14px] text-[#444]">{item.label}<ChevronRight size={16} className="text-[#aaa]"/></button>)}</div>
-     {auth.isLoggedIn&&<button onClick={()=>setLogoutAsk(true)} className="mb-4 flex min-h-12 w-full items-center gap-3 px-2 text-[14px] font-semibold text-red-500"><LogOut size={18}/>Çıkış Yap</button>}
+     {isLoggedIn&&<button onClick={()=>setLogoutAsk(true)} className="mb-4 flex min-h-12 w-full items-center gap-3 px-2 text-[14px] font-semibold text-red-500"><LogOut size={18}/>Çıkış Yap</button>}
      <div className="flex items-center justify-center gap-5 py-3 text-[#999]"><Instagram size={19}/><Music2 size={19}/><Youtube size={19}/></div><p className="pb-2 text-center text-[10px] text-[#aaa]">Buldabul · v1.0</p>
     </motion.div>
     <AnimatePresence>{cat&&<motion.div key={cat} className="absolute inset-0 flex flex-col bg-[#f5f5f5] px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]" initial={{x:"100%"}} animate={{x:0}} exit={{x:"100%"}} transition={transition}>
