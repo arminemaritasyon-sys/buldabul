@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";\nimport dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Search, UserRound, Heart, ShoppingCart, Menu, X, Play, ChevronLeft, ChevronRight, Star, Truck, ShieldCheck, RefreshCw, Headphones, CheckCircle2, Instagram, Youtube, Send, Clock3, Sparkles, ArrowRight, Flame, Zap, BadgeCheck, Home, Compass, Plus } from "lucide-react";
 import { banners, brands, categories, categoryIcons, influencers, products, type Product } from "../data/mock";
 import { discoverVideos } from "../data/discoverVideos";
