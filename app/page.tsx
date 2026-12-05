@@ -11,9 +11,9 @@ const placeholder = (href:string) => href;
 
 function Header({cart}:{cart:number}) {
  const [notice,setNotice]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [query,setQuery]=useState("");
- const drawerButton=useRef<HTMLButtonElement>(null);
+ const drawerButton=useRef<HTMLButtonElement>(null); const wasOpen=useRef(false);
  const Drawer=useMemo(()=>dynamic(()=>import("./components/SideDrawer"),{ssr:false}),[]);
- useEffect(()=>{if(!menuOpen)drawerButton.current?.focus()},[menuOpen]);
+ useEffect(()=>{if(wasOpen.current&&!menuOpen)drawerButton.current?.focus();wasOpen.current=menuOpen},[menuOpen]);
  return <>
  {notice && <div className="bg-[#f27a1a] text-white text-[11px] sm:text-xs"><div className="container-main flex items-center justify-center py-2 relative"><span>Bugün 14:00'a kadar verilen siparişler aynı gün kargoda</span><button aria-label="Duyuruyu kapat" onClick={()=>setNotice(false)} className="absolute right-0 p-1"><X size={14}/></button></div></div>}
  <header className="sticky top-0 z-40 bg-white shadow-[0_2px_10px_rgba(0,0,0,.04)]">
