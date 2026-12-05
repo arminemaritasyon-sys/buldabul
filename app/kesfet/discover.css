@@ -36,7 +36,6 @@
  .discover-action-rail small{font-size:10px}
  .discover-avatar img{width:40px;height:40px}
  .discover-record{width:34px;height:34px}
- .discover-unmute{animation:unmuteFade .24s ease both}
 }
 @media(max-width:740px){
  .discover-action-rail{gap:10px}
@@ -45,3 +44,5 @@
 }
 @media(max-height:640px) and (max-width:767px){.discover-record{display:none}}
 @keyframes unmuteFade{to{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+
+.discover-unmute.leaving{animation:unmuteFade .24s ease both;pointer-events:none}
