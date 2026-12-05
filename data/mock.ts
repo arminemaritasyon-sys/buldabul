@@ -14,7 +14,7 @@ export const categoryIcons = [
   ["İndirimdekiler","https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=160"]
 ] as const;
 export const banners = [
-  {eyebrow:"BULDABUL'DA ÖNE ÇIKANLAR",title:"Fenomenlerin\nSeçtikleri",desc:"Favori içerik üreticilerinin seçtiği ürünleri keşfet.",cta:"Keşfetmeye Başla",bg:"linear-gradient(110deg,#ffb15b 0%,#f27a1a 55%,#e85d22 100%)"},
+  {eyebrow:"BULDABUL'DA ÖNE ÇIKANLAR",title:"İçerik Üreticilerinin\nSeçtikleri",desc:"Favori içerik üreticilerinin seçtiği ürünleri keşfet.",cta:"Keşfetmeye Başla",bg:"linear-gradient(110deg,#ffb15b 0%,#f27a1a 55%,#e85d22 100%)"},
   {eyebrow:"SEZON FIRSATLARI",title:"Kış Sezonunda\n%50'ye Varan İndirim",desc:"Yeni sezonun favorileri avantajlı fiyatlarla.",cta:"Fırsatları Gör",bg:"linear-gradient(110deg,#f6b2a2,#e56b57 58%,#a93c4d)"},
   {eyebrow:"YENİ SEZON",title:"Tarzını Baştan\nYarat",desc:"Günün her anına eşlik edecek parçalar.",cta:"Modayı Keşfet",bg:"linear-gradient(110deg,#d7c7f2,#9275c8 58%,#57468f)"},
   {eyebrow:"TEKNOLOJİ GÜNLERİ",title:"Teknolojide\nFırsat Zamanı",desc:"Hayatını kolaylaştıran teknolojiler burada.",cta:"Ürünleri İncele",bg:"linear-gradient(110deg,#9ad8e5,#398eaa 58%,#24516f)"},
@@ -28,7 +28,7 @@ const images = [
  "photo-1526170375885-4d8ecf77b99f","photo-1542291026-7eec264c27ff","photo-1523275335684-37898b6baf30"
 ];
 const names = ["Günlük Sneaker","Minimal Kol Saati","Oversize Basic Tişört","Kadın Günlük Ayakkabı","Kablosuz Kulaklık","Kompakt Fotoğraf Makinesi","Retro Güneş Gözlüğü","Şık Omuz Çantası","Deri Görünümlü Çanta","Anında Baskı Kamera","Sportif Sneaker","Klasik Saat"];
-export const products: Product[] = images.map((img,i)=>({id:i+1,brand:["NOVA","MOMENT","ELIF STUDIO","URBAN","SOUNDUP","PIXEL","VISTA","MIRA","MIRA","PIXEL","NOVA","MOMENT"][i],name:names[i],price:[1249.9,899,449.9,1399,799.9,2499,599,1149,999,2899,1199,1049][i],oldPrice:[1699,1199,599,1799,1099,3199,799,1499,1299,3499,1599,1399][i],rating:["4.8","4.6","4.9","4.7","4.5","4.8"][i%6],reviews:["1.284","386","2.041","728","542","193"][i%6],image:"https://images.unsplash.com/"+img+"?auto=format&fit=crop&w=600&q=80",badge:i%3===0?"Fenomen Ürünü":i%3===1?"%25 İndirim":"Kargo Bedava",free:i%3===2,influencer:i%3===0,verified:i%3===0}));
+export const products: Product[] = images.map((img,i)=>({id:i+1,brand:["NOVA","MOMENT","ELIF STUDIO","URBAN","SOUNDUP","PIXEL","VISTA","MIRA","MIRA","PIXEL","NOVA","MOMENT"][i],name:names[i],price:[1249.9,899,449.9,1399,799.9,2499,599,1149,999,2899,1199,1049][i],oldPrice:[1699,1199,599,1799,1099,3199,799,1499,1299,3499,1599,1399][i],rating:["4.8","4.6","4.9","4.7","4.5","4.8"][i%6],reviews:["1.284","386","2.041","728","542","193"][i%6],image:"https://images.unsplash.com/"+img+"?auto=format&fit=crop&w=600&q=80",badge:i%3===0?"İçerik Üreticisi Ürünü":i%3===1?"%25 İndirim":"Kargo Bedava",free:i%3===2,influencer:i%3===0,verified:i%3===0}));
 export const influencers = [
  ["elifmoda","Elif Yılmaz","1.2M","photo-1534528741775-53994a69daeb"],
  ["mertstil","Mert Kaya","842B","photo-1500648767791-00dcc994a43e"],
