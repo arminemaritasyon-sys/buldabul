@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, Bell, Heart, BadgeCheck, House, UserRound, ShoppingCart } from "lucide-react";
+import { Search, Bell, Heart, BadgeCheck, Menu, X, Star, ChevronRight } from "lucide-react";
+import { useCart } from "@/store/cart";
 import type { Product, Category } from "@/types";
 
 type StoreItem = { id: string; name: string; handle: string; avatar: string | null; category: string | null };
@@ -19,6 +20,8 @@ const stories = [
 export function HomeExperience({ stores, products, categories, unavailable }: Props) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("Tümü");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const addToCart = useCart(s => s.add);
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr-TR");
     return products.filter((p) => {
@@ -29,15 +32,18 @@ export function HomeExperience({ stores, products, categories, unavailable }: Pr
   }, [products, query, activeCategory]);
 
   const categoriesExact = ["Tümü", "Giyim", "Kozmetik", "Aksesuar", "Ev & Dekor"];
-  const shownProducts = filtered.slice(0, 2);
+  const shownProducts = filtered;
 
   return (
     <main className="min-h-screen bg-white pb-[76px] text-[#111111]">
       <div className="mx-auto w-full max-w-[393px] px-3">
         <header className="flex h-12 items-center justify-between">
+          <div className="flex min-w-0 items-center gap-2">
+          <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menüyü aç" className="flex h-9 w-8 items-center justify-start text-[#111111]"><Menu size={23} strokeWidth={1.8}/></button>
           <Link href="/" aria-label="buldabul.com" className="flex items-baseline text-[#111111]">
             <span className="text-[25px] font-extrabold leading-none tracking-[-1.1px]">buldabul</span><span className="ml-[1px] text-[13px] font-semibold leading-none">.com</span>
           </Link>
+          </div>
           <div className="flex items-center gap-[18px] pr-1 text-[#111111]">
             <Link href="/bildirimler" aria-label="Bildirimler"><Bell size={22} strokeWidth={1.6}/></Link>
             <Link href="/favoriler" aria-label="Favoriler"><Heart size={23} strokeWidth={1.6}/></Link>
@@ -49,8 +55,8 @@ export function HomeExperience({ stores, products, categories, unavailable }: Pr
           <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Fenomen veya ürün ara..." className="h-11 w-full rounded-[12px] border-0 bg-[#F2F2F2] pl-10 pr-3 text-[13px] text-[#222] outline-none placeholder:text-[#888888]"/>
         </form>
 
-        <nav aria-label="Kategoriler" className="flex h-9 items-center justify-between gap-2 overflow-hidden whitespace-nowrap">
-          {categoriesExact.map(label=><button key={label} type="button" onClick={()=>setActiveCategory(label)} className={"shrink-0 text-[12px] "+(activeCategory===label?"font-bold text-[#F27A1A]":"font-medium text-[#222222]")}>{label}</button>)}
+        <nav aria-label="Kategoriler" className="flex h-10 items-center justify-between gap-1 overflow-hidden whitespace-nowrap">
+          {categoriesExact.map(label=><button key={label} type="button" onClick={()=>setActiveCategory(label)} className={"shrink-0 rounded-full border px-[9px] py-[5px] text-[11px] "+(activeCategory===label?"border-[#F27A1A] bg-[#FFF7F1] font-bold text-[#F27A1A]":"border-[#E5E5E5] bg-white font-medium text-[#222222]")}>{label}</button>)}
         </nav>
 
         <section aria-label="Fenomen hikayeleri" className="flex h-[112px] items-start justify-between pt-[7px]">
@@ -79,8 +85,8 @@ export function HomeExperience({ stores, products, categories, unavailable }: Pr
               {shownProducts.map((product, index)=>(
                 <article key={product.id} className="overflow-hidden rounded-[12px] border border-[#E5E5E5] bg-white">
                   <Link href={"/urun/"+product.slug} className="block">
-                    <div className="relative h-[184px] bg-white">
-                      <img src={product.image} alt={product.title} className="h-full w-full object-contain"/>
+                    <div className="relative h-[184px] w-full bg-white">
+                      <img src={product.image} alt={product.title} className="block h-full w-full object-cover"/>
                       <div className="absolute left-[5px] top-[6px] flex flex-col items-start gap-[3px]">
                         <span className="rounded-[2px] bg-[#0BC15C] px-[5px] py-[3px] text-[8px] font-bold leading-none text-white">Kargo Bedava</span>
                         <span className="rounded-[2px] bg-[#F27A1A] px-[5px] py-[3px] text-[8px] font-bold leading-none text-white">Hızlı Teslimat</span>
@@ -92,8 +98,9 @@ export function HomeExperience({ stores, products, categories, unavailable }: Pr
                       <BadgeCheck size={12} fill="#1DA1F2" color="white" strokeWidth={2.5}/>
                       <span className="truncate text-[9px] text-[#888888]">{product.sellerHandle ? "@"+product.sellerHandle : "fenomenadi"}</span>
                     </div>
-                    <div className="mt-[4px] line-clamp-2 min-h-[30px] text-[10px] font-medium leading-[1.35] text-[#111111]">{product.title}</div>
-                    <div className="mt-[4px] text-[13px] font-extrabold text-[#F27A1A]">₺{product.price.toLocaleString("tr-TR")}</div>
+                    <div className="mt-[3px] flex items-center gap-[3px] text-[10px] text-[#555555]"><Star size={11} fill="#F6A623" color="#F6A623"/><span className="font-semibold">{Number(product.rating || 4.2).toFixed(1)}</span></div>
+                    <div className="mt-[3px] line-clamp-2 min-h-[28px] text-[10px] font-medium leading-[1.35] text-[#111111]">{product.title}</div>
+                    <div className="mt-[4px] flex items-center justify-between gap-1"><span className="text-[13px] font-extrabold text-[#F27A1A]">₺{product.price.toLocaleString("tr-TR")}</span><button type="button" disabled={!product.variants?.some(v=>v.stock>0)} onClick={()=>{const variant=product.variants.find(v=>v.stock>0);if(variant){addToCart({productId:product.id,variantId:variant.id,quantity:1});window.dispatchEvent(new Event("buldabul:open-cart"));}}} className="rounded-md bg-[#F27A1A] px-[7px] py-[6px] text-[9px] font-bold text-white disabled:bg-[#BBBBBB]">Sepete ekle</button></div>
                   </div>
                 </article>
               ))}
@@ -102,6 +109,18 @@ export function HomeExperience({ stores, products, categories, unavailable }: Pr
           )}
         </section>
       </div>
+      {menuOpen && <div className="fixed inset-0 z-[120]">
+        <button aria-label="Menüyü kapat" onClick={()=>setMenuOpen(false)} className="absolute inset-0 bg-black/40"/>
+        <aside role="dialog" aria-modal="true" aria-label="Ana menü" className="absolute inset-y-0 left-0 flex w-[min(86vw,340px)] flex-col bg-white shadow-2xl">
+          <div className="flex h-14 items-center justify-between border-b border-[#EEEEEE] px-4"><span className="text-lg font-extrabold">buldabul.com</span><button onClick={()=>setMenuOpen(false)} aria-label="Kapat" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F5]"><X size={19}/></button></div>
+          <div className="flex-1 overflow-y-auto p-3">
+            <Link href="/fenomenler" onClick={()=>setMenuOpen(false)} className="flex items-center justify-between border-b border-[#EEEEEE] px-3 py-4 text-sm font-semibold">Fenomenler<ChevronRight size={16}/></Link>
+            <Link href="/favoriler" onClick={()=>setMenuOpen(false)} className="flex items-center justify-between border-b border-[#EEEEEE] px-3 py-4 text-sm font-semibold">Favorilerim<ChevronRight size={16}/></Link>
+            <div className="px-3 pb-2 pt-5 text-[11px] font-bold tracking-wider text-[#888888]">KATEGORİLER</div>
+            {categoriesExact.slice(1).map(label=><button key={label} onClick={()=>{setActiveCategory(label);setMenuOpen(false);}} className="flex w-full items-center justify-between border-b border-[#EEEEEE] px-3 py-4 text-left text-sm text-[#333333]">{label}<ChevronRight size={16}/></button>)}
+          </div>
+        </aside>
+      </div>}
     </main>
   );
 }
