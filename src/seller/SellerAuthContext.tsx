@@ -23,7 +23,7 @@ export function SellerAuthProvider({children}:{children:React.ReactNode}){
  submitApplication:async()=>{const s=await api.submitApplication();setSeller(s);return s},
  changePassword:(a,b)=>api.changePassword(a,b),requestContactChange:(v)=>api.requestContactChange(v),
  confirmContactChange:async(c)=>{const s=await api.confirmContactChange(c);setSeller(s);return s},
- forgotPassword:(i,s,d)=>api.forgotPassword(i,s,d),getCounts:()=>api.getCounts(),
+ forgotPassword:(i,s,d)=>api.forgotPassword(i,s,d),getCounts:()=>api.getCounts(),listProducts:()=>api.listProducts(),getProduct:(id)=>api.getProduct(id),saveProduct:(p)=>api.saveProduct(p),putImage:(b)=>api.putImage(b),deleteImage:(id)=>api.deleteImage(id),duplicateProduct:(id)=>api.duplicateProduct(id),setProductStatus:(id,s)=>api.setProductStatus(id,s),deleteProduct:(id)=>api.deleteProduct(id),restoreProduct:(id)=>api.restoreProduct(id),getStorageInfo:()=>api.getStorageInfo(),devAddSampleProducts:()=>api.devAddSampleProducts(),devResetProducts:()=>api.devResetProducts(),
  devSetStatus:async(s)=>{const v=await api.devSetStatus(s);setSeller(v);return v},
  devReset:async()=>{await api.devReset();setSeller(null);setStatus("guest")},
  saveOnboardingDraft:async(d,s)=>{const v=await api.saveOnboardingDraft(d,s);setSeller(v);return v},
