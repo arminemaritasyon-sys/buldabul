@@ -1,1 +1,0 @@
-"use client";import{useEffect}from"react";import{useCart}from"@/store/cart";import{useFavorites}from"@/store/favorites";export function Providers({children}:{children:React.ReactNode}){useEffect(()=>{void useCart.persist.rehydrate();void useFavorites.persist.rehydrate();},[]);return <>{children}</>;}
