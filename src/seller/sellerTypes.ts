@@ -8,7 +8,7 @@ export type Seller={
  tatil:{aktif:boolean;bitis?:string};durum:SellerStatus;redNedeni?:string;askiNedeni?:string;onboardingAdim:1|2|3|4;
  onaylariKabul:{saticiSozlesmesi:boolean;aydinlatma:boolean;ticariIleti:boolean;tarih?:string};createdAt:string;updatedAt:string;
 };
-export type SellerCounts={yayindaVideo:number;yayindaUrun:number;taslak:number;incelemede:number;urunToplam:number};
+export type SellerCounts={yayindaVideo:number;yayindaUrun:number;taslak:number;incelemede:number;urunToplam:number;videoToplam:number;urunBagliVideo:number};
 export type SellerSession={saticiId:string;expiresAt:number};
 export type SellerErrorCode="INVALID_CREDENTIALS"|"EMAIL_EXISTS"|"PHONE_EXISTS"|"USERNAME_TAKEN"|"OTP_INVALID"|"TOO_MANY_ATTEMPTS"|"WRONG_PASSWORD"|"SAME_PASSWORD"|"NETWORK"|"NOT_APPROVED"|"READ_ONLY"|"INCOMPLETE"|"NOT_FOUND"|"STORAGE_FULL"|"LIMIT";
 export type SellerResult<T>={ok:true;data:T}|{ok:false;code:SellerErrorCode};
