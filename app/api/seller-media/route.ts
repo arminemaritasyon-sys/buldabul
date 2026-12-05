@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {cookies} from "next/headers";
 import {neon} from "@neondatabase/serverless";
 import {createHash,randomUUID} from "node:crypto";
-import {S3Client,PutObjectCommand,GetObjectCommand,HeadObjectCommand,DeleteObjectCommand} from "@aws-sdk/client-s3";
+import {S3Client,PutObjectCommand,GetObjectCommand,HeadObjectCommand,DeleteObjectCommand,PutBucketCorsCommand} from "@aws-sdk/client-s3";
 import {getSignedUrl} from "@aws-sdk/s3-request-presigner";
 export const runtime="nodejs";
 const COOKIE="buldabul_seller_session";
@@ -19,6 +19,7 @@ export async function POST(req:NextRequest){
    if(!Number.isFinite(size)||size<=0)return NextResponse.json({error:"INVALID_FILE"},{status:400});
    const id="vid-"+randomUUID();const key="seller/"+uid+"/videos/"+id;
    await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},${mime},${new Uint8Array()},${key})`;
+   await s3().send(new PutBucketCorsCommand({Bucket:bucket(),CORSConfiguration:{CORSRules:[{AllowedOrigins:["*"],AllowedMethods:["PUT","GET","HEAD"],AllowedHeaders:["*"],ExposeHeaders:["ETag"],MaxAgeSeconds:3600}]}}));
    const command=new PutObjectCommand({Bucket:bucket(),Key:key,ContentType:mime});
    const uploadUrl=await getSignedUrl(s3(),command,{expiresIn:900});
    return NextResponse.json({id,uploadUrl,headers:{"Content-Type":mime}});
