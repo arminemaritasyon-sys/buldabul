@@ -119,3 +119,38 @@
  .product-gallery{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
 }
 @media(max-height:700px) and (max-width:767px){.discover-action-rail{bottom:calc(78px + env(safe-area-inset-bottom))!important;gap:4px!important}.discover-action-rail>button{min-height:35px}.discover-action-rail>button svg{width:23px;height:23px}}
+
+
+/* Son mobil keşfet kartı yerleşim düzeltmeleri */
+.discover-action-rail>button{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#fff!important;text-shadow:none!important}
+.discover-action-rail>button svg{color:#fff;fill:none}
+.discover-action-rail>button[aria-label="Yorumlar"] svg,
+.discover-action-rail>button[aria-label="Favorilere ekle"] svg{fill:none}
+.discover-action-rail>button small{color:#fff!important;text-shadow:0 1px 3px #000!important}
+.discover-action-rail>button.liked{color:#ff3040!important}
+.discover-action-rail>button.liked small{color:#fff!important}
+.product-gallery{position:relative;z-index:1;display:flex;flex:0 0 auto;min-height:0;isolation:isolate}
+.product-gallery figure{position:relative;z-index:1;display:block;visibility:visible;opacity:1;flex:0 0 70%;height:205px}
+.product-gallery figure img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;background:#f0efec}
+.product-sheet section{margin:9px 0;padding-top:10px}
+.product-sheet .color-options,.product-sheet .size-options{gap:7px;margin-top:7px}
+.product-sheet .color-options button{width:24px;height:24px}
+.product-sheet .size-options button{padding:6px 10px;font-size:10px}
+.product-sheet .product-stock-line{margin-bottom:9px}
+.product-sheet .product-price{margin:10px 0 8px}
+.product-sheet .product-sheet footer{padding-top:9px}
+.product-sheet .product-detail-link{margin:8px 0}
+@media(max-width:767px){
+ .discover-info{right:58px!important}
+ .discover-info>p,.discover-audio{padding-right:2px}
+ .product-gallery{margin-top:9px;margin-bottom:10px}
+ .product-gallery figure{flex-basis:72%;height:190px}
+ .product-sheet section{margin:7px 0;padding-top:8px}
+ .product-sheet .product-stock-line span{padding:5px 8px}
+ .product-sheet footer{padding-top:9px!important}
+}
+@media(max-height:700px) and (max-width:767px){
+ .product-gallery figure{height:155px}
+ .product-sheet h2{font-size:17px;margin-bottom:6px}
+ .product-sheet .product-price b{font-size:21px}
+}
