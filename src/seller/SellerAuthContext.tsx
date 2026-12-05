@@ -13,7 +13,7 @@ export function SellerAuthProvider({children}:{children:React.ReactNode}){
  status,seller,storageWarning,refresh,
  login:async(i,p)=>{const s=await api.login(i,p);setSeller(s);setStatus("authenticated");setStorageWarning(api.getStorageWarning());return s},
  logout:async()=>{await api.logout();setSeller(null);setStatus("guest")},
- registerAccount:(d)=>api.registerAccount(d),
+ registerAccount:async(d)=>{await api.registerAccount(d);const s=await api.getMe();if(s){setSeller(s);setStatus("authenticated");setStorageWarning(api.getStorageWarning())}},
  verifyOtp:async(c)=>{const s=await api.verifyOtp(c);setSeller(s);setStatus("authenticated");return s},
  resendOtp:()=>api.resendOtp(),checkUsername:(u)=>api.checkUsername(u),
  saveStoreProfile:async(p)=>{const s=await api.saveStoreProfile(p);setSeller(s);return s},
