@@ -11,7 +11,7 @@ async function getLiveProducts(): Promise<Product[]> {
       p.price::float8 AS price, p.compare_at_price::float8 AS "oldPrice",
       p.average_rating::float8 AS rating, p.review_count AS "reviewCount",
       p.total_sold AS sold, c.slug AS category, s.id::text AS "storeId",
-      s.name AS "storeName", s.handle AS "storeHandle",
+      s.name AS "storeName", s.handle AS "storeHandle", s.avatar_url AS "storeAvatar",
       (SELECT pm.url FROM public.product_media pm
         WHERE pm.product_id = p.id AND pm.media_type = 'image'
         ORDER BY pm.sort_order LIMIT 1) AS image,
@@ -34,7 +34,7 @@ async function getLiveProducts(): Promise<Product[]> {
   `;
   return rows.map((row: any) => ({
     id: row.id, slug: row.slug, title: row.title, description: row.description,
-    sellerId: row.storeId, sellerName: row.storeName, sellerHandle: row.storeHandle,
+    sellerId: row.storeId, sellerName: row.storeName, sellerHandle: row.storeHandle, sellerAvatar: row.storeAvatar ?? undefined,
     category: row.category ?? "", price: Number(row.price),
     oldPrice: row.oldPrice == null ? undefined : Number(row.oldPrice),
     rating: Number(row.rating ?? 0), reviewCount: Number(row.reviewCount ?? 0),
