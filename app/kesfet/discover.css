@@ -358,3 +358,12 @@
 .discover-action-rail .discover-follow-plus.is-following svg{stroke:#fff!important}
 @keyframes discover-search-in{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.discover-search-modal{animation:none}}
+
+
+/* Search input: neutral focus, no orange browser/theme ring */
+.discover-search-modal>header>div,
+.discover-search-modal>header>div:focus-within{outline:0!important;border:1px solid rgba(255,255,255,.10)!important;box-shadow:none!important}
+.discover-search-modal>header input,
+.discover-search-modal>header input:focus,
+.discover-search-modal>header input:focus-visible{outline:0!important;border:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
+.discover-search-modal>header input:focus-visible{outline:none!important}
