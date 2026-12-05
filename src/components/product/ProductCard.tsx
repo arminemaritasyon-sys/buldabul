@@ -27,7 +27,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       {discount > 0 && <span className="absolute bottom-2 left-2 rounded-[2px] bg-[#E84C3D] px-1.5 py-1 text-[10px] font-bold text-white">%{discount}</span>}
     </div>
     <div className="px-2 pb-2.5 pt-2 sm:px-3 sm:pb-3">
-      <span className="block truncate text-[11px] font-bold leading-4 text-[#383838] sm:text-xs">{p.sellerName ?? "Mağaza"}</span>
+      <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-semibold leading-4 text-[#555] sm:text-[11px]">{p.sellerAvatar ? <Image src={p.sellerAvatar} alt="" width={18} height={18} unoptimized className="h-[18px] w-[18px] shrink-0 rounded-full border border-[#EAEAEA] object-cover"/> : <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#FFF0E4] text-[9px] font-bold text-[#D96719]">{(p.sellerName ?? "M").slice(0,1)}</span>}<span className="truncate">Satıcı: {p.sellerHandle ? "@"+p.sellerHandle : p.sellerName ?? "Mağaza"}</span></span>
       <Link href={"/urun/" + p.slug} className="mt-0.5 block min-h-[34px] text-[12px] leading-[17px] text-[#555] line-clamp-2 sm:text-[13px] sm:leading-[18px]">{p.title}</Link>
       <div className="mt-1 flex items-center gap-1 text-[10px] leading-4 text-[#777] sm:text-[11px]"><Star size={12} className="fill-[#E8AC32] text-[#E8AC32]" /><b className="font-semibold text-[#444]">{p.rating.toFixed(1)}</b><span>({p.reviewCount.toLocaleString("tr-TR")})</span></div>
       <div className="mt-1.5 flex min-h-[36px] flex-wrap items-end justify-between gap-x-1">
