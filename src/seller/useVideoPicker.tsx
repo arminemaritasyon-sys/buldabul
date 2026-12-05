@@ -22,7 +22,7 @@ export function useVideoPicker(){
    router.push(sellerHref("/videolar/"+draft.id));
   }catch(err){
    const code=(err as Error).message;
-   setMessage(code==="TYPE"?"Video MP4 veya MOV olmalı":code==="SIZE"?"Video en fazla 150 MB olabilir":code==="STORAGE_FULL"?"Depolama dolu. Bazı dosyaları silip tekrar dene":code==="LIMIT"?"En fazla 30 video ekleyebilirsin":code==="DURATION"?"Video 5-90 sn arasında olmalı":code==="LANDSCAPE"?"Keşfet dikey video içindir. Telefonunu dikey tutarak çek":"Video okunamadı. MP4 veya MOV yükle");
+   setMessage(code==="TYPE"?"Yalnızca MP4 veya MOV video seçebilirsin":code==="SIZE"?"Video en fazla 150 MB olabilir":code==="STORAGE_FULL"?"Cihaz depolaması dolu. Yer açıp tekrar dene":code==="LIMIT"?"En fazla 30 video ekleyebilirsin":code==="DURATION"?"Video 5-90 saniye arasında olmalı":code==="LANDSCAPE"?"Keşfet için dikey (9:16) video yüklemelisin":code==="CODEC"?"Bu video codec'i tarayıcıda açılamadı. iPhone'da Kamera > Biçimler > En Uyumlu seçeneğiyle MP4/MOV olarak dışa aktar":"Video bilgileri okunamadı. Dosyayı Fotoğraflar'dan yeniden seç veya MP4 olarak dışa aktar");
   }finally{setBusy(false)}
  },[busy,createVideoDraft,getStorageInfo,router]);
  const onChange=useCallback((e:React.ChangeEvent<HTMLInputElement>)=>{const file=e.target.files?.[0];e.target.value="";void processFile(file)},[processFile]);
