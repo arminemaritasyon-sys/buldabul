@@ -157,3 +157,8 @@ html:has(.fav-page) { scroll-behavior:smooth; }
 @media (prefers-reduced-motion:reduce) { .fav-card,.fav-bottom-nav,.fav-edit-bar { transition:none!important; animation:none!important; } .fav-card * { scroll-behavior:auto!important; } }
 .fav-page button,.fav-page a,.fav-topbar button,.fav-bottom-nav a { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 .fav-page button:focus-visible,.fav-page a:focus-visible,.fav-topbar button:focus-visible,.fav-bottom-nav a:focus-visible { outline:2px solid #f27a1a; outline-offset:2px; }
+
+.fav-page button:active,.fav-page a:active,.fav-topbar button:active,.fav-bottom-nav a:active { transform:scale(.98); transition:transform 100ms ease; }
+@keyframes favBadgePop { 0%{transform:scale(.7)} 65%{transform:scale(1.18)} 100%{transform:scale(1)} }
+.fav-cart-badge { animation:favBadgePop .24s ease-out; }
+@media (prefers-reduced-motion:reduce) { .fav-cart-badge { animation:none; } }
