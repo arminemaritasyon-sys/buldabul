@@ -162,3 +162,12 @@ html:has(.fav-page) { scroll-behavior:smooth; }
 @keyframes favBadgePop { 0%{transform:scale(.7)} 65%{transform:scale(1.18)} 100%{transform:scale(1)} }
 .fav-cart-badge { animation:favBadgePop .24s ease-out; }
 @media (prefers-reduced-motion:reduce) { .fav-cart-badge { animation:none; } }
+
+/* Buldabul authentication routes */
+.auth-page,.auth-page *{-webkit-tap-highlight-color:transparent}
+.auth-page button,.auth-page a,.auth-page input{touch-action:manipulation}
+.auth-page button:focus-visible,.auth-page a:focus-visible,.auth-page input:focus-visible{outline-color:#F27A1A;outline-offset:2px}
+.auth-page input:-webkit-autofill,.auth-page input:-webkit-autofill:hover,.auth-page input:-webkit-autofill:focus{-webkit-text-fill-color:#222;transition:background-color 9999s ease-out 0s;box-shadow:0 0 0 1000px #F5F5F5 inset}
+@keyframes authShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(hover:hover){.auth-page button:hover:not(:disabled){filter:brightness(.985)}}
+@media(prefers-reduced-motion:reduce){.auth-page *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
