@@ -102,7 +102,7 @@ function Footer(){return <footer className="site-footer mt-12 pb-24 pt-10 sm:pb-
 </div></footer>}
 function BottomNavigation(){
  const [active,setActive]=useState("Ana Sayfa");
- const items=[{label:"Ana Sayfa",href:"/",Icon:Home},{label:"Keşfet",href:"/kesfet",Icon:Compass},{label:"Paylaş",href:"/kesfet",Icon:Plus},{label:"Favoriler",href:"/favoriler",Icon:Heart},{label:"Profil",href:"/giris",Icon:UserRound}];
+ const items=[{label:"Ana Sayfa",href:"/",Icon:Home},{label:"Keşfet",href:"/kesfet",Icon:Compass},{label:"Paylaş",href:"/kesfet",Icon:Plus},{label:"Favoriler",href:"/favoriler",Icon:Heart},{label:"Profil",href:"/hesabim",Icon:UserRound}];
  return <nav aria-label="Alt menü" className="bottom-nav fixed bottom-3 left-1/2 z-[60] flex w-[min(94vw,440px)] -translate-x-1/2 items-center justify-around rounded-[25px] border border-white/70 bg-white/85 px-2 py-2 shadow-[0_12px_40px_rgba(20,20,20,.16)] backdrop-blur-2xl md:bottom-5">
  {items.map(({label,href,Icon})=><a key={label} href={href} onClick={()=>setActive(label)} className={"bottom-nav-item "+(active===label?"active":"")}>
   <span className="bottom-icon"><Icon size={20} strokeWidth={active===label?2.4:1.8}/></span><span className="bottom-label">{label}</span>
