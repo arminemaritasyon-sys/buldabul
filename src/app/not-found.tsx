@@ -1,2 +1,0 @@
-import Link from "next/link";
-export default function NotFound(){return <main className="mx-auto flex min-h-[55vh] max-w-[620px] flex-col items-center justify-center px-5 py-16 text-center"><p className="text-[11px] font-bold tracking-[.15em] text-[#E8751C]">404</p><h1 className="mt-2 text-2xl font-extrabold text-[#292929]">Aradığın sayfayı bulamadık</h1><p className="mt-2 text-sm text-[#777]">Bağlantı değişmiş veya sayfa kaldırılmış olabilir.</p><Link href="/" className="mt-6 rounded-xl bg-[#F27A1A] px-5 py-3 text-sm font-bold text-white">Ana sayfaya dön</Link></main>}
