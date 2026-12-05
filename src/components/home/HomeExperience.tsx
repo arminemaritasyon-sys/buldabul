@@ -2,87 +2,106 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, Bell, Heart, BadgeCheck, Star, Sparkles } from "lucide-react";
-import { ProductGrid } from "@/components/product/ProductGrid";
+import { Search, Bell, Heart, BadgeCheck, House, UserRound, ShoppingCart } from "lucide-react";
 import type { Product, Category } from "@/types";
 
 type StoreItem = { id: string; name: string; handle: string; avatar: string | null; category: string | null };
 type Props = { stores: StoreItem[]; products: Product[]; categories: Category[]; unavailable: boolean };
 
+const ORANGE = "#F27A1A";
+const stories = [
+  { handle: "@ayseylekombin", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces" },
+  { handle: "@melisabeauty", image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=240&h=240&fit=crop&crop=faces" },
+  { handle: "@tarzmeselesi", image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=240&h=240&fit=crop&crop=faces" },
+  { handle: "@stilrehberi", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=240&h=240&fit=crop&crop=faces" },
+];
+
 export function HomeExperience({ stores, products, categories, unavailable }: Props) {
   const [query, setQuery] = useState("");
-  const [activeStore, setActiveStore] = useState("");
-  const [activeCategory, setActiveCategory] = useState("");
-  const [activeTab, setActiveTab] = useState("Tümü");
+  const [activeCategory, setActiveCategory] = useState("Tümü");
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr-TR");
     return products.filter((p) => {
-      const matchesQuery = !q || [p.title, p.description, p.sellerName || "", p.sellerHandle || ""].some((v) => v.toLocaleLowerCase("tr-TR").includes(q));
-      const matchesStore = !activeStore || p.sellerHandle === activeStore;
-      const matchesCategory = !activeCategory || p.category === activeCategory;
-      return matchesQuery && matchesStore && matchesCategory;
+      const matchText = !q || [p.title, p.description, p.sellerName || "", p.sellerHandle || ""].some(v => v.toLocaleLowerCase("tr-TR").includes(q));
+      const matchCategory = activeCategory === "Tümü" || p.category?.toLocaleLowerCase("tr-TR").includes(activeCategory.toLocaleLowerCase("tr-TR"));
+      return matchText && matchCategory;
     });
-  }, [products, query, activeStore, activeCategory]);
+  }, [products, query, activeCategory]);
 
-  const tabs = [
-    { label: "Tümü", slug: "" },
-    ...categories.slice(0, 4).map(c => ({ label: c.name, slug: c.slug }))
-  ];
-  const clearFilters = () => { setQuery(""); setActiveStore(""); setActiveCategory(""); setActiveTab("Tümü"); };
-  const hero = products[0];
+  const categoriesExact = ["Tümü", "Giyim", "Kozmetik", "Aksesuar", "Ev & Dekor"];
+  const shownProducts = filtered.slice(0, 2);
 
   return (
-    <div className="min-h-screen bg-white pb-24 md:pb-10">
-      <div className="mx-auto w-full max-w-[1180px]">
-        <header className="sticky top-0 z-40 border-b border-[#F0F0F0] bg-white/95 px-4 pt-3 pb-2 backdrop-blur-md sm:px-6 md:static md:px-5 md:pt-5">
-          <div className="flex h-9 items-center justify-between">
-            <Link href="/" aria-label="buldabul.com ana sayfa" className="flex items-baseline font-[Arial,sans-serif] text-[27px] font-black leading-none tracking-[-1.4px] text-[#222]">buldabul<span className="ml-0.5 text-[14px] font-semibold tracking-[-.3px] text-[#777]">.com</span></Link>
-            <div className="flex items-center gap-4 text-[#333]">
-              <Link href="/bildirimler" aria-label="Bildirimler" className="relative"><Bell size={21} strokeWidth={1.7}/></Link>
-              <Link href="/favoriler" aria-label="Favorilerim"><Heart size={22} strokeWidth={1.7}/></Link>
-            </div>
+    <main className="min-h-screen bg-white pb-[76px] text-[#111111]">
+      <div className="mx-auto w-full max-w-[393px] px-3">
+        <header className="flex h-12 items-center justify-between">
+          <Link href="/" aria-label="buldabul.com" className="flex items-baseline text-[#111111]">
+            <span className="text-[25px] font-extrabold leading-none tracking-[-1.1px]">buldabul</span><span className="ml-[1px] text-[13px] font-semibold leading-none">.com</span>
+          </Link>
+          <div className="flex items-center gap-[18px] pr-1 text-[#111111]">
+            <Link href="/bildirimler" aria-label="Bildirimler"><Bell size={22} strokeWidth={1.6}/></Link>
+            <Link href="/favoriler" aria-label="Favoriler"><Heart size={23} strokeWidth={1.6}/></Link>
           </div>
-          <form onSubmit={e=>{e.preventDefault();document.getElementById("mobile-products")?.scrollIntoView({behavior:"smooth"});}} className="relative mt-3">
-            <Search size={19} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F27A1A]"/>
-            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Fenomen veya ürün ara..." className="h-11 w-full rounded-xl border border-transparent bg-[#F3F3F3] pl-11 pr-4 text-[13px] text-[#222] outline-none placeholder:text-[#929292] focus:border-[#F27A1A] focus:bg-white"/>
-          </form>
-          <nav aria-label="Kategoriler" className="mt-3 -mx-4 flex h-9 items-center gap-6 overflow-x-auto px-4 text-[13px] font-semibold whitespace-nowrap scrollbar-hide sm:mx-0 sm:px-0">
-            {tabs.map(tab=><button key={tab.label} onClick={()=>{setActiveTab(tab.label);setActiveCategory(tab.slug);setActiveStore("");}} className={"relative h-full shrink-0 transition-colors "+(activeTab===tab.label?"text-[#F27A1A]":"text-[#555]")}>{tab.label}{activeTab===tab.label&&<span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#F27A1A]"/>}</button>)}
-          </nav>
         </header>
 
-        <section className="px-4 pt-4 sm:px-6 md:px-5">
-          <div className="mb-3 flex items-center justify-between"><h2 className="text-[14px] font-extrabold text-[#252525]">Fenomenleri keşfet</h2><Link href="/fenomenler" className="text-[11px] font-semibold text-[#F27A1A]">Tümünü gör</Link></div>
-          {stores.length ? <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-1 scrollbar-hide sm:mx-0 sm:px-0">
-            {stores.slice(0,12).map(store=><button key={store.id} onClick={()=>{setActiveStore(activeStore===store.handle?"":store.handle);setActiveCategory("");setActiveTab("Tümü");document.getElementById("mobile-products")?.scrollIntoView({behavior:"smooth"});}} className="w-[72px] shrink-0 text-center">
-              <span className={"mx-auto flex h-[68px] w-[68px] items-center justify-center rounded-full p-[2.5px] "+(activeStore===store.handle?"bg-[#F27A1A]":"bg-[#F27A1A]")}><span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[2px] border-white bg-[#F5F5F5]">{store.avatar?<img src={store.avatar} alt={store.name} className="h-full w-full object-cover"/>:<span className="text-xl font-bold text-[#888]">{store.name.slice(0,1)}</span>}</span></span>
-              <span className="mt-1.5 block truncate text-[10px] font-semibold text-[#444]">@{store.handle}</span>
-            </button>)}
-          </div> : <p className="py-4 text-center text-xs text-[#999]">Henüz fenomen mağazası bulunmuyor.</p>}
+        <form onSubmit={e => e.preventDefault()} className="relative h-11">
+          <Search size={19} strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#F27A1A]"/>
+          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Fenomen veya ürün ara..." className="h-11 w-full rounded-[12px] border-0 bg-[#F2F2F2] pl-10 pr-3 text-[13px] text-[#222] outline-none placeholder:text-[#888888]"/>
+        </form>
+
+        <nav aria-label="Kategoriler" className="flex h-9 items-center justify-between gap-2 overflow-hidden whitespace-nowrap">
+          {categoriesExact.map(label=><button key={label} type="button" onClick={()=>setActiveCategory(label)} className={"shrink-0 text-[12px] "+(activeCategory===label?"font-bold text-[#F27A1A]":"font-medium text-[#222222]")}>{label}</button>)}
+        </nav>
+
+        <section aria-label="Fenomen hikayeleri" className="flex h-[112px] items-start justify-between pt-[7px]">
+          {stories.map(story=><div key={story.handle} className="w-[88px] shrink-0 text-center">
+            <div className="relative mx-auto h-[68px] w-[68px] rounded-full border-2 border-[#F27A1A] p-[2px]">
+              <img src={story.image} alt={story.handle} className="h-full w-full rounded-full object-cover"/>
+              <span className="absolute -bottom-[1px] -right-[2px] flex h-[19px] w-[19px] items-center justify-center rounded-full border-2 border-white bg-[#1DA1F2] text-[12px] font-black leading-none text-white">✓</span>
+            </div>
+            <div className="mt-[5px] truncate text-[9px] font-medium text-[#333333]">{story.handle}</div>
+          </div>)}
         </section>
 
-        <section className="px-4 pt-4 sm:px-6 md:px-5">
-          <div className="relative flex min-h-[174px] overflow-hidden rounded-2xl bg-[#F27A1A] sm:min-h-[210px]">
-            <div className="relative z-10 flex w-[64%] flex-col items-start justify-center px-4 py-5 sm:px-8">
-              <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-1 text-[9px] font-bold tracking-[.08em] text-white"><Sparkles size={11}/> BULDABUL SEÇKİSİ</span>
-              <h1 className="max-w-[250px] text-[21px] font-black leading-[1.08] tracking-[-.6px] text-white sm:max-w-[380px] sm:text-[32px]">Instagram Fenomenlerinin Seçtikleri</h1>
-              <Link href="/fenomenler" className="mt-3 inline-flex h-8 items-center rounded-full bg-white px-4 text-[11px] font-bold text-[#252525] transition active:scale-95">Keşfet</Link>
-            </div>
-            <div className="absolute inset-y-0 right-0 flex w-[42%] items-center justify-center overflow-hidden">
-              <span className="absolute right-3 top-5 text-3xl text-white/45">✦</span><span className="absolute bottom-5 right-12 text-xl text-white/35">✧</span>
-              {hero ? <Link href={"/urun/"+hero.slug} className="relative flex h-full w-full items-center justify-center"><img src={hero.image} alt={hero.title} className="h-[88%] w-full object-contain drop-shadow-[0_8px_14px_rgba(70,30,0,.2)]"/></Link> : <div className="mr-3 flex h-24 w-24 items-center justify-center rounded-full border border-white/35 bg-white/15 text-4xl font-black text-white">b</div>}
-            </div>
+        <section className="relative flex h-[140px] overflow-hidden rounded-[16px] bg-[#F27A1A]">
+          <div className="relative z-10 flex w-[62%] flex-col items-start justify-center pl-[15px]">
+            <h1 className="max-w-[205px] text-[19px] font-extrabold leading-[1.12] text-white">Instagram Fenomenlerinin Seçtikleri</h1>
+            <Link href="/fenomenler" className="mt-[10px] inline-flex h-[29px] items-center rounded-full bg-white px-[17px] text-[12px] font-bold text-black">Keşfet</Link>
+          </div>
+          <div className="absolute inset-y-0 right-0 w-[43%] overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=480&h=600&fit=crop&crop=faces" alt="Bej ceketli moda fenomeni" className="h-full w-full object-cover object-center"/>
           </div>
         </section>
 
-        <section id="mobile-products" className="scroll-mt-[150px] px-4 pt-5 sm:px-6 md:px-5">
-          <div className="mb-3 flex items-center justify-between">
-            <div><h2 className="text-[15px] font-extrabold text-[#222]">{activeStore?("@"+activeStore+" seçtikleri"):activeCategory?(categories.find(c=>c.slug===activeCategory)?.name||"Kategori ürünleri"):"Fenomenlerin seçtikleri"}</h2><p className="mt-0.5 text-[10px] text-[#888]">{filtered.length} ürün</p></div>
-            {(query||activeStore||activeCategory)&&<button onClick={clearFilters} className="text-[11px] font-semibold text-[#F27A1A]">Temizle</button>}
-          </div>
-          {unavailable ? <div className="rounded-xl border border-[#EAEAEA] py-12 text-center text-sm text-[#777]">Ürünler şu anda yüklenemiyor.</div> : filtered.length ? <ProductGrid items={filtered}/> : <div className="rounded-xl border border-[#EAEAEA] py-12 text-center"><p className="text-sm font-semibold text-[#555]">Aramana uygun ürün bulunamadı.</p><button onClick={clearFilters} className="mt-2 text-xs font-bold text-[#F27A1A]">Filtreleri temizle</button></div>}
+        <section aria-label="Ürünler" className="pt-3">
+          {unavailable ? <div className="py-8 text-center text-xs text-[#777]">Ürünler yüklenemedi.</div> : (
+            <div className="grid grid-cols-2 gap-3">
+              {shownProducts.map((product, index)=>(
+                <article key={product.id} className="overflow-hidden rounded-[12px] border border-[#E5E5E5] bg-white">
+                  <Link href={"/urun/"+product.slug} className="block">
+                    <div className="relative h-[184px] bg-white">
+                      <img src={product.image} alt={product.title} className="h-full w-full object-contain"/>
+                      <div className="absolute left-[5px] top-[6px] flex flex-col items-start gap-[3px]">
+                        <span className="rounded-[2px] bg-[#0BC15C] px-[5px] py-[3px] text-[8px] font-bold leading-none text-white">Kargo Bedava</span>
+                        <span className="rounded-[2px] bg-[#F27A1A] px-[5px] py-[3px] text-[8px] font-bold leading-none text-white">Hızlı Teslimat</span>
+                      </div>
+                    </div>
+                  </Link>
+                  <div className="px-[8px] pb-[9px] pt-[2px]">
+                    <div className="flex items-center gap-[3px]">
+                      <BadgeCheck size={12} fill="#1DA1F2" color="white" strokeWidth={2.5}/>
+                      <span className="truncate text-[9px] text-[#888888]">{product.sellerHandle ? "@"+product.sellerHandle : "fenomenadi"}</span>
+                    </div>
+                    <div className="mt-[4px] line-clamp-2 min-h-[30px] text-[10px] font-medium leading-[1.35] text-[#111111]">{product.title}</div>
+                    <div className="mt-[4px] text-[13px] font-extrabold text-[#F27A1A]">₺{product.price.toLocaleString("tr-TR")}</div>
+                  </div>
+                </article>
+              ))}
+              {shownProducts.length===0 && <div className="col-span-2 py-8 text-center text-xs text-[#777]">Ürün bulunamadı.</div>}
+            </div>
+          )}
         </section>
       </div>
-    </div>
+    </main>
   );
 }
