@@ -1,1 +1,0 @@
-import{categories}from"@/data/mock";export const CategoryRepo={all:()=>categories,bySlug:(slug:string)=>categories.find(c=>c.slug===slug)};
