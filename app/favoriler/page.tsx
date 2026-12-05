@@ -34,7 +34,7 @@ function FavoritesPage(){const router=useRouter(),search=useSearchParams(),reduc
  useEffect(()=>setTab(search.get("sekme")==="fenomenler"?"creators":"products"),[search]);
  const showToast=useCallback((text:string,action:string,run:()=>void,ms=4000)=>{if(toastTimer.current)clearTimeout(toastTimer.current);setToast({text,action,run});toastTimer.current=setTimeout(()=>setToast(null),ms)},[]);
  const chooseTab=(v:"products"|"creators")=>{setTab(v);const u=new URL(location.href);if(v==="creators")u.searchParams.set("sekme","fenomenler");else u.searchParams.delete("sekme");history.replaceState({},"",u.pathname+u.search+u.hash)};
- const resolved=useMemo(()=>fav.favorites.map(resolveItem).filter((x):x is Item=>!!x),[fav.favorites]),[fav.favorites]);
+ const resolved=useMemo(()=>fav.favorites.map(resolveItem).filter((x):x is Item=>!!x),[fav.favorites]);
  const filtered=useMemo(()=>sortFavorites(filterFavorites(resolved,filter),sort),[resolved,filter,sort]);
  const priceCount=resolved.filter(x=>hasPriceDrop(x.record.savedPrice,x.price*100)).length;
  const following=useMemo(()=>follow.following.map(username=>{const v=discoverVideos.find(x=>x.influencer.username===username),t=influencers.find(x=>x[0]===username);return{username,avatar:v?.influencer.avatar||avatarFor(username),followers:v?.influencer.followers||t?.[2]||"—",verified:v?.influencer.verified??true,fresh:username===freshVideoUser}}),[follow.following]);
