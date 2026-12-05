@@ -49,4 +49,17 @@ export const videos = [
  {user:"@melisstyle",name:"Haftanın stil önerisi",product:"Yeni sezon kombin",price:"899,90 TL",likes:"7,5B",comments:"203",tag:"YENİ",image:"photo-1483985988355-763728e1935b",avatar:"photo-1524504388940-b1c1722653e1",video:"https://videos.pexels.com/video-files/8308000/8308000-hd_1080_1920_25fps.mp4"},
  {user:"@berkaytech",name:"Masaüstü setup önerim",product:"Kablosuz Kulaklık",price:"799,90 TL",likes:"5,3B",comments:"117",tag:"YENİ",image:"photo-1505740420928-5e560c06d30e",avatar:"photo-1519085360753-af0119f7cbe7",video:"https://videos.pexels.com/video-files/8311915/8311915-hd_1080_1920_25fps.mp4"}
 ] as const;
-export const brands = ["NOVA","MIRA","URBAN","SOUNDUP","PIXEL","VISTA","ELLE","NORTH","MOMENT","LUMI","FORMA","CASA"];
+export const brands = [
+ {name:"Nike",logo:"https://cdn.simpleicons.org/nike/111111"},
+ {name:"Adidas",logo:"https://cdn.simpleicons.org/adidas/111111"},
+ {name:"Puma",logo:"https://cdn.simpleicons.org/puma/111111"},
+ {name:"Zara",logo:"https://cdn.simpleicons.org/zara/111111"},
+ {name:"H&M",logo:"https://cdn.simpleicons.org/hm/111111"},
+ {name:"Samsung",logo:"https://cdn.simpleicons.org/samsung/111111"},
+ {name:"Apple",logo:"https://cdn.simpleicons.org/apple/111111"},
+ {name:"Sony",logo:"https://cdn.simpleicons.org/sony/111111"},
+ {name:"Levi's",logo:"https://cdn.simpleicons.org/levis/111111"},
+ {name:"IKEA",logo:"https://cdn.simpleicons.org/ikea/111111"},
+ {name:"Philips",logo:"https://cdn.simpleicons.org/philips/111111"},
+ {name:"Puma Sport",logo:"https://cdn.simpleicons.org/puma/111111"}
+];
