@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+const SideDrawerLazy = dynamic(() => import("./components/SideDrawer"), { ssr: false });
 import { Search, UserRound, Heart, ShoppingCart, Menu, X, Play, ChevronLeft, ChevronRight, Star, Truck, ShieldCheck, RefreshCw, Headphones, CheckCircle2, Instagram, Youtube, Send, Clock3, Sparkles, ArrowRight, Flame, Zap, BadgeCheck, Home, Compass, Plus } from "lucide-react";
 import { banners, brands, categories, categoryIcons, influencers, products, type Product } from "../data/mock";
 import { discoverVideos } from "../data/discoverVideos";
@@ -13,7 +14,7 @@ const placeholder = (href:string) => href;
 function Header({cart}:{cart:number}) {
  const [notice,setNotice]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [query,setQuery]=useState("");
  const drawerButton=useRef<HTMLButtonElement>(null); const wasOpen=useRef(false);
- const Drawer=useMemo(()=>dynamic(()=>import("./components/SideDrawer"),{ssr:false}),[]);
+ const Drawer=SideDrawerLazy;
  useEffect(()=>{if(wasOpen.current&&!menuOpen)drawerButton.current?.focus();wasOpen.current=menuOpen},[menuOpen]);
  return <>
  {notice && <div className="bg-[#f27a1a] text-white text-[11px] sm:text-xs"><div className="container-main flex items-center justify-center py-2 relative"><span>Bugün 14:00'a kadar verilen siparişler aynı gün kargoda</span><button aria-label="Duyuruyu kapat" onClick={()=>setNotice(false)} className="absolute right-0 p-1"><X size={14}/></button></div></div>}
