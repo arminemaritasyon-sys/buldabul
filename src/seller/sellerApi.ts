@@ -1,3 +1,4 @@
+// Backend gelince sadece mockSellerApi.ts yerine gerçek adaptör yazılır; şifre asla istemcide saklanmaz, doğrulama sunucuda yapılır.
 import {mockSellerApi} from "./mockSellerApi";
 import type {Seller,SellerCounts,RegisterAccountData,UsernameState,SellerDraft,SellerStatus} from "./sellerTypes";
 export interface SellerApi{

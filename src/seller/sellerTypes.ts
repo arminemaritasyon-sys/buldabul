@@ -1,3 +1,4 @@
+// Backend gelince sadece mockSellerApi.ts yerine gerçek adaptör yazılır; şifre asla istemcide saklanmaz, doğrulama sunucuda yapılır.
 export type SellerStatus="taslak"|"incelemede"|"onaylandi"|"reddedildi"|"askida";
 export type FollowerRange="<10B"|"10B-50B"|"50B-100B"|"100B-500B"|"500B-1Mn"|"1Mn+";
 export type Seller={
