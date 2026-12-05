@@ -4,7 +4,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {usePathname,useRouter} from "next/navigation";
 import {AnimatePresence,motion} from "framer-motion";
-import {ArrowLeft,Compass,Home,Play,Search,ShoppingCart,ChevronLeft,ChevronRight,Clock3} from "lucide-react";
+import {ArrowLeft,Compass,Home,Play,Search,ShoppingCart,ChevronLeft,ChevronRight} from "lucide-react";
 import SearchBox from "../components/SearchBox";
 import {categoryTree,type CatalogProduct} from "../../data/catalogMock";
 import {readCart,cartCount,CART_UPDATED_EVENT} from "../../data/cartStore";
