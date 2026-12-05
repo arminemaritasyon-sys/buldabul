@@ -46,3 +46,20 @@
 @keyframes unmuteFade{to{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
 
 .discover-unmute.leaving{animation:unmuteFade .24s ease both;pointer-events:none}
+
+/* TikTok-style lower action rail and keyboard-safe comments */
+@media(max-width:767px){
+ .discover-action-rail{top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;gap:clamp(5px,1dvh,10px)!important;max-height:calc(100% - env(safe-area-inset-top) - 72px - 150px - env(safe-area-inset-bottom))!important;justify-content:flex-end}
+ .discover-action-rail .discover-record{margin-top:2px}
+ .discover-panel-backdrop{height:100dvh;min-height:0;align-items:flex-end}
+ .discover-panel{height:min(78dvh,720px);max-height:calc(100dvh - env(safe-area-inset-top) - 8px);min-height:0}
+ .discover-panel-content{min-height:0;overflow:hidden}
+ .discover-comments{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .discover-comment-form{flex:0 0 auto;position:relative;z-index:2;padding:12px 0 calc(10px + env(safe-area-inset-bottom));background:#111}
+ .discover-comment-form input{font-size:16px;line-height:1.25;min-height:44px}
+}
+@media(max-height:700px) and (max-width:767px){
+ .discover-action-rail{bottom:calc(128px + env(safe-area-inset-bottom))!important;gap:5px!important}
+ .discover-action-rail>button svg{width:26px;height:26px}
+ .discover-avatar img{width:36px;height:36px}
+}
