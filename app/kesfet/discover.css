@@ -276,3 +276,28 @@
 @media(max-height:700px) and (max-width:767px){
  .discover-action-rail>button svg{width:26px!important;height:26px!important}
 }
+
+/* Buldabul ActionRail — isolated styling */
+.discover-action-rail{position:absolute;z-index:24;right:calc(8px + env(safe-area-inset-right));bottom:calc(var(--discover-product-card-height,0px) + 16px);width:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(14px,2.4dvh,20px);padding:0;background:linear-gradient(to left,rgba(0,0,0,.25),transparent);-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+.discover-action-rail::before{content:"";position:absolute;z-index:-1;inset:-12px -8px;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.25),transparent)}
+.discover-action-rail>button{min-width:48px;min-height:48px;width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border:0;border-radius:0;background:transparent!important;color:#fff!important;box-shadow:none!important;backdrop-filter:none!important;transition:transform .16s ease,opacity .16s ease}
+.discover-action-rail>button svg{width:32px!important;height:32px!important;fill:currentColor!important;stroke:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.discover-action-rail>button small{font-size:12px!important;font-weight:600!important;line-height:14px!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.6)!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+.discover-action-rail>button.liked{color:#FF2D55!important}.discover-action-rail>button.saved{color:#FFC83D!important}
+.discover-action-rail .discover-avatar-wrap{width:48px;height:58px;margin:0 0 0;display:flex;align-items:flex-start;justify-content:center;position:relative}
+.discover-action-rail .discover-avatar{width:48px;height:48px;border:2px solid #fff;border-radius:50%;overflow:hidden;display:block}
+.discover-action-rail .discover-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.discover-action-rail .discover-follow-plus{position:absolute;left:50%;right:auto;bottom:0;transform:translate(-50%,50%);width:22px;height:22px;min-height:22px;padding:0;border:2px solid #fff;border-radius:50%;background:#F27A1A!important;color:#fff!important;display:grid;place-items:center;transition:transform .2s ease}
+.discover-action-rail .discover-follow-plus svg{width:14px!important;height:14px!important;fill:none!important;stroke:#fff!important}
+.discover-action-rail .discover-avatar-wrap:has(.discover-follow-plus){margin-bottom:10px}
+.discover-action-rail .rail-cart-icon{position:relative;display:grid;place-items:center}
+.discover-action-rail .rail-cart-icon i{position:absolute;right:-7px;top:-7px;width:18px;height:18px;border:2px solid #080808;border-radius:50%;background:#F27A1A;color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:14px;display:grid;place-items:center}
+.discover-action-rail .discover-record{width:44px;height:44px;min-height:44px;border:2px solid rgba(255,255,255,.2);border-radius:50%;padding:0;overflow:hidden;background:radial-gradient(circle,#161616 0 34%,#333 35% 38%,#111 39% 55%,#292929 56% 59%,#101010 60%);animation:discover-record-spin 6s linear infinite}
+.discover-action-rail .discover-record img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+@keyframes discover-record-spin{to{transform:rotate(360deg)}}
+.discover-action-rail button:focus-visible{outline:2px solid #F27A1A;outline-offset:3px}
+.discover-action-rail button,.discover-action-rail a{-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+@media(max-height:740px){.discover-action-rail{gap:10px}.discover-action-rail>button svg{width:28px!important;height:28px!important}.discover-action-rail .discover-avatar-wrap{width:44px;height:54px}.discover-action-rail .discover-avatar{width:44px;height:44px}}
+@media(max-height:640px){.discover-action-rail .discover-record{display:none}}
+@media(min-width:1024px){.discover-action-rail{right:-70px;bottom:16px;width:56px;gap:12px;background:none}.discover-action-rail::before{display:none}.discover-action-rail>button{width:48px;height:48px;min-height:48px;border-radius:50%;background:rgba(255,255,255,.1)!important;transition:background .15s ease}.discover-action-rail>button:hover{background:rgba(255,255,255,.18)!important}.discover-action-rail>button svg{width:24px!important;height:24px!important;filter:none}.discover-action-rail>button small{color:rgba(255,255,255,.9)!important;text-shadow:none!important}}
+@media(prefers-reduced-motion:reduce){.discover-action-rail .discover-record{animation:none!important}.discover-action-rail button{transition:none!important}}
