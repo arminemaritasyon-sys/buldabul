@@ -11,7 +11,8 @@ import {getCompleteness,getDiscountPercent,getTotalStock,canPublishProduct} from
 import {formatProductMoney,formatMoneyInput,parseMoneyToKurus} from "./money";
 import {processProductImage} from "./imageUtils";
 import {categoryTree} from "../../data/catalogMock";
-import {isReadOnly} from "./sellerUtils";\nimport {FloatingInput} from "../../app/(shop)/components/AuthPage";
+import {isReadOnly} from "./sellerUtils";
+import {FloatingInput} from "../../app/(shop)/components/AuthPage";
 
 const keyOf=(p:Urun)=>JSON.stringify({...p,updatedAt:""});
 const colors=[["Siyah","#171717"],["Beyaz","#FFFFFF"],["Krem","#E7DED1"],["Gri","#929292"],["Lacivert","#1D2D50"],["Mavi","#4B88C7"],["Yeşil","#39815C"],["Haki","#777A45"],["Kırmızı","#D33A35"],["Bordo","#762D42"],["Pembe","#E4A4B6"],["Sarı","#E6C84A"]];
