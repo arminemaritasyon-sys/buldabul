@@ -7,7 +7,7 @@ import {products,categories,influencers} from "../../data/mock";
 import {useMockAuth} from "../components/AuthContext";
 import {discoverVideos} from "../../data/discoverVideos";
 import {type CartProduct, type CartSeller} from "../../data/cartMock";
-import {addCartProduct,readCart,CART_UPDATED_EVENT} from "../../data/cartStore";
+import {addCartProduct,readCart,cartCount,CART_UPDATED_EVENT} from "../../data/cartStore";
 import {formatTL,toKurus} from "../../data/cartMath";
 import {useFavorites,type FavoriteRecord} from "../components/FavoritesContext";
 import {useFollow} from "../components/FollowContext";
