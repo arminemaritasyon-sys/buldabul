@@ -1,0 +1,2 @@
+export type MockQuestion={id:number;question:string;date:string;answer?:string;status?:"pending"};
+export const questionsMock=(id:number):MockQuestion[]=>id===101?[{id:1,question:"Kalıbı tam mı, bir beden büyük mü almalıyım?",date:"Bugün",answer:"Kendi bedeninizi tercih edebilirsiniz."},{id:2,question:"Kumaşı yüzde yüz pamuk mu?",date:"Dün",answer:"Evet, %100 pamuk kumaştan üretilmiştir."},{id:3,question:"Yıkamada çekme yapar mı?",date:"3 gün önce"}]:[];
