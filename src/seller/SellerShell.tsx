@@ -32,7 +32,7 @@ export default function SellerShell({children}:{children:React.ReactNode}){
     <button onClick={exit} className="mt-2 flex min-h-11 items-center gap-2 px-3 text-[13px] font-medium text-[#777]"><LogOut size={17}/>Çıkış Yap</button>
    </div>
   </aside>
-  <div className={"seller-mobile-top "+(scrolled?"is-scrolled":"")+(productEditorPage?" hidden":"")}>
+  <div className={"seller-mobile-top "+(scrolled?"is-scrolled":"")+((productEditorPage||videoEditorPage)?" hidden":"")}>
    {subPage?<div className="seller-subbar"><button onClick={()=>router.push(sellerHref("/hesap"))} className="grid h-10 w-10 place-items-center rounded-full bg-[#F0F0F0]" aria-label="Geri"><ChevronLeft size={20}/></button><span className="text-center text-[15px] font-semibold">{pathname.endsWith("/magaza")?"Mağaza Profili":pathname.endsWith("/ticari")?"Ticari Bilgiler":pathname.endsWith("/kargo")?"Kargo ve Tatil":pathname.endsWith("/sozlesme")?"Satıcı Sözleşmesi":pathname.endsWith("/destek")?"Yardım ve Destek":"Şifre ve Güvenlik"}</span><span/></div>:<div className="flex h-[52px] items-center justify-between px-4"><Brand/><Avatar name={seller.magazaAdi||seller.ad} onClick={openAccount}/></div>}
   </div>
   <main className="seller-main">
