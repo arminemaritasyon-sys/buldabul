@@ -13,6 +13,11 @@ export async function GET(req:NextRequest){
   const action=req.nextUrl.searchParams.get("action")||"";
   if(action==="public"){
    const kind=req.nextUrl.searchParams.get("kind")||"products",q=(req.nextUrl.searchParams.get("q")||"").trim().toLowerCase(),sql=db();
+   if(kind==="product"){
+    const id=req.nextUrl.searchParams.get("id")||"",rows=await sql`SELECT p.payload,s.id AS store_id,s.name AS store_name,s.handle,s.avatar_url,s.cover_url,s.bio,pr.is_verified FROM public.seller_catalog_products p JOIN public.creator_stores s ON s.id=p.store_id JOIN public.profiles pr ON pr.id=p.user_id WHERE p.id=${id} AND p.status='yayinda' AND s.status='active' LIMIT 1`;
+    if(!rows[0])return NextResponse.json({item:null},{status:404});
+    const x:any=rows[0];return NextResponse.json({item:{...x.payload,store:{id:x.store_id,name:x.store_name,handle:x.handle,avatar:x.avatar_url,cover:x.cover_url,bio:x.bio,verified:x.is_verified}}},{headers:{"Cache-Control":"public, s-maxage=30, stale-while-revalidate=120"}});
+   }
    if(kind==="products"||kind==="search"){
     const rows=await sql`SELECT p.payload,p.published_at,s.id AS store_id,s.name AS store_name,s.handle,s.avatar_url,s.cover_url,s.bio,pr.is_verified FROM public.seller_catalog_products p JOIN public.creator_stores s ON s.id=p.store_id JOIN public.profiles pr ON pr.id=p.user_id WHERE p.status='yayinda' AND s.status='active' AND ( ${q}='' OR lower(p.payload->>'ad') LIKE ${'%'+q+'%'} OR lower(p.payload->>'marka') LIKE ${'%'+q+'%'} OR lower(s.name) LIKE ${'%'+q+'%'} OR lower(s.handle) LIKE ${'%'+q+'%'} ) ORDER BY p.published_at DESC LIMIT 80`;
     return NextResponse.json({items:rows.map((r:any)=>({ ...r.payload, store:{id:r.store_id,name:r.store_name,handle:r.handle,avatar:r.avatar_url,cover:r.cover_url,bio:r.bio,verified:r.is_verified} }))},{headers:{"Cache-Control":"public, s-maxage=30, stale-while-revalidate=120"}});
