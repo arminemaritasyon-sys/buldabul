@@ -4,6 +4,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {ArrowDown,ArrowLeft,ArrowUp,BadgeCheck,Bookmark,Check,ChevronDown,ChevronRight,Copy,Heart,Home,MessageCircle,MessageCircleMore,MoreHorizontal,Music2,Play,Plus,Search,Send,Share2,ShoppingBag,ShoppingCart,SkipBack,SkipForward,Volume2,VolumeX,X,Star,MessageSquare,Instagram,UserRound,Compass} from "lucide-react";
 import {Heart as PhHeart,ChatCircleDots,BookmarkSimple,ShareFat,ShoppingCart as PhShoppingCart,Plus as PhPlus} from "@phosphor-icons/react";
 import {discoverVideos,discoverCreators,mockComments,type DiscoverVideo,type DiscoverProduct} from "../../data/discoverVideos";
+import {useFavorites} from "../components/FavoritesContext";
 import type {CartProduct} from "../../data/cartMock";
 import {addCartProduct,cartCount,readCart,removeCartProduct,CART_UPDATED_EVENT} from "../../data/cartStore";
 type Panel="comments"|"share"|"product"|null;
