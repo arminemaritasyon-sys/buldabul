@@ -1,0 +1,1 @@
+"use client";import SellerShell from "../../../../src/seller/SellerShell";export default function PanelLayout({children}:{children:React.ReactNode}){return <SellerShell>{children}</SellerShell>}

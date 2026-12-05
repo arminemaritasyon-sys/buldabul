@@ -1,0 +1,1 @@
+import SellerDashboard from "../../../../src/seller/SellerDashboard";export const metadata={title:"Genel",robots:{index:false,follow:false}};export default function Page(){return <SellerDashboard/>}

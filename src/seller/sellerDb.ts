@@ -1,0 +1,20 @@
+import {openDB,type IDBPDatabase,type DBSchema} from "idb";
+import type {Seller} from "./sellerTypes";
+interface SellerDB extends DBSchema{
+ saticilar:{key:string;value:Seller;indexes:{email:string;telefon:string;kullaniciadi:string}};
+ urunler:{key:string;value:{id:string;saticiId:string;durum:string;updatedAt:string};indexes:{saticiId:string;durum:string;updatedAt:string}};
+ videolar:{key:string;value:{id:string;saticiId:string;durum:string;updatedAt:string};indexes:{saticiId:string;durum:string;updatedAt:string}};
+ dosyalar:{key:string;value:{id:string;saticiId:string;blob:Blob;tur:"gorsel"|"video"};indexes:{saticiId:string;tur:string}};
+}
+type Name=keyof SellerDB;type Value<K extends Name>=SellerDB[K]["value"];
+const DB_NAME="buldabul_seller",DB_VERSION=1;
+let dbPromise:Promise<IDBPDatabase<SellerDB>>|null=null,fallback=false;
+const memory:{saticilar:Map<string,Seller>;urunler:Map<string,Value<"urunler">>;videolar:Map<string,Value<"videolar">>;dosyalar:Map<string,Value<"dosyalar">>}={saticilar:new Map(),urunler:new Map(),videolar:new Map(),dosyalar:new Map()};
+const isQuota=(e:unknown)=>typeof DOMException!=="undefined"&&e instanceof DOMException&&e.name==="QuotaExceededError";
+async function db(){if(typeof indexedDB==="undefined")throw new Error("IDB_UNAVAILABLE");if(!dbPromise)dbPromise=openDB<SellerDB>(DB_NAME,DB_VERSION,{upgrade(d){if(!d.objectStoreNames.contains("saticilar")){const s=d.createObjectStore("saticilar",{keyPath:"id"});s.createIndex("email","email",{unique:true});s.createIndex("telefon","telefon",{unique:true});s.createIndex("kullaniciadi","kullaniciadi",{unique:true})}if(!d.objectStoreNames.contains("urunler")){const s=d.createObjectStore("urunler",{keyPath:"id"});s.createIndex("saticiId","saticiId");s.createIndex("durum","durum");s.createIndex("updatedAt","updatedAt")}if(!d.objectStoreNames.contains("videolar")){const s=d.createObjectStore("videolar",{keyPath:"id"});s.createIndex("saticiId","saticiId");s.createIndex("durum","durum");s.createIndex("updatedAt","updatedAt")}if(!d.objectStoreNames.contains("dosyalar")){const s=d.createObjectStore("dosyalar",{keyPath:"id"});s.createIndex("saticiId","saticiId");s.createIndex("tur","tur")}}});return dbPromise}
+export async function sellerGet<K extends Name>(store:K,id:string):Promise<Value<K>|undefined>{try{if(fallback)return memory[store].get(id) as Value<K>|undefined;return await (await db()).get(store,id)}catch{fallback=true;return memory[store].get(id) as Value<K>|undefined}}
+export async function sellerPut<K extends Name>(store:K,value:Value<K>):Promise<void>{try{if(fallback){memory[store].set((value as {id:string}).id,value as never);return}await (await db()).put(store,value)}catch(e){if(isQuota(e)||e instanceof Error){fallback=true;memory[store].set((value as {id:string}).id,value as never)}else throw e}}
+export async function sellerAll<K extends Name>(store:K):Promise<Value<K>[]>{try{if(fallback)return [...memory[store].values()] as Value<K>[];return await (await db()).getAll(store)}catch{fallback=true;return [...memory[store].values()] as Value<K>[]}}
+export async function sellerDelete<K extends Name>(store:K,id:string){try{if(fallback){memory[store].delete(id);return}await (await db()).delete(store,id)}catch{fallback=true;memory[store].delete(id)}}
+export async function sellerClear(){for(const s of Object.keys(memory) as Name[])memory[s].clear();try{const d=await db();await Promise.all((Object.keys(memory) as Name[]).map(s=>d.clear(s)))}catch{fallback=true}}
+export const sellerStorageUnavailable=()=>fallback;

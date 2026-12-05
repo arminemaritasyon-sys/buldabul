@@ -1,0 +1,1 @@
+import {SellerAccountHub} from "../../../../../src/seller/SellerAccountPages";export const metadata={title:"Hesap",robots:{index:false,follow:false}};export default function Page(){return <SellerAccountHub/>}

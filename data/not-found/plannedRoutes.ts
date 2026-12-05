@@ -2,6 +2,6 @@
 export const plannedRoutes = [
   "/siparislerim", "/kuponlarim", "/degerlendirmelerim",
   "/yardim", "/iade-degisim", "/gizlilik", "/uyelik-sozlesmesi",
-  "/aydinlatma-metni", "/satici-ol", "/odeme", "/hakkimizda",
+  "/aydinlatma-metni", "/odeme", "/hakkimizda",
   "/kariyer", "/iletisim",
 ] as const;

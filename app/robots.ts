@@ -1,0 +1,3 @@
+import type {MetadataRoute} from "next";
+import {headers} from "next/headers";
+export default async function robots():Promise<MetadataRoute.Robots>{const h=await headers();const host=(h.get("host")||"").toLowerCase().replace(/:\d+$/,"");const seller=(process.env.SELLER_HOST||process.env.NEXT_PUBLIC_SELLER_ORIGIN||"").replace(/^https?:\/\//,"").split("/")[0].toLowerCase().replace(/:\d+$/,"");if(seller&&host===seller)return {rules:{userAgent:"*",disallow:"/"}};return {rules:{userAgent:"*",allow:"/"},sitemap:process.env.NEXT_PUBLIC_MAIN_ORIGIN?process.env.NEXT_PUBLIC_MAIN_ORIGIN.replace(/\/$/,"")+"/sitemap.xml":undefined}}

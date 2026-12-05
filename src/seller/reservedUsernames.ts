@@ -1,0 +1,1 @@
+export const RESERVED_USERNAMES=new Set(["admin","buldabul","kesfet","magaza","sepet","favoriler","hesabim","urun","kategori","ara","satici","destek","yardim","giris","kayit","odeme","siparis","api","www"]);
