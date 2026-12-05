@@ -10,7 +10,7 @@ export type Seller={
 };
 export type SellerCounts={yayindaVideo:number;yayindaUrun:number;taslak:number;incelemede:number;urunToplam:number;videoToplam:number;urunBagliVideo:number};
 export type SellerSession={saticiId:string;expiresAt:number};
-export type SellerErrorCode="INVALID_CREDENTIALS"|"EMAIL_EXISTS"|"PHONE_EXISTS"|"USERNAME_TAKEN"|"OTP_INVALID"|"TOO_MANY_ATTEMPTS"|"WRONG_PASSWORD"|"SAME_PASSWORD"|"NETWORK"|"NOT_APPROVED"|"READ_ONLY"|"INCOMPLETE"|"NOT_FOUND"|"STORAGE_FULL"|"LIMIT";
+export type SellerErrorCode="INVALID_CREDENTIALS"|"EMAIL_EXISTS"|"PHONE_EXISTS"|"USERNAME_TAKEN"|"OTP_INVALID"|"TOO_MANY_ATTEMPTS"|"WRONG_PASSWORD"|"SAME_PASSWORD"|"NETWORK"|"NOT_APPROVED"|"READ_ONLY"|"INCOMPLETE"|"NOT_FOUND"|"STORAGE_FULL"|"LIMIT"|"PRODUCT_NOT_PUBLISHED";
 export type SellerResult<T>={ok:true;data:T}|{ok:false;code:SellerErrorCode};
 export type RegisterAccountData={ad:string;soyad:string;email:string;telefon:string;password:string;onaylariKabul:{saticiSozlesmesi:boolean;aydinlatma:boolean;ticariIleti:boolean}};
 export type UsernameState="musait"|"alinmis"|"gecersiz"|"rezerve";
