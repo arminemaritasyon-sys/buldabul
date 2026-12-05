@@ -55,3 +55,19 @@ main { padding-bottom:86px; }
 @media (max-width:767px) {
  .search-shell { min-height:46px; }
 }
+
+.brand-wordmark { font-size:30px !important; font-weight:400; letter-spacing:-.065em; color:#111 !important; }
+.brand-wordmark.brand-large { font-size:clamp(30px,3vw,37px) !important; }
+.menu-drawer .brand-wordmark { font-size:29px !important; }
+.site-footer { background:#202020; color:#fff; }
+.site-footer .brand-wordmark { color:#fff !important; font-size:29px !important; }
+.footer-heading { margin-bottom:16px; color:#fff; font-size:12px; font-weight:700; letter-spacing:.02em; }
+.footer-link { display:block; width:fit-content; margin-top:12px; color:rgba(255,255,255,.58); font-size:11px; transition:color .18s; }
+.footer-link:hover { color:#fff; }
+.footer-social { display:grid; width:36px; height:36px; place-items:center; border:1px solid rgba(255,255,255,.16); border-radius:50%; color:rgba(255,255,255,.8); transition:background .18s,color .18s; }
+.footer-social:hover { background:#fff; color:#222; }
+.drawer-link { padding:15px 3px; font-size:13px; border-bottom:1px solid #f1f1f1; }
+@media (max-width:767px) {
+ .site-footer { padding-top:34px; }
+ .site-footer .container-main { width:calc(100% - 36px); }
+}
