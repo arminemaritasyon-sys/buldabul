@@ -154,3 +154,45 @@
  .product-sheet h2{font-size:17px;margin-bottom:6px}
  .product-sheet .product-price b{font-size:21px}
 }
+
+
+/* Aksiyon sütunu: referanstaki TikTok düzeni */
+.discover-action-rail{align-items:center;gap:17px}
+.discover-avatar-wrap{position:relative;width:56px;height:56px;margin-bottom:2px}
+.discover-avatar-wrap:before{content:"";position:absolute;inset:-4px;border-radius:50%;padding:3px;background:conic-gradient(#17d9f2,#12d7a2,#d4f000,#17d9f2);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.discover-avatar-wrap .discover-avatar{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid #fff}
+.discover-avatar-wrap .discover-avatar img{display:block;width:100%;height:100%;object-fit:cover;border:0}
+.discover-avatar-wrap .discover-follow-plus{position:absolute;right:-5px;bottom:-5px;width:31px;height:31px;min-height:31px;padding:0;margin:0;border:2px solid #fff;background:#ff304f!important;color:#fff!important;display:grid;place-items:center}
+.discover-avatar-wrap .discover-follow-plus svg{width:19px!important;height:19px!important}
+.discover-action-rail>button{width:auto;min-height:0;padding:0;background:transparent!important;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff!important}
+.discover-action-rail>button svg{width:48px;height:48px;stroke-width:2.4;filter:drop-shadow(0 2px 3px #0008)}
+.discover-action-rail>button[aria-label="Yorumlar"] svg{stroke:#111;stroke-width:1.8}
+.discover-action-rail>button[aria-label="Favorilere ekle"] svg{stroke-width:1.8}
+.discover-action-rail>button[aria-label="Paylaş"] svg{stroke-width:2.2}
+.discover-action-rail>button small{font-size:17px;font-weight:600;line-height:1.1;color:#fff!important;text-shadow:0 1px 4px #000}
+.discover-action-rail>button.liked{color:#ff3040!important}
+.discover-action-rail>button.liked svg{fill:#ff3040!important;stroke:#ff3040}
+.discover-action-rail>button.rail-cart{color:#fff!important}
+.discover-action-rail>button.rail-cart svg{width:43px;height:43px;fill:none}
+.discover-heart-burst{pointer-events:none}
+.discover-heart-burst svg{width:112px;height:112px;filter:drop-shadow(0 5px 20px #0009)}
+.product-sheet footer{z-index:10;flex:0 0 auto;position:sticky;bottom:0;background:#f7f7f5!important;box-shadow:0 -8px 18px rgba(20,18,14,.06);border-top:1px solid #e6e4df;isolation:isolate}
+.product-sheet footer button{position:relative;z-index:1;min-height:48px;box-shadow:none;opacity:1}
+.product-sheet footer button:first-child{background:#fff!important;color:#c65b14!important}
+.product-sheet footer button+button{background:#e87920!important;color:#fff!important}
+.product-sheet{background:#f7f7f5!important;overscroll-behavior:contain}
+@media(max-width:767px){
+ .discover-action-rail{right:12px;bottom:calc(86px + env(safe-area-inset-bottom))!important;gap:clamp(9px,1.6dvh,15px)!important;max-height:none!important;overflow:visible}
+ .discover-avatar-wrap{width:51px;height:51px}
+ .discover-action-rail>button svg{width:43px;height:43px}
+ .discover-action-rail>button small{font-size:15px}
+ .discover-action-rail>button.rail-cart svg{width:40px;height:40px}
+ .discover-record{width:43px;height:43px}
+}
+@media(max-height:700px) and (max-width:767px){
+ .discover-action-rail{gap:7px!important;bottom:calc(70px + env(safe-area-inset-bottom))!important}
+ .discover-avatar-wrap{width:42px;height:42px}
+ .discover-action-rail>button svg{width:34px;height:34px}
+ .discover-action-rail>button small{font-size:12px}
+ .discover-record{width:34px;height:34px}
+}
