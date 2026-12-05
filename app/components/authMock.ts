@@ -1,6 +1,6 @@
 // Gerçek backend'de şifre asla istemcide saklanmaz, doğrulama sunucuda yapılır
 // Gerçek kullanım için Google/Apple OAuth kurulumu ve backend gerekir.
-export type AuthErrorCode = "INVALID_CREDENTIALS" | "EMAIL_EXISTS" | "PHONE_EXISTS" | "OTP_INVALID" | "TOO_MANY_ATTEMPTS" | "NETWORK";
+export type AuthErrorCode = "INVALID_CREDENTIALS" | "WRONG_PASSWORD" | "SAME_PASSWORD" | "EMAIL_EXISTS" | "PHONE_EXISTS" | "OTP_INVALID" | "TOO_MANY_ATTEMPTS" | "NETWORK";
 export type AuthUser = { id:string; ad:string; soyad:string; name:string; email:string; telefon:string; avatar:string; marketingEmail?:boolean; marketingSms?:boolean; dogumTarihi?:string|null; cinsiyet?:"kadin"|"erkek"|null };
 export type RegisterData = { adSoyad:string; email:string; telefon:string; password:string; marketing:boolean };
 export const TEST_OTP = "123456";
