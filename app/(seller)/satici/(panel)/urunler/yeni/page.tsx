@@ -1,0 +1,1 @@
+import {ProductEditor} from "../../../../../../src/seller/ProductEditor";export const metadata={title:"Yeni Ürün",robots:{index:false,follow:false}};export default function Page(){return <ProductEditor/>}
