@@ -25,7 +25,7 @@ export function Header({cart,compact=false}:{cart:number;compact?:boolean}) {
    <a href="/sepet" className="relative ml-auto md:hidden"><ShoppingCart size={23}/><span className="absolute -right-2 -top-2 rounded-full bg-[#f27a1a] px-1.5 text-[10px] text-white">{cart}</span></a>
   </div>
   <div className="container-main pb-3 md:hidden"><form className="search-shell flex" onSubmit={e=>{e.preventDefault();window.location.href="/arama?q="+encodeURIComponent(query)}}><Search size={17} className="ml-3.5 shrink-0 text-[#e97924]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ürün, kategori veya içerik üreticisi ara..." className="min-w-0 flex-1 bg-transparent px-2.5 py-3 text-xs text-[#222] outline-none placeholder:text-[#999]"/><button aria-label="Ara" className="m-1 grid h-9 w-10 shrink-0 place-items-center rounded-full bg-[#e97924] text-white"><Search size={16}/></button></form></div>
-  {!compact&&<CategoryNav mobile={false} close={()=>setMenuOpen(false)}/ >}
+  {!compact&&<CategoryNav mobile={false} close={()=>setMenuOpen(false)}/>}
  </header>
  {menuOpen && <div className="fixed inset-0 z-[100] isolate" role="dialog" aria-modal="true" aria-label="Buldabul menüsü">
   <button type="button" aria-label="Menüyü kapat" onClick={()=>setMenuOpen(false)} className="absolute inset-0 z-0 cursor-default bg-[#111]/50 backdrop-blur-[3px]"/>
