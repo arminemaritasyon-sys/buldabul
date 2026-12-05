@@ -1,7 +1,7 @@
 "use client";
 import "./discover.css";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
-import {ArrowDown,ArrowLeft,ArrowUp,BadgeCheck,Bookmark,Check,ChevronDown,ChevronRight,Copy,Heart,Home,MessageCircle,MoreHorizontal,Music2,Plus,Search,Send,Share2,ShoppingBag,ShoppingCart,SkipBack,SkipForward,Volume2,VolumeX,X,Star,MessageSquare, UserRound,Compass} from "lucide-react";
+import {ArrowDown,ArrowLeft,ArrowUp,BadgeCheck,Bookmark,Check,ChevronDown,ChevronRight,Copy,Heart,Home,MessageCircle,MoreHorizontal,Music2,Plus,Search,Send,Share2,ShoppingBag,ShoppingCart,SkipBack,SkipForward,Volume2,VolumeX,X,Star,MessageSquare,Instagram,UserRound,Compass} from "lucide-react";
 import {discoverVideos,discoverCreators,mockComments,type DiscoverVideo,type DiscoverProduct} from "../../data/discoverVideos";
 type Panel="comments"|"share"|"product"|null;
 const FALLBACK_VIDEO="https://cdn.truefilesize.com/mp4/sample-portrait.mp4";
