@@ -1,16 +1,17 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { UserRound, X, Play, ChevronRight, ChevronLeft, Package, Heart, Users, Ticket, Shirt, User, Baby, Sofa, ShoppingBasket, Sparkles, BriefcaseBusiness, Footprints, Laptop, Dumbbell, Watch, Truck, HelpCircle, RotateCcw, Instagram, Youtube, Music2, LogOut, BadgeCheck } from "lucide-react";
+import { UserRound, X, Play, ChevronRight, ChevronLeft, Package, Heart, Users, Ticket, Sparkles, BriefcaseBusiness, Instagram, Youtube, Music2, LogOut } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { categories, influencers } from "../../data/mock";
 import { useMockAuth } from "./AuthContext";\nimport { useMockAuth } from "./AuthContext";
 
-type MockUser={name:string;avatar:string};
 
-const quick=[{label:"Siparişlerim",href:"/siparislerim",Icon:Package,auth:true},{label:"Favorilerim",href:"/favoriler",Icon:Heart,auth:true,count:"favorites"},{label:"Takip Ettiklerim",href:"/takip",Icon:Users,auth:true,count:"following"},{label:"Kuponlarım",href:"/kuponlarim",Icon:Ticket,auth:true}];
-const help=[{label:"Yardım Merkezi",href:"/yardim"},{label:"Sipariş Takibi",href:"/siparis-takibi"},{label:"İade ve Değişim",href:"/iade-degisim"}];
-const iconMap=[Shirt,User,Baby,Sofa,ShoppingBasket,Sparkles,Footprints,Laptop,Dumbbell,Watch];
+
+import { drawerQuickLinks, drawerHelpLinks, drawerCategoryIcons } from "../../data/drawerData";
+const quick=drawerQuickLinks.map((item,i)=>({...item,Icon:item.icon,auth:true,count:i===1?"favorites":i===2?"following":undefined}));
+const help=drawerHelpLinks;
+const iconMap=drawerCategoryIcons;
 const avatarUrl=(s:string)=>s.startsWith("http")?s:"https://images.unsplash.com/"+s+"?auto=format&fit=crop&w=96&q=80";
 const slug=(s:string)=>s.toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const groups=[{title:"Giyim",items:["Elbise","Tişört","Pantolon","Gömlek","Etek"]},{title:"Ayakkabı & Çanta",items:["Günlük Ayakkabı","Sneaker","Çanta","Cüzdan"]},{title:"Diğer",items:["Aksesuar","Yeni Sezon","Çok Satanlar","İndirimler"]}];
@@ -34,7 +35,7 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
  if(!ready)return null;
  return <AnimatePresence>
  {open&&<motion.div className="fixed inset-0 z-[120] lg:hidden" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?.12:.2}}>
-  <button aria-label="Menüyü kapat" onClick={close} className="absolute inset-0 h-full w-full bg-black/40"/>
+  <button aria-label="Menüyü kapat" onClick={close} style={{opacity:Math.max(.08,1+dragX/300)}} className="absolute inset-0 h-full w-full bg-black/40"/>
   <motion.aside ref={panelRef} id="side-drawer" role="dialog" aria-modal="true" aria-label="Ana menü" className="absolute left-0 top-0 flex h-[100dvh] w-[min(86vw,360px)] flex-col overflow-hidden rounded-r-3xl bg-white shadow-[12px_0_32px_rgba(0,0,0,.12)]" variants={panelVariants} initial="hidden" animate="show" exit="exit" drag="x" dragDirectionLock dragConstraints={{left:0,right:0}} dragElastic={{left:.25,right:0}} onDrag={(_,info)=>setDragX(info.offset.x)} onDragEnd={(_,info)=>{setDragX(0);if(info.offset.x < -80||info.velocity.x < -500)close()}}>
    <header className="flex h-[76px] shrink-0 items-center justify-between px-4 pt-[env(safe-area-inset-top)]">
     <a href="/" onClick={close} className="brand-wordmark text-[30px]">Buldabul</a>
