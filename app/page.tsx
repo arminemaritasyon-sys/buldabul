@@ -30,9 +30,25 @@ function Header({cart}:{cart:number}) {
   <button type="button" aria-label="Menüyü kapat" onClick={()=>setMenuOpen(false)} className="absolute inset-0 z-0 cursor-default bg-[#111]/50 backdrop-blur-[3px]"/>
   <aside id="buldabul-menu" className="menu-drawer absolute left-0 top-0 z-10 flex h-[100dvh] w-[min(88vw,390px)] flex-col overflow-hidden rounded-r-[28px] bg-white shadow-[20px_0_70px_rgba(0,0,0,.24)]">
    <div className="flex items-center justify-between border-b border-[#f0f0f0] px-6 py-5"><a href="/" className="brand-wordmark text-[30px]">Buldabul</a><button type="button" onClick={()=>setMenuOpen(false)} aria-label="Kapat" className="grid h-10 w-10 place-items-center rounded-full bg-[#f5f5f5] text-[#222]"><X size={19}/></button></div>
-   <div className="drawer-intro mx-5 mt-5 rounded-[20px] px-5 py-5"><p className="text-[9px] font-semibold uppercase tracking-[.24em] text-[#a1a1a1]">BULDABUL SEÇKİSİ</p><p className="drawer-editorial mt-2 text-[21px] font-medium tracking-[-.045em] text-[#191919]">Tarzına yakışanı bul.</p><p className="mt-2 max-w-[250px] text-[11px] leading-[1.7] text-[#777]">Yeni keşifler, özel seçkiler ve ilham veren stiller.</p><span className="mt-4 block h-px w-10 bg-[#e97924]"/></div>
-   <div className="flex-1 overflow-y-auto px-6 pb-5 pt-6">
-    <div className="mb-3 flex items-center justify-between"><p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#aaa]">Kategoriler</p><span className="text-[9px] tracking-wide text-[#bbb]">KEŞFET</span></div>{categories.map((c,i)=><a onClick={()=>setMenuOpen(false)} key={c} href={"/kategori/"+(i+1)} className="flex items-center justify-between border-b border-[#f3f3f3] py-3 text-[13px] font-medium text-[#333]">{c}<ChevronRight size={15} className="text-[#bbb]"/></a>)}</div>
+   <div className="mx-4 mt-4 overflow-hidden rounded-[20px] bg-[#171717] p-4 text-white shadow-[0_8px_24px_rgba(0,0,0,.10)]">
+    <div className="flex items-center justify-between"><span className="rounded-full bg-[#f27a1a] px-2.5 py-1 text-[9px] font-bold tracking-wide">BULDABUL FIRSATLARI</span><Flame size={17} className="text-[#ffb477]"/></div>
+    <p className="mt-3 text-[19px] font-semibold leading-tight tracking-[-.04em]">Aradığın stil,<br/>iyi fiyatlarla burada.</p>
+    <a href="/firsatlar" onClick={()=>setMenuOpen(false)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[10px] font-bold text-[#222]">Fırsatları keşfet <ArrowRight size={13}/></a>
+   </div>
+   <div className="flex-1 overflow-y-auto px-4 pb-5 pt-5">
+    <div className="mb-3 flex items-center justify-between px-1"><p className="text-[10px] font-extrabold tracking-[.02em] text-[#222]">Alışveriş kategorileri</p><span className="text-[9px] font-semibold text-[#aaa]">{categories.length} KATEGORİ</span></div>
+    <div className="overflow-hidden rounded-[17px] border border-[#eeeeee] bg-white">
+     {categories.map((c,i)=>{const Glyph=[Sparkles,Flame,Zap,Heart,ShoppingCart,Star,Plus,Truck,ShieldCheck,RefreshCw][i%10];return <a onClick={()=>setMenuOpen(false)} key={c} href={"/kategori/"+(i+1)} className="group flex items-center gap-3 border-b border-[#f2f2f2] px-3.5 py-3 last:border-0 transition hover:bg-[#fffaf6]">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fff2e8] text-[#e97924]"><Glyph size={17} strokeWidth={1.8}/></span>
+      <span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold text-[#292929]">{c}</span><span className="mt-0.5 block text-[9px] text-[#999]">Ürünleri ve yeni koleksiyonları incele</span></span>
+      <ChevronRight size={15} className="text-[#c5c5c5] transition group-hover:translate-x-0.5 group-hover:text-[#e97924]"/>
+     </a>})}
+    </div>
+    <div className="mt-4 grid grid-cols-2 gap-2">
+     <a href="/kampanya" onClick={()=>setMenuOpen(false)} className="flex items-center gap-2 rounded-xl border border-[#eee] bg-[#fffaf6] p-3"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-[#e97924]"><Zap size={16}/></span><span className="text-[10px] font-bold text-[#333]">Kampanyalar</span></a>
+     <a href="/kesfet" onClick={()=>setMenuOpen(false)} className="flex items-center gap-2 rounded-xl border border-[#eee] bg-[#fafafa] p-3"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-[#333]"><Play size={15}/></span><span className="text-[10px] font-bold text-[#333]">Canlı keşfet</span></a>
+    </div>
+   </div>
    <div className="shrink-0 border-t border-[#ededed] bg-white px-5 pb-5 pt-4 shadow-[0_-8px_24px_rgba(0,0,0,.035)]"><div className="grid grid-cols-2 gap-2.5"><a onClick={()=>setMenuOpen(false)} href="/giris" className="flex items-center justify-center gap-2 rounded-full border border-[#dedede] bg-white py-3.5 text-[12px] font-semibold text-[#222]"><UserRound size={16}/>Giriş Yap</a><a onClick={()=>setMenuOpen(false)} href="/kayit" className="flex items-center justify-center rounded-full bg-[#171717] py-3.5 text-[12px] font-semibold text-white">Kayıt Ol</a></div></div>
   </aside>
  </div>}
