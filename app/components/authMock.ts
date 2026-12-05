@@ -1,10 +1,10 @@
 // Gerçek backend'de şifre asla istemcide saklanmaz, doğrulama sunucuda yapılır
 // Gerçek kullanım için Google/Apple OAuth kurulumu ve backend gerekir.
 export type AuthErrorCode = "INVALID_CREDENTIALS" | "EMAIL_EXISTS" | "PHONE_EXISTS" | "OTP_INVALID" | "TOO_MANY_ATTEMPTS" | "NETWORK";
-export type AuthUser = { id:string; ad:string; soyad:string; name:string; email:string; telefon:string; avatar:string };
+export type AuthUser = { id:string; ad:string; soyad:string; name:string; email:string; telefon:string; avatar:string; marketingEmail?:boolean; marketingSms?:boolean; dogumTarihi?:string|null; cinsiyet?:"kadin"|"erkek"|null };
 export type RegisterData = { adSoyad:string; email:string; telefon:string; password:string; marketing:boolean };
 export const TEST_OTP = "123456";
-const TEST_USER: AuthUser = { id:"mock-elif", ad:"Elif", soyad:"Yılmaz", name:"Elif Yılmaz", email:"test@buldabul.com", telefon:"05320000000", avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop" };
+const TEST_USER: AuthUser = { id:"mock-elif", ad:"Elif", soyad:"Yılmaz", name:"Elif Yılmaz", email:"test@buldabul.com", telefon:"05320000000", avatar:"",marketingEmail:false,marketingSms:false };
 const wait = () => new Promise(resolve => setTimeout(resolve, 600 + Math.floor(Math.random()*301)));
 const readUsers = ():AuthUser[] => { try { return JSON.parse(localStorage.getItem("buldabul_users")||"[]"); } catch { return []; } };
 const writeSession = (user:AuthUser) => localStorage.setItem("buldabul_auth",JSON.stringify(user));
@@ -33,7 +33,7 @@ export async function mockStartRegister(data:RegisterData):Promise<void>{
 export async function mockVerifyOtp(code:string):Promise<AuthUser>{
  await wait();if(code!==TEST_OTP)throw err("OTP_INVALID");
  const raw=sessionStorage.getItem("buldabul_pending_register");if(!raw)throw err("NETWORK");
- const d=JSON.parse(raw),parts=d.adSoyad.trim().split(/\s+/),user:AuthUser={id:"user-"+Date.now(),ad:parts[0],soyad:parts.slice(1).join(" "),name:d.adSoyad,email:d.email,telefon:d.telefon,avatar:""};
+ const d=JSON.parse(raw),parts=d.adSoyad.trim().split(/\s+/),user:AuthUser={id:"user-"+Date.now(),ad:parts[0],soyad:parts.slice(1).join(" "),name:d.adSoyad,email:d.email,telefon:d.telefon,avatar:"",marketingEmail:!!d.marketing,marketingSms:!!d.marketing,dogumTarihi:null,cinsiyet:null};
  const users=readUsers();users.push(user);localStorage.setItem("buldabul_users",JSON.stringify(users));writeSession(user);sessionStorage.removeItem("buldabul_pending_register");return user;
 }
 export async function mockResetPassword(identifier:string,newPassword?:string):Promise<void>{await wait();if(newPassword&&newPassword.length<8)throw err("INVALID_CREDENTIALS");}
