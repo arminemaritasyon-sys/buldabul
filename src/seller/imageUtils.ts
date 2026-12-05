@@ -8,6 +8,6 @@ export async function processProductImage(file:File):Promise<{blob:Blob;w:number
   const ctx=canvas.getContext("2d");if(!ctx){bitmap.close();return{blob:file,w,h}}
   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
   const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/webp",0.84));
-  return{blob&&blob.size<file.size?blob:file,w:canvas.width,h:canvas.height};
+  return{blob:blob&&blob.size<file.size?blob:file,w:canvas.width,h:canvas.height};
  }catch{return{blob:file,w:0,h:0}}
 }
