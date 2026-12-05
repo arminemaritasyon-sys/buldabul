@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { UserRound, X, Play, ChevronRight, ChevronLeft, Package, Heart, Users, Ticket, Shirt, User, Baby, Sofa, ShoppingBasket, Sparkles, BriefcaseBusiness, Footprints, Laptop, Dumbbell, Watch, Truck, HelpCircle, RotateCcw, Instagram, Youtube, Music2, LogOut, BadgeCheck } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { categories, influencers } from "../../data/mock";
+import { categories, influencers } from "../../data/mock";\nimport { useMockAuth } from "./AuthContext";
 
 type MockUser={name:string;avatar:string};
-export const mockAuth={isLoggedIn:false,user:null as MockUser|null};
+
 const quick=[{label:"Siparişlerim",href:"/siparislerim",Icon:Package,auth:true},{label:"Favorilerim",href:"/favoriler",Icon:Heart,auth:true,count:"favorites"},{label:"Takip Ettiklerim",href:"/takip",Icon:Users,auth:true,count:"following"},{label:"Kuponlarım",href:"/kuponlarim",Icon:Ticket,auth:true}];
 const help=[{label:"Yardım Merkezi",href:"/yardim"},{label:"Sipariş Takibi",href:"/siparis-takibi"},{label:"İade ve Değişim",href:"/iade-degisim"}];
 const iconMap=[Shirt,User,Baby,Sofa,ShoppingBasket,Sparkles,Footprints,Laptop,Dumbbell,Watch];
@@ -16,7 +16,7 @@ const groups=[{title:"Giyim",items:["Elbise","Tişört","Pantolon","Gömlek","Et
 export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void}){
  const pathname=usePathname(),router=useRouter(),reduce=useReducedMotion(),closeRef=useRef<HTMLButtonElement>(null),panelRef=useRef<HTMLElement>(null),firstPanelRef=useRef<HTMLButtonElement>(null),previousPath=useRef(pathname);
  const [category,setCategory]=useState<string|null>(null),[logoutAsk,setLogoutAsk]=useState(false);
- const [auth,setAuth]=useState(mockAuth);
+ const {isLoggedIn,user,setMockUser}=useMockAuth();
  const [counts,setCounts]=useState({favorites:0,following:0});
  const [dragX,setDragX]=useState(0);
  const [ready,setReady]=useState(false);
@@ -25,7 +25,7 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
  useEffect(()=>{if(!open)return;setCategory(null);const mq=window.matchMedia("(min-width: 1024px)");const resize=()=>{if(mq.matches)onClose()};mq.addEventListener?.("change",resize);return()=>mq.removeEventListener?.("change",resize)},[open,onClose]);
  useEffect(()=>{if(category)requestAnimationFrame(()=>firstPanelRef.current?.focus())},[category]);
  useEffect(()=>{if(previousPath.current!==pathname){previousPath.current=pathname;if(open)onClose()}},[pathname,open,onClose]);
- const go=(href:string,requiresAuth=false)=>{onClose();setCategory(null);router.push(requiresAuth&&!auth.isLoggedIn?"/giris?next="+encodeURIComponent(href):href)};
+ const go=(href:string,requiresAuth=false)=>{onClose();setCategory(null);router.push(requiresAuth&&!isLoggedIn?"/giris?next="+encodeURIComponent(href):href)};
  const close=()=>{setCategory(null);onClose()};
  const transition=reduce?{duration:.12}:{type:"spring" as const,stiffness:320,damping:34};
  const panelVariants={hidden:{x:"-100%",opacity:reduce?1:0.9},show:{x:0,opacity:1,transition},exit:{x:"-100%",opacity:reduce?1:0.9,transition:reduce?{duration:.1}:{duration:.2}}};
@@ -43,7 +43,7 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
     <motion.div className="h-full overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-2" animate={category?{x:-34,opacity:.28}:{x:0,opacity:1}} transition={transition} aria-hidden={!!category}>
      <div className="mb-3 rounded-2xl bg-[#f5f5f5] p-3">
       <div className="flex items-center gap-3 rounded-xl bg-white p-3">
-       {auth.isLoggedIn&&auth.user?.avatar?<img src={auth.user.avatar} alt="" className="h-12 w-12 rounded-full object-cover"/>:<span className="grid h-12 w-12 place-items-center rounded-full bg-[#f0f0f0] text-[#888]"><UserRound size={23}/></span>}
+       {auth.isLoggedIn&&user?.avatar?<img src={auth.user.avatar} alt="" className="h-12 w-12 rounded-full object-cover"/>:<span className="grid h-12 w-12 place-items-center rounded-full bg-[#f0f0f0] text-[#888]"><UserRound size={23}/></span>}
        <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{auth.isLoggedIn?auth.user?.name:"Hoş geldin"}</p><p className="mt-1 text-[12px] text-[#888]">{auth.isLoggedIn?"Hesabımı Yönet":"Alışverişe ve Keşfet'e katılmak için giriş yap"}</p></div>
        {auth.isLoggedIn&&<button onClick={()=>go("/hesabim")} aria-label="Hesabımı yönet" className="grid h-10 w-10 place-items-center"><ChevronRight size={19}/></button>}
       </div>
@@ -82,7 +82,7 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
       </div>
      </motion.div>}</AnimatePresence>
    </div>
-   <AnimatePresence>{logoutAsk&&<motion.div className="absolute inset-0 z-20 flex items-end bg-black/40 p-3 pb-[calc(env(safe-area-inset-bottom)+12px)]" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><motion.div className="w-full rounded-3xl bg-white p-5" initial={{y:40}} animate={{y:0}} exit={{y:40}}><div className="mx-auto mb-4 h-1 w-9 rounded-full bg-[#ddd]"/><b className="text-[16px]">Çıkış yapmak istiyor musun?</b><p className="mt-2 text-[13px] text-[#888]">Hesabından güvenli şekilde çıkış yapacaksın.</p><button onClick={()=>{setAuth({isLoggedIn:false,user:null});setLogoutAsk(false);close()}} className="mt-4 h-11 w-full rounded-xl bg-[#f27a1a] font-semibold text-white">Çıkış Yap</button><button onClick={()=>setLogoutAsk(false)} className="mt-2 h-11 w-full rounded-xl bg-[#f5f5f5]">Vazgeç</button></motion.div></motion.div>}</AnimatePresence>
+   <AnimatePresence>{logoutAsk&&<motion.div className="absolute inset-0 z-20 flex items-end bg-black/40 p-3 pb-[calc(env(safe-area-inset-bottom)+12px)]" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><motion.div className="w-full rounded-3xl bg-white p-5" initial={{y:40}} animate={{y:0}} exit={{y:40}}><div className="mx-auto mb-4 h-1 w-9 rounded-full bg-[#ddd]"/><b className="text-[16px]">Çıkış yapmak istiyor musun?</b><p className="mt-2 text-[13px] text-[#888]">Hesabından güvenli şekilde çıkış yapacaksın.</p><button onClick={()=>{setMockUser(null);setLogoutAsk(false);close()}} className="mt-4 h-11 w-full rounded-xl bg-[#f27a1a] font-semibold text-white">Çıkış Yap</button><button onClick={()=>setLogoutAsk(false)} className="mt-2 h-11 w-full rounded-xl bg-[#f5f5f5]">Vazgeç</button></motion.div></motion.div>}</AnimatePresence>
   </motion.aside>
  </motion.div>}
  </AnimatePresence>;
