@@ -1,10 +1,10 @@
 // Backend gelince sadece mockSellerApi.ts yerine gerçek adaptör yazılır; şifre asla istemcide saklanmaz, doğrulama sunucuda yapılır.
 import {openDB,type IDBPDatabase,type DBSchema} from "idb";
-import type {Seller,Urun,ProductFile} from "./sellerTypes";
+import type {Seller,Urun,ProductFile,Video} from "./sellerTypes";
 interface SellerDB extends DBSchema{
  saticilar:{key:string;value:Seller;indexes:{email:string;telefon:string;kullaniciadi:string}};
  urunler:{key:string;value:Urun;indexes:{saticiId:string;durum:string;updatedAt:string}};
- videolar:{key:string;value:{id:string;saticiId:string;durum:string;updatedAt:string;urunIdleri?:string[]};indexes:{saticiId:string;durum:string;updatedAt:string}};
+ videolar:{key:string;value:Video;indexes:{saticiId:string;durum:string;updatedAt:string}};
  dosyalar:{key:string;value:ProductFile;indexes:{saticiId:string;tur:string}};
 }
 type Name="saticilar"|"urunler"|"videolar"|"dosyalar";type Value<K extends Name>=SellerDB[K]["value"];
