@@ -301,3 +301,19 @@
 @media(max-height:640px){.discover-action-rail .discover-record{display:none}}
 @media(min-width:1024px){.discover-action-rail{right:-70px;bottom:16px;width:56px;gap:12px;background:none}.discover-action-rail::before{display:none}.discover-action-rail>button{width:48px;height:48px;min-height:48px;border-radius:50%;background:rgba(255,255,255,.1)!important;transition:background .15s ease}.discover-action-rail>button:hover{background:rgba(255,255,255,.18)!important}.discover-action-rail>button svg{width:24px!important;height:24px!important;filter:none}.discover-action-rail>button small{color:rgba(255,255,255,.9)!important;text-shadow:none!important}}
 @media(prefers-reduced-motion:reduce){.discover-action-rail .discover-record{animation:none!important}.discover-action-rail button{transition:none!important}}
+
+
+/* ActionRail motion and solid icon finish */
+.discover-action-rail>button.rail-cart svg{fill:#fff!important;stroke:#fff!important;transform-origin:50% 60%}
+.discover-action-rail>button.rail-cart:active svg{animation:rail-cart-drive .48s cubic-bezier(.2,.8,.25,1)}
+@keyframes rail-cart-drive{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(4px) rotate(7deg)}55%{transform:translateX(-2px) rotate(-5deg)}100%{transform:translateX(0) rotate(0)}}
+.discover-action-rail>button.saved svg{fill:#FFC83D!important;stroke:#FFC83D!important;transform-origin:50% 80%;animation:rail-bookmark-wave .52s ease-out}
+.discover-action-rail>button.save-idle svg{fill:#fff!important;stroke:#fff!important}
+@keyframes rail-bookmark-wave{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.18)}55%{transform:rotate(8deg) scale(1.08)}100%{transform:rotate(0) scale(1)}}
+.discover-action-rail .discover-follow-plus{left:50%!important;right:auto!important;bottom:0!important;transform:translate(-50%,50%)!important;width:22px!important;height:22px!important;min-height:22px!important;border:2px solid #fff!important;border-radius:50%!important;background:#F27A1A!important;color:#fff!important;display:grid!important;place-items:center!important}
+.discover-action-rail .discover-follow-plus.is-following{background:#fff!important;color:#F27A1A!important}
+.discover-action-rail .discover-follow-plus svg{width:14px!important;height:14px!important;fill:none!important;stroke:currentColor!important}
+.discover-audio,.discover-audio-window,.discover-sound{display:none!important}
+@media(prefers-reduced-motion:reduce){
+ .discover-action-rail>button.rail-cart:active svg,.discover-action-rail>button.saved svg{animation:none!important}
+}
