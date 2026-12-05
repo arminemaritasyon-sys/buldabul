@@ -30,7 +30,7 @@ const products=[
  product(106,"Kablosuz kulaklık","SOUNDUP","photo-1505740420928-5e560c06d30e",799,1099,"Elektronik"),
  product(107,"Retro güneş gözlüğü","VISTA","photo-1572635196237-14b3f281503f",599,799,"Aksesuar",["#171717","#b58b54"],[]),
  product(108,"Keten görünümlü elbise","MELIS","photo-1483985988355-763728e1935b",899,1299,"Moda",["#e9d9c8","#171717"],["S","M","L"]),
- product(109,"Akıllı masa lambası","PIXEL","photo-150 electricity","999",1299,"Elektronik"),
+ product(109,"Akıllı masa lambası","PIXEL","photo-1507473885765-e6ed057f782c",999,1299,"Elektronik"),
  product(110,"Deri kartlık","MOMENT","photo-1523275335684-37898b6baf30",349,499,"Aksesuar",["#171717","#75452f"],[])
 ];
 export const discoverVideos:DiscoverVideo[]=[
