@@ -51,7 +51,7 @@ export async function GET(req:NextRequest){
   const cache=rows[0].is_public?"public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000, immutable":"private, no-store";
   if(rows[0].object_key){
    const url=await getSignedUrl(s3(),new GetObjectCommand({Bucket:bucket(),Key:String(rows[0].object_key)}),{expiresIn:900});
-   return NextResponse.redirect(url,307,{headers:{"Cache-Control":rows[0].is_public?"public, max-age=300, s-maxage=300":"private, no-store","Content-Type":mime}});
+   return NextResponse.redirect(url,{status:307,headers:{"Cache-Control":rows[0].is_public?"public, max-age=300, s-maxage=300":"private, no-store","Content-Type":mime}});
   }
   const meta=await sql`SELECT octet_length(data)::int AS total FROM public.seller_media WHERE id=${id} LIMIT 1`;
   const total=Number(meta[0]?.total||0),range=req.headers.get("range");
