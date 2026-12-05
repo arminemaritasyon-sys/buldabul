@@ -6,7 +6,7 @@ import {useSellerAuth} from "./SellerAuthContext";
 import {sellerHref} from "./sellerUrl";
 import {getOnboardingSteps,getStatusBanner} from "./sellerUtils";
 import type {SellerCounts} from "./sellerTypes";
-export default function SellerDashboard(){const {seller,getCounts}=useSellerAuth();const [counts,setCounts]=useState<SellerCounts>({yayindaVideo:0,yayindaUrun:0,taslak:0,incelemede:0}),[hideApproved,setHideApproved]=useState(false),[hideChecklist,setHideChecklist]=useState(false);
+export default function SellerDashboard(){const {seller,getCounts}=useSellerAuth();const [counts,setCounts]=useState<SellerCounts>({yayindaVideo:0,yayindaUrun:0,taslak:0,incelemede:0,urunToplam:0}),[hideApproved,setHideApproved]=useState(false),[hideChecklist,setHideChecklist]=useState(false);
  useEffect(()=>{getCounts().then(setCounts).catch(()=>{})},[getCounts]);useEffect(()=>{try{setHideApproved(localStorage.getItem("buldabul_seller_approved_banner")==="1");setHideChecklist(localStorage.getItem("buldabul_seller_checklist_hidden")==="1")}catch{}},[]);
  if(!seller)return null;const banner=getStatusBanner(seller);const showBanner=!(banner.kind==="success"&&hideApproved);const steps=getOnboardingSteps(seller,counts);const done=steps.filter(s=>s.done).length;const allDone=steps.every(s=>s.done);const dismissChecklist=()=>{setHideChecklist(true);try{localStorage.setItem("buldabul_seller_checklist_hidden","1")}catch{}};
  const BannerIcon=banner.kind==="error"?AlertTriangle:banner.kind==="success"?CheckCircle2:Info;
