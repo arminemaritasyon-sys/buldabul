@@ -16,7 +16,7 @@ export async function processProductImage(file:File):Promise<{blob:Blob;w:number
   const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext("2d");if(!ctx)throw new Error("IMAGE_INVALID");
   ctx.drawImage(decoded.source,0,0,w,h);
-  let quality=L.IMAGE_QUALITY,blob:Blob|null=null;
+  let quality:number=L.IMAGE_QUALITY,blob:Blob|null=null;
   for(let attempt=0;attempt<4;attempt++){
    blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
    if(blob&&blob.size<=L.IMAGE_MAX_OUTPUT_BYTES)break;
