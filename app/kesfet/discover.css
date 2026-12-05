@@ -250,3 +250,29 @@
  .product-sheet h2{font-size:16px!important}
  .product-price b{font-size:21px!important}
 }
+
+
+/* Requested icon finish */
+.discover-action-rail>button[aria-label="Yorumlar"] svg{
+ fill:none!important;stroke:#fff!important;stroke-width:2.4!important;
+}
+.discover-action-rail>button[aria-label="Yorumlar"] svg circle{fill:none!important;stroke:#fff!important;stroke-width:2.4!important}
+.discover-action-rail>button[aria-label="Favorilere ekle"] svg{
+ fill:none!important;stroke:#fff!important;stroke-width:2.3!important
+}
+.discover-action-rail>button.saved svg{fill:none!important;stroke:#fff!important}
+.discover-action-rail>button.rail-cart{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.discover-action-rail>button.rail-cart svg{fill:none!important;stroke:#fff!important}
+.discover-action-rail>button svg{width:32px!important;height:32px!important}
+.discover-info>p .discover-more{display:inline!important;white-space:nowrap;color:#fff!important;font-size:11px;font-weight:800;text-shadow:0 1px 4px #000}
+.discover-info>p.line-clamp-2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.discover-info>p:not(.line-clamp-2){display:block;overflow:visible}
+@media(max-width:767px){
+ .discover-action-rail>button svg{width:30px!important;height:30px!important}
+}
+@media(max-height:700px) and (max-width:767px){
+ .discover-action-rail>button svg{width:26px!important;height:26px!important}
+}
