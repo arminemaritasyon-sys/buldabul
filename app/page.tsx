@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";\nimport dynamic from "next/dynamic";
 import { Search, UserRound, Heart, ShoppingCart, Menu, X, Play, ChevronLeft, ChevronRight, Star, Truck, ShieldCheck, RefreshCw, Headphones, CheckCircle2, Instagram, Youtube, Send, Clock3, Sparkles, ArrowRight, Flame, Zap, BadgeCheck, Home, Compass, Plus } from "lucide-react";
 import { banners, brands, categories, categoryIcons, influencers, products, type Product } from "../data/mock";
 import { discoverVideos } from "../data/discoverVideos";
@@ -11,11 +11,14 @@ const placeholder = (href:string) => href;
 
 function Header({cart}:{cart:number}) {
  const [notice,setNotice]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [query,setQuery]=useState("");
+ const drawerButton=useRef<HTMLButtonElement>(null);
+ const Drawer=useMemo(()=>dynamic(()=>import("./components/SideDrawer"),{ssr:false}),[]);
+ useEffect(()=>{if(!menuOpen)drawerButton.current?.focus()},[menuOpen]);
  return <>
  {notice && <div className="bg-[#f27a1a] text-white text-[11px] sm:text-xs"><div className="container-main flex items-center justify-center py-2 relative"><span>Bugün 14:00'a kadar verilen siparişler aynı gün kargoda</span><button aria-label="Duyuruyu kapat" onClick={()=>setNotice(false)} className="absolute right-0 p-1"><X size={14}/></button></div></div>}
  <header className="sticky top-0 z-40 bg-white shadow-[0_2px_10px_rgba(0,0,0,.04)]">
   <div className="container-main flex items-center gap-3 py-3">
-   <button type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="buldabul-menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#ededed] bg-white text-[#171717] shadow-sm transition hover:bg-[#f7f7f7] active:scale-95" aria-label="Menüyü aç"><Menu size={21} strokeWidth={1.8}/></button>
+   <button ref={drawerButton} type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="side-drawer" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f5f5f5] text-[#171717] transition active:scale-[.98] lg:hidden" aria-label="Menüyü aç"><Menu size={21} strokeWidth={1.8}/></button>
    <a href="/" aria-label="Buldabul ana sayfa" className="brand-wordmark shrink-0 text-[32px] sm:text-[36px]">Buldabul</a>
    <form className="hidden md:flex flex-1 max-w-[650px] mx-auto search-shell" onSubmit={e=>{e.preventDefault();window.location.href="/arama?q="+encodeURIComponent(query)}}><Search size={18} className="ml-4 shrink-0 text-[#e97924]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ürün, kategori veya içerik üreticisi ara..." className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-[#222] outline-none placeholder:text-[#999]"/><button aria-label="Ara" className="m-1.5 grid h-10 w-11 shrink-0 place-items-center rounded-full bg-[#e97924] text-white transition hover:bg-[#d96816]"><Search size={17}/></button></form>
    <div className="ml-auto hidden md:flex items-center gap-6 text-xs font-semibold text-[#444]">
@@ -28,30 +31,7 @@ function Header({cart}:{cart:number}) {
   <div className="container-main pb-3 md:hidden"><form className="search-shell flex" onSubmit={e=>{e.preventDefault();window.location.href="/arama?q="+encodeURIComponent(query)}}><Search size={17} className="ml-3.5 shrink-0 text-[#e97924]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ürün, kategori veya içerik üreticisi ara..." className="min-w-0 flex-1 bg-transparent px-2.5 py-3 text-xs text-[#222] outline-none placeholder:text-[#999]"/><button aria-label="Ara" className="m-1 grid h-9 w-10 shrink-0 place-items-center rounded-full bg-[#e97924] text-white"><Search size={16}/></button></form></div>
   <CategoryNav mobile={false} close={()=>setMenuOpen(false)}/>
  </header>
- {menuOpen && <div className="fixed inset-0 z-[100] isolate" role="dialog" aria-modal="true" aria-label="Buldabul menüsü">
-  <button type="button" aria-label="Menüyü kapat" onClick={()=>setMenuOpen(false)} className="absolute inset-0 z-0 cursor-default bg-[#111]/50 backdrop-blur-[3px]"/>
-  <aside id="buldabul-menu" className="menu-drawer absolute left-0 top-0 z-10 flex h-[100dvh] w-[min(88vw,390px)] flex-col overflow-hidden rounded-r-[28px] bg-white shadow-[20px_0_70px_rgba(0,0,0,.24)]">
-   <div className="flex items-center justify-between border-b border-[#f0f0f0] px-6 py-5"><a href="/" className="brand-wordmark text-[30px]">Buldabul</a><button type="button" onClick={()=>setMenuOpen(false)} aria-label="Kapat" className="grid h-10 w-10 place-items-center rounded-full bg-[#f5f5f5] text-[#222]"><X size={19}/></button></div>
-   <div className="flex-1 overflow-y-auto px-5 pb-6 pt-6">
-    <div className="mb-3 flex items-center justify-between border-b border-[#ededed] pb-3">
-     <p className="text-[13px] font-bold tracking-[-.01em] text-[#222]">Alışveriş kategorileri</p>
-     <span className="text-[10px] text-[#999]">{categories.length} kategori</span>
-    </div>
-    <div className="divide-y divide-[#f0f0f0]">
-     {categories.map((c,i)=><a onClick={()=>setMenuOpen(false)} key={c} href={"/kategori/"+(i+1)} className="flex min-h-[49px] items-center justify-between py-3 text-[13px] font-medium text-[#333] transition-colors hover:text-[#e97924]">
-      <span>{c}</span><ChevronRight size={16} strokeWidth={1.6} className="text-[#b7b7b7]"/>
-     </a>)}
-    </div>
-   </div>
-   <div className="shrink-0 border-t border-[#ededed] bg-white px-5 pb-5 pt-4">
-    <div className="flex overflow-hidden rounded-xl border border-[#e6e6e6] bg-[#fafafa]">
-     <a onClick={()=>setMenuOpen(false)} href="/giris" className="flex flex-1 items-center justify-center py-3.5 text-[12px] font-semibold text-[#222] transition hover:bg-white">Giriş Yap</a>
-     <span className="my-3 w-px bg-[#e2e2e2]"/>
-     <a onClick={()=>setMenuOpen(false)} href="/kayit" className="flex flex-1 items-center justify-center py-3.5 text-[12px] font-semibold text-[#e97924] transition hover:bg-white">Kayıt Ol</a>
-    </div>
-   </div>
-  </aside>
- </div>}
+ {menuOpen&&<Drawer open={menuOpen} onClose={()=>setMenuOpen(false)}/>}
  </>;
 }
 function CategoryNav({mobile,close}:{mobile:boolean;close:()=>void}) {
