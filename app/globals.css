@@ -92,3 +92,18 @@ main { padding-bottom:86px; }
 #side-drawer button:focus-visible,#side-drawer a:focus-visible{outline:2px solid #f27a1a;outline-offset:2px}
 @media(hover:hover){#side-drawer button:hover,#side-drawer a:hover{background-color:#f7f7f7}}
 @media(prefers-reduced-motion:reduce){.drawer-shine:after{animation:none}#side-drawer *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* SideDrawer visual system refinement */
+#side-drawer { background:#f5f5f5; }
+#side-drawer > header { height:56px; min-height:56px; background:#f5f5f5; }
+#side-drawer > header .brand-wordmark { height:24px; font-size:24px !important; letter-spacing:normal !important; line-height:24px; }
+#side-drawer .drawer-shine { background:linear-gradient(100deg,#F27A1A 0%,#FF9A4D 100%); }
+#side-drawer .drawer-shine:after { background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent); }
+#side-drawer > div > div > section { max-width:100%; }
+#side-drawer .drawer-shine > span:nth-child(2) { min-width:0; flex:1 1 0%; }
+#side-drawer .drawer-shine > span:last-child { margin-left:12px; }
+#side-drawer button { max-width:100%; }
+@media (prefers-reduced-motion:reduce) {
+ #side-drawer .drawer-shine:after { animation:none; }
+}
