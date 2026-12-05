@@ -1,1 +1,1 @@
-import ComingSoon from "../../../../../src/seller/ComingSoon";export const metadata={title:"Ürünler",robots:{index:false,follow:false}};export default function Page(){return <ComingSoon type="urun"/>}
+import {ProductsPage} from "../../../../../src/seller/ProductsPage";export const metadata={title:"Ürünler",robots:{index:false,follow:false}};export default function Page(){return <ProductsPage/>}
