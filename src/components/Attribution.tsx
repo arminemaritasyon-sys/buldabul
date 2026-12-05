@@ -1,1 +1,0 @@
-"use client";import{useEffect}from"react";import{saveAttribution}from"@/lib/attribution";export function Attribution(){useEffect(()=>{saveAttribution(new URLSearchParams(window.location.search));},[]);return null;}
