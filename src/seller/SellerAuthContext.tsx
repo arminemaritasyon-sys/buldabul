@@ -8,7 +8,7 @@ const C=createContext<Ctx|null>(null);
 export function SellerAuthProvider({children}:{children:React.ReactNode}){
  const api=getSellerApi();const [status,setStatus]=useState<State>("loading"),[seller,setSeller]=useState<Seller|null>(null),[storageWarning,setStorageWarning]=useState(false);
  const refresh=useCallback(async()=>{const s=await api.getMe();setSeller(s);setStatus(s?"authenticated":"guest");setStorageWarning(api.getStorageWarning())},[api]);
- useEffect(()=>{let live=true;api.getMe().then(s=>{if(live){setSeller(s);setStatus(s?"authenticated":"guest");setStorageWarning(api.getStorageWarning())}}).catch(()=>{if(live){setSeller(null);setStatus("guest")}});return()=>{live=false}},[api]);
+ useEffect(()=>{let live=true;api.getMe().then(s=>{if(live){setSeller(s);setStatus(s?"authenticated":"guest");setStorageWarning(api.getStorageWarning());if(s){void api.listProducts().catch(()=>{});void api.listVideos().catch(()=>{})}}}).catch(()=>{if(live){setSeller(null);setStatus("guest")}});return()=>{live=false}},[api]);
  const value=useMemo<Ctx>(()=>({
  status,seller,storageWarning,refresh,
  login:async(i,p)=>{const s=await api.login(i,p);setSeller(s);setStatus("authenticated");setStorageWarning(api.getStorageWarning());return s},
