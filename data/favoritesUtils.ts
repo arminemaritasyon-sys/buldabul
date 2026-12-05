@@ -1,4 +1,4 @@
-import type {FavoriteRecord} from "../app/components/FavoritesContext";
+import type {FavoriteRecord} from "../app/(shop)/components/FavoritesContext";
 export type FavoriteFilter="all"|"price-drop"|"in-stock"|"discover";
 export type FavoriteSort="recent"|"low"|"high"|"discount";
 export function hasPriceDrop(savedPrice:number,currentPrice:number){return savedPrice>0&&currentPrice<savedPrice}
