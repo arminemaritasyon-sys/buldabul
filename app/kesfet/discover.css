@@ -317,3 +317,18 @@
 @media(prefers-reduced-motion:reduce){
  .discover-action-rail>button.rail-cart:active svg,.discover-action-rail>button.saved svg{animation:none!important}
 }
+
+.discover-action-rail .rail-like-icon{position:relative;display:grid;place-items:center}
+.discover-action-rail>button.like-burst .rail-like-icon>svg{animation:rail-heart-pop .48s cubic-bezier(.2,.8,.25,1)}
+@keyframes rail-heart-pop{0%{transform:scale(1)}35%{transform:scale(1.28)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+.like-confetti{position:absolute;inset:-7px;pointer-events:none}
+.like-confetti i{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#ffcf4a;animation:rail-like-spark .58s ease-out forwards}
+.like-confetti i:nth-child(2){--dx:15px;--dy:-10px;background:#ff6b81}
+.like-confetti i:nth-child(3){--dx:-15px;--dy:-10px;background:#fff}
+.like-confetti i:nth-child(4){--dx:16px;--dy:12px;background:#ff9d42}
+.like-confetti i:nth-child(5){--dx:-16px;--dy:12px;background:#ffcf4a}
+.like-confetti i:nth-child(6){--dx:0px;--dy:-19px;background:#fff}
+.like-confetti i:nth-child(1){--dx:0px;--dy:18px}
+@keyframes rail-like-spark{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}100%{opacity:0;transform:translate(calc(-50% + var(--dx, 12px)),calc(-50% + var(--dy, -14px))) scale(1.5)}}
+.discover-action-rail .discover-record{display:none!important}
+@media(prefers-reduced-motion:reduce){.discover-action-rail>button.like-burst .rail-like-icon>svg,.like-confetti i{animation:none!important}}
