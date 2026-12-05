@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { UserRound, X, Play, ChevronRight, ChevronLeft, Package, Heart, Users, Ticket, Shirt, User, Baby, Sofa, ShoppingBasket, Sparkles, BriefcaseBusiness, Footprints, Laptop, Dumbbell, Watch, Truck, HelpCircle, RotateCcw, Instagram, Youtube, Music2, LogOut, BadgeCheck } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -14,7 +14,7 @@ const avatarUrl=(s:string)=>s.startsWith("http")?s:"https://images.unsplash.com/
 const slug=(s:string)=>s.toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const groups=[{title:"Giyim",items:["Elbise","Tişört","Pantolon","Gömlek","Etek"]},{title:"Ayakkabı & Çanta",items:["Günlük Ayakkabı","Sneaker","Çanta","Cüzdan"]},{title:"Diğer",items:["Aksesuar","Yeni Sezon","Çok Satanlar","İndirimler"]}];
 export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void}){
- const pathname=usePathname(),router=useRouter(),reduce=useReducedMotion(),closeRef=useRef<HTMLButtonElement>(null),panelRef=useRef<HTMLElement>(null),firstPanelRef=useRef<HTMLButtonElement>(null);
+ const pathname=usePathname(),router=useRouter(),reduce=useReducedMotion(),closeRef=useRef<HTMLButtonElement>(null),panelRef=useRef<HTMLElement>(null),firstPanelRef=useRef<HTMLButtonElement>(null),previousPath=useRef(pathname);
  const [category,setCategory]=useState<string|null>(null),[logoutAsk,setLogoutAsk]=useState(false);
  const [auth,setAuth]=useState(mockAuth);
  const [counts,setCounts]=useState({favorites:0,following:0});
@@ -24,7 +24,7 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
  useEffect(()=>{if(!open)return;const old=document.body.style.overflow;document.body.style.overflow="hidden";closeRef.current?.focus();const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){onClose();return}if(e.key==="Tab"&&panelRef.current){const els=Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex="0"]')).filter(x=>x.offsetParent!==null);if(!els.length)return;const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.addEventListener("keydown",key);return()=>{document.body.style.overflow=old;document.removeEventListener("keydown",key)}},[open,onClose]);
  useEffect(()=>{if(!open)return;setCategory(null);const mq=window.matchMedia("(min-width: 1024px)");const resize=()=>{if(mq.matches)onClose()};mq.addEventListener?.("change",resize);return()=>mq.removeEventListener?.("change",resize)},[open,onClose]);
  useEffect(()=>{if(category)requestAnimationFrame(()=>firstPanelRef.current?.focus())},[category]);
- useEffect(()=>{if(!open)return;const timer=window.setTimeout(onClose,0);return()=>window.clearTimeout(timer)},[pathname]);
+ useEffect(()=>{if(previousPath.current!==pathname){previousPath.current=pathname;if(open)onClose()}},[pathname,open,onClose]);
  const go=(href:string,requiresAuth=false)=>{onClose();setCategory(null);router.push(requiresAuth&&!auth.isLoggedIn?"/giris?next="+encodeURIComponent(href):href)};
  const close=()=>{setCategory(null);onClose()};
  const transition=reduce?{duration:.12}:{type:"spring" as const,stiffness:320,damping:34};
@@ -58,7 +58,7 @@ export default function SideDrawer({open,onClose}:{open:boolean;onClose:()=>void
      <p className="mb-2 px-1 text-[11px] font-semibold tracking-wider text-[#888]">HIZLI ERİŞİM</p>
      <div className="mb-4 grid grid-cols-4 gap-1 rounded-2xl bg-white p-2">
       {quick.map(({label,href,Icon,auth:need,count})=><button key={label} onClick={()=>go(href,need)} className="relative flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl px-1 active:scale-[.98]">
-       <span className="relative grid h-11 w-11 place-items-center rounded-full bg-[#f5f5f5] text-[#555]"><Icon size={20}/>{count&&counts[count] > 0&&<><i className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#444] px-1 text-[9px] not-italic text-white">{counts[count]}</i><span className="sr-only">{counts[count]} {count==="favorites"?"favori ürün":"takip edilen hesap"}</span></>}</span>
+       <span className="relative grid h-11 w-11 place-items-center rounded-full bg-[#f5f5f5] text-[#555]"><Icon size={20}/>{count&&counts[count as keyof typeof counts] > 0&&<><i className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#444] px-1 text-[9px] not-italic text-white">{counts[count as keyof typeof counts]}</i><span className="sr-only">{counts[count as keyof typeof counts]} {count==="favorites"?"favori ürün":"takip edilen hesap"}</span></>}</span>
        <span className="text-center text-[11px] text-[#444]">{label}</span>
       </button>)}
      </div>
