@@ -332,3 +332,29 @@
 @keyframes rail-like-spark{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}100%{opacity:0;transform:translate(calc(-50% + var(--dx, 12px)),calc(-50% + var(--dy, -14px))) scale(1.5)}}
 .discover-action-rail .discover-record{display:none!important}
 @media(prefers-reduced-motion:reduce){.discover-action-rail>button.like-burst .rail-like-icon>svg,.like-confetti i{animation:none!important}}
+
+
+/* Creator search — stays inside the Discover experience */
+.discover-search-backdrop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.48);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 18px) 16px 20px}
+.discover-search-modal{width:min(100%,520px);max-height:min(72dvh,620px);overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:rgba(24,24,26,.94);box-shadow:0 24px 80px rgba(0,0,0,.38);color:#fff;animation:discover-search-in .2s ease-out}
+.discover-search-modal>header{height:62px;padding:0 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.discover-search-modal>header>div{height:42px;min-width:0;flex:1;display:flex;align-items:center;gap:10px;padding:0 13px;border-radius:13px;background:rgba(255,255,255,.09);color:rgba(255,255,255,.7)}
+.discover-search-modal>header input{width:100%;min-width:0;outline:0;border:0;background:transparent;color:#fff;font:500 15px inherit}
+.discover-search-modal>header input::placeholder{color:rgba(255,255,255,.48)}
+.discover-search-modal>header>button{width:34px;height:34px;display:grid;place-items:center;color:#fff;background:transparent;border:0}
+.discover-search-results{max-height:calc(min(72dvh,620px) - 62px);overflow:auto;padding:7px}
+.discover-search-results>button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 9px;border:0;border-radius:14px;background:transparent;color:#fff;text-align:left}
+.discover-search-results>button:active{background:rgba(255,255,255,.1)}
+.discover-search-results>button img{width:43px;height:43px;flex:0 0 43px;border-radius:50%;object-fit:cover}
+.discover-search-results>button span{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.discover-search-results>button b{font-size:14px;font-weight:650}
+.discover-search-results>button small{font-size:12px;color:rgba(255,255,255,.58)}
+.discover-search-results>button i{font-size:11px;font-style:normal;color:#f3a35f}
+.discover-search-results>p{padding:18px 12px;color:rgba(255,255,255,.65);font-size:13px;text-align:center}
+.discover-sidebar .discover-search{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.06);color:#fff;text-align:left}
+.discover-action-rail .discover-follow-plus{width:auto!important;height:auto!important;min-height:0!important;left:50%!important;bottom:-5px!important;transform:translate(-50%,50%)!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important}
+.discover-action-rail .discover-follow-plus svg{width:24px!important;height:24px!important;stroke:#fff!important;stroke-width:3!important;filter:drop-shadow(0 1px 3px #000b)}
+.discover-action-rail .discover-follow-plus.is-following{background:transparent!important;color:#fff!important}
+.discover-action-rail .discover-follow-plus.is-following svg{stroke:#fff!important}
+@keyframes discover-search-in{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.discover-search-modal{animation:none}}
