@@ -1,9 +1,9 @@
 export type DiscoverProduct = {
- id:number; name:string; brand:string; image:string; images:string[]; price:number; oldPrice:number; discount:number; stock:number;
+ id:number; sellerProductId?:string; name:string; brand:string; image:string; images:string[]; price:number; oldPrice:number; discount:number; stock:number;
  colors:string[]; sizes:string[]; rating:string; reviews:string; category:string; hasOptions:boolean;
 };
 export type DiscoverVideo = {
- id:number; videoUrl:string; posterUrl:string; influencer:{username:string;name:string;avatar:string;followers:string;verified:boolean};
+ id:number; sellerVideoId?:string; videoUrl:string; posterUrl:string; influencer:{username:string;name:string;avatar:string;followers:string;verified:boolean};
  description:string; hashtags:string[]; likes:number; comments:number; shares:number; badge:"CANLI"|"YENİ"|null;
  audio:string; product:DiscoverProduct;
 };
