@@ -23,6 +23,7 @@ export async function readVideoMeta(file:File):Promise<{sure:number;genislik:num
     }
     settled=true;cleanup();
     if(err){reject(err);return}
+    if(!Number.isFinite(duration)||duration<=0||!width||!height){reject(new Error("READ"));return}
     if(duration<L.MIN_SECONDS||duration>L.MAX_SECONDS){reject(new Error("DURATION"));return}
     if(height/width<1.25){reject(new Error("LANDSCAPE"));return}
     const mime=file.type.toLowerCase()||(/\.mov$/i.test(file.name)?"video/quicktime":"video/mp4");
