@@ -8,7 +8,7 @@
 .seller-secondary{background:white;color:#222;border:1px solid #F27A1A;border-radius:14px;min-height:52px;font-weight:600}
 .seller-field{height:56px;width:100%;background:#F5F5F5;border:1px solid transparent;border-radius:12px;padding:16px;color:#222;outline:none}
 .seller-field:focus{border-color:#F27A1A;box-shadow:0 0 0 2px #F27A1A22}
-.seller-shell{min-height:100dvh}
+.seller-shell{min-height:100dvh}.seller-main:has(.product-editor){padding-top:0}
 .seller-main{padding:16px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right));margin:0 auto;max-width:1184px}
 .seller-sidebar{display:none}
 .seller-bottom{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #F0F0F0;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
