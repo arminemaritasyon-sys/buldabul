@@ -71,3 +71,13 @@ main { padding-bottom:86px; }
  .site-footer { padding-top:34px; }
  .site-footer .container-main { width:calc(100% - 36px); }
 }
+
+
+/* Lightweight skeleton loading for media cards */
+.skeleton { overflow:hidden; background:linear-gradient(100deg,#eeeeee 20%,#f7f7f7 38%,#eeeeee 56%); background-size:220% 100%; animation:skeletonShimmer 1.25s ease-in-out infinite; }
+@keyframes skeletonShimmer { 0% { background-position:100% 0; } 100% { background-position:-100% 0; } }
+.media-ready { opacity:1 !important; transition:opacity .3s ease; }
+.story-inner img:not(.media-ready), .creator-track img:not(.media-ready), .brand-grid img:not(.media-ready) { opacity:0; }
+.drawer-intro { background:linear-gradient(145deg,#faf9f7 0%,#f4f2ef 100%); border:1px solid #efede9; box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
+.drawer-editorial { font-family:"Playfair Display",Georgia,serif; font-weight:500; letter-spacing:-.035em; }
+@media (prefers-reduced-motion:reduce) { .skeleton { animation:none; } }
