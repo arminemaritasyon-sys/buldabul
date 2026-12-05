@@ -8,19 +8,21 @@ import {useSellerAuth} from "./SellerAuthContext";
 import {sellerHref} from "./sellerUrl";
 const DevToolsSheet=dynamic(()=>import("./DevToolsSheet"),{ssr:false});
 const nav=[{label:"Genel",path:"/",Icon:LayoutGrid},{label:"Videolar",path:"/videolar",Icon:Clapperboard},{label:"Ürünler",path:"/urunler",Icon:Package},{label:"Hesap",path:"/hesap",Icon:UserRound}];
-function Brand(){return <div className="flex items-center gap-2"><span className="text-[22px] font-bold tracking-[-1px] text-[#222]">buldabul</span><span className="rounded-full bg-[#F0F0F0] px-2 py-1 text-[11px] font-semibold text-[#777]">Satıcı Merkezi</span></div>}
-function Avatar({name,onClick}:{name:string;onClick:()=>void}){return <button onClick={onClick} aria-label="Hesap" className="grid h-8 w-8 place-items-center rounded-full bg-[#EAEAEA] text-[12px] font-bold text-[#555]">{name.trim().charAt(0).toLocaleUpperCase("tr-TR")||"S"}</button>}
+function Brand(){return <div className="flex items-center gap-2"><span className="brand-wordmark text-[22px]">Buldabul</span><span className="rounded-full bg-[#F0F0F0] px-2 py-1 text-[11px] font-semibold text-[#777]">Satıcı Merkezi</span></div>}
+function Avatar({name,onClick}:{name:string;onClick:()=>void}){return <button onClick={onClick} aria-label="Hesap" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#EAEAEA] text-[13px] font-bold text-[#555]">{name.trim().charAt(0).toLocaleUpperCase("tr-TR")||"S"}</button>}
 export default function SellerShell({children}:{children:React.ReactNode}){
- const {status,seller,logout,storageWarning}=useSellerAuth(),router=useRouter(),pathname=usePathname();const [compact,setCompact]=useState(false),[devOpen,setDevOpen]=useState(false);
+ const {status,seller,logout,storageWarning}=useSellerAuth(),router=useRouter(),pathname=usePathname();const [scrolled,setScrolled]=useState(false),[devOpen,setDevOpen]=useState(false);
  const subPage=/\/hesap\/(magaza|ticari|kargo|guvenlik|sozlesme|destek)$/.test(pathname);
  const current=nav.find(n=>n.path==="/"?(pathname==="/"||pathname==="/satici"):(pathname.endsWith(n.path)))?.path||"";
- useEffect(()=>{const onScroll=()=>setCompact(window.scrollY>40);window.addEventListener("scroll",onScroll,{passive:true});onScroll();return()=>window.removeEventListener("scroll",onScroll)},[]);
+ useEffect(()=>{const onScroll=()=>setScrolled(window.scrollY>0);window.addEventListener("scroll",onScroll,{passive:true});onScroll();return()=>window.removeEventListener("scroll",onScroll)},[]);
  useEffect(()=>{if(status==="guest"){const p=pathname+(window.location.search||"");router.replace(sellerHref("/giris?next="+encodeURIComponent(p)))}},[status,pathname,router]);
  if(status==="loading"||status==="guest")return <div className="seller-root seller-shell"><div className="seller-main"><div className="mb-6 h-8 w-40 animate-pulse rounded bg-[#E8E8E8]"/><div className="mb-4 h-28 animate-pulse rounded-2xl bg-white"/><div className="grid grid-cols-2 gap-3"><div className="h-28 animate-pulse rounded-2xl bg-white"/><div className="h-28 animate-pulse rounded-2xl bg-white"/></div></div></div>;
  if(!seller)return null;
  const openAccount=()=>router.push(sellerHref("/hesap"));
  const exit=async()=>{if(window.confirm("Satıcı hesabından çıkış yapmak istiyor musun?")){await logout();router.replace(sellerHref("/giris"))}};
  const isDev=process.env.NODE_ENV==="development"||process.env.NEXT_PUBLIC_MOCK_SELLERS==="1";
+ const first=seller.ad.trim().split(/\s+/)[0]||seller.ad;
+ const pageTitle=current==="/"?"Merhaba, "+first:(nav.find(n=>n.path===current)?.label||"Genel");
  return <div className="seller-root seller-shell">
   <aside className="seller-sidebar">
    <Link href={sellerHref("/")} className="mb-9 px-2"><Brand/></Link>
@@ -30,11 +32,11 @@ export default function SellerShell({children}:{children:React.ReactNode}){
     <button onClick={exit} className="mt-2 flex min-h-11 items-center gap-2 px-3 text-[13px] font-medium text-[#777]"><LogOut size={17}/>Çıkış Yap</button>
    </div>
   </aside>
-  <div className="seller-mobile-top">
-   {subPage?<div className="seller-subbar"><button onClick={()=>router.push(sellerHref("/hesap"))} className="grid h-10 w-10 place-items-center rounded-full bg-[#F0F0F0]" aria-label="Geri"><ChevronLeft size={20}/></button><span className="text-center text-[15px] font-semibold">{pathname.endsWith("/magaza")?"Mağaza Profili":pathname.endsWith("/ticari")?"Ticari Bilgiler":pathname.endsWith("/kargo")?"Kargo ve Tatil":pathname.endsWith("/sozlesme")?"Satıcı Sözleşmesi":pathname.endsWith("/destek")?"Yardım ve Destek":"Şifre ve Güvenlik"}</span><span/></div>:<div className="flex h-[56px] items-center justify-between px-4">{compact?<span className="flex-1 text-center text-[15px] font-semibold">{nav.find(n=>n.path===current)?.label||"Genel"}</span>:<Brand/>}<Avatar name={seller.magazaAdi||seller.ad} onClick={openAccount}/></div>}
+  <div className={"seller-mobile-top "+(scrolled?"is-scrolled":"")}>
+   {subPage?<div className="seller-subbar"><button onClick={()=>router.push(sellerHref("/hesap"))} className="grid h-10 w-10 place-items-center rounded-full bg-[#F0F0F0]" aria-label="Geri"><ChevronLeft size={20}/></button><span className="text-center text-[15px] font-semibold">{pathname.endsWith("/magaza")?"Mağaza Profili":pathname.endsWith("/ticari")?"Ticari Bilgiler":pathname.endsWith("/kargo")?"Kargo ve Tatil":pathname.endsWith("/sozlesme")?"Satıcı Sözleşmesi":pathname.endsWith("/destek")?"Yardım ve Destek":"Şifre ve Güvenlik"}</span><span/></div>:<div className="flex h-[52px] items-center justify-between px-4"><Brand/><Avatar name={seller.magazaAdi||seller.ad} onClick={openAccount}/></div>}
   </div>
-  <main className="seller-main">\n   {!subPage&&<div className="mb-5 hidden lg:block"><h1 className="text-[28px] font-bold">{nav.find(n=>n.path===current)?.label||"Genel"}</h1></div>}
-   {!subPage&&<div className="mb-5 lg:hidden"><div className="flex items-center justify-between"><h1 className="seller-large-title">{nav.find(n=>n.path===current)?.label||"Genel"}</h1></div></div>}
+  <main className="seller-main">
+   {!subPage&&<div className="seller-page-heading"><h1 className="seller-large-title">{pageTitle}</h1>{current==="/"&&<p className="mt-1 text-[13px] text-[#888]">@{seller.kullaniciadi||"kullaniciadi"}</p>}</div>}
    {storageWarning&&<p className="mb-4 text-[12px] text-[#888]">Tarayıcı depolaması kullanılamıyor; bilgilerin sayfayı kapatınca silinir</p>}
    <div className="seller-animate">{children}</div>
   </main>
