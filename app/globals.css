@@ -550,3 +550,7 @@ html:has(.fav-page) { scroll-behavior:smooth; }
  .store-controls-a>.store-search{height:44px}
 }
 @media(max-width:1023px){.store-sort-label{display:none}}
+
+
+/* Store tabs scroll naturally with the page; they are not sticky. */
+.store-page .store-tabs{position:relative;top:auto;z-index:1;backdrop-filter:none;-webkit-backdrop-filter:none}
