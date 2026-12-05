@@ -47,12 +47,10 @@ export async function POST(req:NextRequest){
   const sql=db(),id=String(payload.id),status=String(payload.durum||"taslak");
   if(kind==="product"){
    if(!["taslak","yayinda","gizli"].includes(status))return NextResponse.json({error:"INVALID_STATUS"},{status:400});
-   const old=await sql`SELECT created_at FROM public.seller_catalog_products WHERE id=${id} AND user_id=${user} LIMIT 1`;
    await sql`INSERT INTO public.seller_catalog_products(id,user_id,store_id,status,payload,updated_at,published_at) VALUES (${id},${user},${store.id},${status},${JSON.stringify(payload)}::jsonb,now(),CASE WHEN ${status}='yayinda' THEN coalesce((${payload.yayinTarihi||null})::timestamptz,now()) ELSE NULL END) ON CONFLICT(id) DO UPDATE SET status=excluded.status,payload=excluded.payload,updated_at=now(),published_at=CASE WHEN excluded.status='yayinda' THEN coalesce(public.seller_catalog_products.published_at,now()) ELSE NULL END WHERE public.seller_catalog_products.user_id=excluded.user_id`;
    const media=(payload.gorseller||[]).map((x:any)=>String(x.id));await mediaVisibility(user,media,status==="yayinda");
   }else if(kind==="video"){
    if(!["taslak","yayinda","gizli"].includes(status))return NextResponse.json({error:"INVALID_STATUS"},{status:400});
-   const old=await sql`SELECT created_at FROM public.seller_catalog_videos WHERE id=${id} AND user_id=${user} LIMIT 1`;
    await sql`INSERT INTO public.seller_catalog_videos(id,user_id,store_id,status,payload,updated_at,published_at) VALUES (${id},${user},${store.id},${status},${JSON.stringify(payload)}::jsonb,now(),CASE WHEN ${status}='yayinda' THEN coalesce((${payload.yayinTarihi||null})::timestamptz,now()) ELSE NULL END) ON CONFLICT(id) DO UPDATE SET status=excluded.status,payload=excluded.payload,updated_at=now(),published_at=CASE WHEN excluded.status='yayinda' THEN coalesce(public.seller_catalog_videos.published_at,now()) ELSE NULL END WHERE public.seller_catalog_videos.user_id=excluded.user_id`;
    const media=[payload.yukleme?.dosyaId,payload.kapak?.dosyaId].filter(Boolean).map(String);await mediaVisibility(user,media,status==="yayinda"&&payload.yukleme?.durum==="tamam");
   }else return NextResponse.json({error:"UNKNOWN_KIND"},{status:400});
