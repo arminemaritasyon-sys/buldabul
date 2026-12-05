@@ -13,7 +13,7 @@ export async function readVideoMeta(file:File):Promise<{sure:number;genislik:num
    settled=true;window.clearTimeout(timer);
    const sure=Number.isFinite(v.duration)&&v.duration>0?v.duration:0;
    const genislik=v.videoWidth||0,yukseklik=v.videoHeight||0;
-   const mime=file.type||(/\\.mov$/i.test(file.name)?"video/quicktime":/\\.mp4$/i.test(file.name)?"video/mp4":"application/octet-stream");
+   const mime=file.type||(file.name.toLowerCase().endsWith(".mov")?"video/quicktime":file.name.toLowerCase().endsWith(".mp4")?"video/mp4":"application/octet-stream");
    v.onloadedmetadata=null;v.onloadeddata=null;v.oncanplay=null;v.onerror=null;
    v.removeAttribute("src");try{v.load()}catch{}
    URL.revokeObjectURL(url);
