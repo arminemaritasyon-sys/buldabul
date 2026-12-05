@@ -554,3 +554,67 @@ html:has(.fav-page) { scroll-behavior:smooth; }
 
 /* Store tabs scroll naturally with the page; they are not sticky. */
 .store-page .store-tabs{position:relative;top:auto;z-index:1;backdrop-filter:none;-webkit-backdrop-filter:none}
+
+
+/* Store profile card alignment and perfectly circular video ring */
+@media(max-width:1023px){
+ .store-profile-top{
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:12px;
+  min-height:56px;
+ }
+ .store-avatar-wrap{
+  position:relative;
+  display:block;
+  width:56px;
+  height:56px;
+  min-width:56px;
+  aspect-ratio:1/1;
+  box-sizing:border-box;
+  border:0;
+  border-radius:50%;
+  padding:2px;
+  overflow:visible;
+  outline:none!important;
+  flex:none;
+ }
+ .store-avatar-wrap.has-new:before{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  box-sizing:border-box;
+  border:2px solid #F27A1A;
+  border-radius:50%;
+  pointer-events:none;
+ }
+ .store-avatar-image,.store-avatar-fallback{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  aspect-ratio:1/1;
+  border-radius:50%;
+  overflow:hidden;
+  object-fit:cover;
+ }
+ .store-name-block{grid-column:2;min-width:0;align-self:center}
+ .store-profile-top>.store-follow{grid-column:3;align-self:center}
+ .store-inline-stats{
+  margin:10px 0 0 68px;
+  width:calc(100% - 68px);
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  line-height:18px;
+  white-space:nowrap;
+ }
+ .store-inline-stats b,.store-inline-stats span,.store-inline-stats i{white-space:nowrap}
+ .store-bio-link{margin:8px 0 0 68px;width:calc(100% - 68px)}
+}
+@media(min-width:1024px){
+ .store-avatar-wrap{position:relative;aspect-ratio:1/1;box-sizing:border-box;border-radius:50%;overflow:visible;outline:none!important}
+ .store-avatar-wrap.has-new:before{content:"";position:absolute;inset:-5px;box-sizing:border-box;border:2px solid #F27A1A;border-radius:50%;pointer-events:none}
+ .store-avatar-image,.store-avatar-fallback{display:block;width:100%!important;height:100%!important;aspect-ratio:1/1;border-radius:50%;overflow:hidden;object-fit:cover}
+}
