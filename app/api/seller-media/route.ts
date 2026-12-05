@@ -31,12 +31,43 @@ export async function POST(req:NextRequest){
  }catch(e){console.error("seller-media POST",e);return NextResponse.json({error:"UPLOAD_FAILED"},{status:500})}
 }
 export async function HEAD(req:NextRequest){
- try{const uid=await userId();if(!uid)return new NextResponse(null,{status:401});const id=req.nextUrl.searchParams.get("id");if(!id)return new NextResponse(null,{status:400});const sql=db();const rows=await sql`SELECT mime_type,object_key FROM public.seller_media WHERE id=${id} AND user_id=${uid} LIMIT 1`;if(!rows[0])return new NextResponse(null,{status:404});if(rows[0].object_key)await s3().send(new HeadObjectCommand({Bucket:bucket(),Key:String(rows[0].object_key)}));return new NextResponse(null,{status:200,headers:{"Content-Type":String(rows[0].mime_type)}})}
- catch(e){console.error("seller-media HEAD",e);return new NextResponse(null,{status:404})}
+ try{
+  const id=req.nextUrl.searchParams.get("id");if(!id)return new NextResponse(null,{status:400});
+  const uid=await userId(),sql=db();
+  const rows=await sql`SELECT mime_type,object_key,is_public FROM public.seller_media WHERE id=${id} AND (is_public=true OR user_id=${uid||""}) LIMIT 1`;
+  if(!rows[0])return new NextResponse(null,{status:404});
+  let size=0;if(rows[0].object_key){const head=await s3().send(new HeadObjectCommand({Bucket:bucket(),Key:String(rows[0].object_key)}));size=Number(head.ContentLength||0)}else{const meta=await sql`SELECT octet_length(data)::int AS size FROM public.seller_media WHERE id=${id} LIMIT 1`;size=Number(meta[0]?.size||0)}
+  const cache=rows[0].is_public?"public, max-age=86400, s-maxage=604800, immutable":"private, no-store";
+  return new NextResponse(null,{status:200,headers:{"Content-Type":String(rows[0].mime_type),"Content-Length":String(size),"Accept-Ranges":"bytes","Cache-Control":cache}});
+ }catch(e){console.error("seller-media HEAD",e);return new NextResponse(null,{status:404})}
 }
 export async function GET(req:NextRequest){
- try{const id=req.nextUrl.searchParams.get("id");if(!id)return NextResponse.json({error:"MISSING_ID"},{status:400});const uid=await userId();const sql=db();const rows=uid?await sql`SELECT mime_type,data,object_key FROM public.seller_media WHERE id=${id} AND (user_id=${uid} OR is_public=true) LIMIT 1`:await sql`SELECT mime_type,data,object_key FROM public.seller_media WHERE id=${id} AND is_public=true LIMIT 1`;if(!rows[0])return NextResponse.json({error:"NOT_FOUND"},{status:404});let data:Uint8Array;if(rows[0].object_key){const object=await s3().send(new GetObjectCommand({Bucket:bucket(),Key:String(rows[0].object_key)}));data=await object.Body!.transformToByteArray()}else data=Buffer.from(rows[0].data as Uint8Array);const body=Buffer.from(data);return new NextResponse(body,{headers:{"Content-Type":String(rows[0].mime_type||"application/octet-stream"),"Cache-Control":"private, no-store","Content-Length":String(body.length)}})}
- catch(e){console.error("seller-media GET",e);return NextResponse.json({error:"READ_FAILED"},{status:500})}
+ try{
+  const id=req.nextUrl.searchParams.get("id");if(!id)return NextResponse.json({error:"MISSING_ID"},{status:400});
+  const uid=await userId(),sql=db();
+  const rows=await sql`SELECT mime_type,object_key,is_public FROM public.seller_media WHERE id=${id} AND (is_public=true OR user_id=${uid||""}) LIMIT 1`;
+  if(!rows[0])return NextResponse.json({error:"NOT_FOUND"},{status:404});
+  const mime=String(rows[0].mime_type||"application/octet-stream");
+  const cache=rows[0].is_public?"public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000, immutable":"private, no-store";
+  if(rows[0].object_key){
+   const url=await getSignedUrl(s3(),new GetObjectCommand({Bucket:bucket(),Key:String(rows[0].object_key)}),{expiresIn:900});
+   return NextResponse.redirect(url,307,{headers:{"Cache-Control":rows[0].is_public?"public, max-age=300, s-maxage=300":"private, no-store","Content-Type":mime}});
+  }
+  const meta=await sql`SELECT octet_length(data)::int AS total FROM public.seller_media WHERE id=${id} LIMIT 1`;
+  const total=Number(meta[0]?.total||0),range=req.headers.get("range");
+  if(range){
+   const match=/^bytes=(\\d*)-(\\d*)$/.exec(range);if(!match)return new NextResponse(null,{status:416,headers:{"Content-Range":`bytes */${total}`}});
+   let first=match[1]?Number(match[1]):Math.max(0,total-Number(match[2]||0));let last=match[2]?Number(match[2]):total-1;
+   if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<0||last<first||first>=total)return new NextResponse(null,{status:416,headers:{"Content-Range":`bytes */${total}`}});
+   last=Math.min(last,total-1);const length=last-first+1;
+   const chunk=await sql`SELECT substring(data from ${first+1} for ${length}) AS data FROM public.seller_media WHERE id=${id} LIMIT 1`;
+   const body=Buffer.from(chunk[0]?.data as Uint8Array||new Uint8Array());
+   return new NextResponse(body,{status:206,headers:{"Content-Type":mime,"Content-Length":String(body.length),"Content-Range":`bytes ${first}-${last}/${total}`,"Accept-Ranges":"bytes","Cache-Control":cache}});
+  }
+  const data=await sql`SELECT data FROM public.seller_media WHERE id=${id} LIMIT 1`;
+  const body=Buffer.from(data[0]?.data as Uint8Array||new Uint8Array());
+  return new NextResponse(body,{headers:{"Content-Type":mime,"Content-Length":String(body.length),"Accept-Ranges":"bytes","Cache-Control":cache}});
+ }catch(e){console.error("seller-media GET",e);return NextResponse.json({error:"READ_FAILED"},{status:500})}
 }
 export async function DELETE(req:NextRequest){
  try{const uid=await userId();if(!uid)return NextResponse.json({error:"UNAUTHENTICATED"},{status:401});const id=req.nextUrl.searchParams.get("id");if(!id)return NextResponse.json({error:"MISSING_ID"},{status:400});const sql=db();const rows=await sql`SELECT object_key FROM public.seller_media WHERE id=${id} AND user_id=${uid} LIMIT 1`;if(rows[0]?.object_key)await s3().send(new DeleteObjectCommand({Bucket:bucket(),Key:String(rows[0].object_key)}));await sql`DELETE FROM public.seller_media WHERE id=${id} AND user_id=${uid}`;return NextResponse.json({ok:true})}
