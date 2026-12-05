@@ -12,7 +12,7 @@ const photo = (id:string,w=500) => `https://images.unsplash.com/${id}?auto=forma
 const placeholder = (href:string) => href;
 
 function Header({cart}:{cart:number}) {
- const [notice,setNotice]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [query,setQuery]=useState("");
+ const [notice,setNotice]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [drawerLoaded,setDrawerLoaded]=useState(false); const [query,setQuery]=useState("");
  const drawerButton=useRef<HTMLButtonElement>(null); const wasOpen=useRef(false);
  const Drawer=SideDrawerLazy;
  useEffect(()=>{if(wasOpen.current&&!menuOpen)drawerButton.current?.focus();wasOpen.current=menuOpen},[menuOpen]);
@@ -20,7 +20,7 @@ function Header({cart}:{cart:number}) {
  {notice && <div className="bg-[#f27a1a] text-white text-[11px] sm:text-xs"><div className="container-main flex items-center justify-center py-2 relative"><span>Bugün 14:00'a kadar verilen siparişler aynı gün kargoda</span><button aria-label="Duyuruyu kapat" onClick={()=>setNotice(false)} className="absolute right-0 p-1"><X size={14}/></button></div></div>}
  <header className="sticky top-0 z-40 bg-white shadow-[0_2px_10px_rgba(0,0,0,.04)]">
   <div className="container-main flex items-center gap-3 py-3">
-   <button ref={drawerButton} type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="side-drawer" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f5f5f5] text-[#171717] transition active:scale-[.98] lg:hidden" aria-label="Menüyü aç"><Menu size={21} strokeWidth={1.8}/></button>
+   <button ref={drawerButton} type="button" onClick={()=>{setDrawerLoaded(true);setMenuOpen(true)}} aria-expanded={menuOpen} aria-controls="side-drawer" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f5f5f5] text-[#171717] transition active:scale-[.98] lg:hidden" aria-label="Menüyü aç"><Menu size={21} strokeWidth={1.8}/></button>
    <a href="/" aria-label="Buldabul ana sayfa" className="brand-wordmark shrink-0 text-[32px] sm:text-[36px]">Buldabul</a>
    <form className="hidden md:flex flex-1 max-w-[650px] mx-auto search-shell" onSubmit={e=>{e.preventDefault();window.location.href="/arama?q="+encodeURIComponent(query)}}><Search size={18} className="ml-4 shrink-0 text-[#e97924]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ürün, kategori veya içerik üreticisi ara..." className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-[#222] outline-none placeholder:text-[#999]"/><button aria-label="Ara" className="m-1.5 grid h-10 w-11 shrink-0 place-items-center rounded-full bg-[#e97924] text-white transition hover:bg-[#d96816]"><Search size={17}/></button></form>
    <div className="ml-auto hidden md:flex items-center gap-6 text-xs font-semibold text-[#444]">
@@ -33,7 +33,7 @@ function Header({cart}:{cart:number}) {
   <div className="container-main pb-3 md:hidden"><form className="search-shell flex" onSubmit={e=>{e.preventDefault();window.location.href="/arama?q="+encodeURIComponent(query)}}><Search size={17} className="ml-3.5 shrink-0 text-[#e97924]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ürün, kategori veya içerik üreticisi ara..." className="min-w-0 flex-1 bg-transparent px-2.5 py-3 text-xs text-[#222] outline-none placeholder:text-[#999]"/><button aria-label="Ara" className="m-1 grid h-9 w-10 shrink-0 place-items-center rounded-full bg-[#e97924] text-white"><Search size={16}/></button></form></div>
   <CategoryNav mobile={false} close={()=>setMenuOpen(false)}/>
  </header>
- {menuOpen&&<Drawer open={menuOpen} onClose={()=>setMenuOpen(false)}/>}
+ {drawerLoaded&&<Drawer open={menuOpen} onClose={()=>setMenuOpen(false)}/>}
  </>;
 }
 function CategoryNav({mobile,close}:{mobile:boolean;close:()=>void}) {
