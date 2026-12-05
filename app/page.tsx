@@ -28,7 +28,7 @@ function Header({cart}:{cart:number}) {
  </header>
  {menuOpen && <div className="fixed inset-0 z-[80]">
   <button aria-label="Menüyü kapat" onClick={()=>setMenuOpen(false)} className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"/>
-  <aside className="menu-drawer absolute left-0 top-0 flex h-full w-[ min(86vw,360px)] flex-col bg-white shadow-2xl">
+  <aside className="menu-drawer absolute left-0 top-0 flex h-full w-[min(86vw,360px)] flex-col bg-white shadow-2xl">
    <div className="flex items-center justify-between border-b border-[#eee] px-5 py-5"><a href="/" className="brand-wordmark text-[28px]"><span>bulda</span><span>bul</span></a><button onClick={()=>setMenuOpen(false)} aria-label="Kapat" className="rounded-full bg-[#f5f5f5] p-2"><X size={19}/></button></div>
    <div className="px-5 py-5"><p className="mb-3 text-[10px] font-bold uppercase tracking-[.18em] text-[#aaa]">Buldabul'u keşfet</p><a onClick={()=>setMenuOpen(false)} href="/" className="drawer-link"><Home size={18}/>Ana Sayfa</a><a onClick={()=>setMenuOpen(false)} href="/kesfet" className="drawer-link"><Play size={18}/>Keşfet</a><a onClick={()=>setMenuOpen(false)} href="/favoriler" className="drawer-link"><Heart size={18}/>Favorilerim</a><a onClick={()=>setMenuOpen(false)} href="/sepet" className="drawer-link"><ShoppingCart size={18}/>Sepetim</a></div>
    <div className="mx-5 border-t border-[#eee] pt-5"><p className="mb-3 text-[10px] font-bold uppercase tracking-[.18em] text-[#aaa]">Kategoriler</p>{categories.map((c,i)=><a onClick={()=>setMenuOpen(false)} key={c} href={"/kategori/"+(i+1)} className="block border-b border-[#f4f4f4] py-3 text-[13px] font-medium text-[#444]">{c}</a>)}</div>
