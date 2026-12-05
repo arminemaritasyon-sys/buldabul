@@ -7,7 +7,7 @@ interface SellerDB extends DBSchema{
  videolar:{key:string;value:{id:string;saticiId:string;durum:string;updatedAt:string};indexes:{saticiId:string;durum:string;updatedAt:string}};
  dosyalar:{key:string;value:{id:string;saticiId:string;blob:Blob;tur:"gorsel"|"video"};indexes:{saticiId:string;tur:string}};
 }
-type Name=keyof SellerDB;type Value<K extends Name>=SellerDB[K]["value"];
+type Name="saticilar"|"urunler"|"videolar"|"dosyalar";type Value<K extends Name>=SellerDB[K]["value"];
 const DB_NAME="buldabul_seller",DB_VERSION=1;
 let dbPromise:Promise<IDBPDatabase<SellerDB>>|null=null,fallback=false;
 const memory:{saticilar:Map<string,Seller>;urunler:Map<string,Value<"urunler">>;videolar:Map<string,Value<"videolar">>;dosyalar:Map<string,Value<"dosyalar">>}={saticilar:new Map(),urunler:new Map(),videolar:new Map(),dosyalar:new Map()};
