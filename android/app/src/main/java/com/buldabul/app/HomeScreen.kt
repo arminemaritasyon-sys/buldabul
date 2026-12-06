@@ -27,6 +27,7 @@ import com.buldabul.app.ui.components.BuldabulBottomBar
 import com.buldabul.app.ui.components.ProductCard
 import com.buldabul.app.ui.components.ProductSkeletonRow
 import com.buldabul.app.ui.components.SectionHeader
+import com.buldabul.app.ui.components.SearchPill
 import com.buldabul.app.ui.components.StoreAvatar
 import com.buldabul.app.ui.theme.buldabulColors
 import com.buldabul.app.util.displayHandle
@@ -203,28 +204,12 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
                     }
                 }
             }
-            OutlinedTextField(
+            SearchPill(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.buldabulColors.surface)
-                    .padding(horizontal = 16.dp, vertical = 6.dp).height(52.dp),
-                placeholder = { Text(searchPlaceholders[placeholderIndex], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.buldabulColors.inkTertiary) },
-                leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.buldabulColors.inkSecondary) },
-                trailingIcon = {
-                    IconButton(onClick = { if (query.isNotBlank()) onNavigate("Ara:" + query.trim()) }) {
-                        Icon(Icons.Default.ArrowForward, null, tint = MaterialTheme.buldabulColors.brand)
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(50),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) onNavigate("Ara:" + query.trim()) }),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = MaterialTheme.buldabulColors.brand,
-                    unfocusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted,
-                    focusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted
-                )
+                placeholder = searchPlaceholders[placeholderIndex],
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                onSearch = { if (query.isNotBlank()) onNavigate("Ara:" + query.trim()) }
             )
 
             SectionHeading("Kategorileri Keşfet", "Tümünü Gör", onMore = { onNavigate("Ara:") })
