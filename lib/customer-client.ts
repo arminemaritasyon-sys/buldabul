@@ -56,7 +56,10 @@ export const getSharedVideoInteractions = async (videoIds: string[]) => {
   try { return await customerApi<{ items: SharedVideoInteraction[] }>(path); }
   catch { const response = await fetch(path, { cache: "no-store" }); if (!response.ok) throw new Error("VIDEO_INTERACTIONS_UNAVAILABLE"); return await response.json() as { items: SharedVideoInteraction[] }; }
 };
-export const getSharedVideoInteraction = (videoId: string) =>
-  customerApi<SharedVideoInteraction & { comments: SharedVideoComment[] }>("/api/customer/video-interactions?videoId=" + encodeURIComponent(videoId));
+export const getSharedVideoInteraction = async (videoId: string) => {
+  const path = "/api/customer/video-interactions?videoId=" + encodeURIComponent(videoId);
+  try { return await customerApi<SharedVideoInteraction & { comments: SharedVideoComment[] }>(path); }
+  catch { const response = await fetch(path, { cache: "no-store" }); if (!response.ok) throw new Error("VIDEO_INTERACTIONS_UNAVAILABLE"); return await response.json() as SharedVideoInteraction & { comments: SharedVideoComment[] }; }
+};
 export const updateSharedVideoInteraction = (videoId: string, action: "like" | "unlike" | "save" | "unsave" | "comment", body?: string) =>
   customerApi<SharedVideoInteraction>("/api/customer/video-interactions", { method: "POST", body: JSON.stringify({ videoId, action, body }) });
