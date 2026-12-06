@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Explore as ExploreFilled
 import androidx.compose.material.icons.filled.Favorite as FavoriteFilled
@@ -272,7 +271,7 @@ fun AppStepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, canIncrement
 fun EmptyState(title: String, description: String, buttonLabel: String? = null, onClick: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.buldabulColors.brandSoft), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.ShoppingBag, null, tint = MaterialTheme.buldabulColors.brand, modifier = Modifier.size(30.dp))
+            Icon(ShoppingBagFilled, null, tint = MaterialTheme.buldabulColors.brand, modifier = Modifier.size(30.dp))
         }
         Text(title, color = MaterialTheme.buldabulColors.ink, style = MaterialTheme.typography.titleLarge)
         Text(description, color = MaterialTheme.buldabulColors.inkSecondary, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
