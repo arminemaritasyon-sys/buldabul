@@ -80,6 +80,31 @@ object CustomerAccountRepository {
         return CustomerAddress(row.optString("id"), row.optString("title", "Ev"), row.optString("recipient_name"), row.optString("phone"), row.optString("city"), row.optString("district"), row.optString("neighborhood"), row.optString("address_line"), row.optString("postal_code"), row.optBoolean("is_default"))
     }
 
+    fun notificationPrefs(context: Context): JSONObject =
+        request(context, "/api/customer/notification-preferences").optJSONObject("prefs") ?: JSONObject()
+
+    fun updateNotificationPrefs(context: Context, values: JSONObject): JSONObject =
+        request(context, "/api/customer/notification-preferences", "PUT", values).optJSONObject("prefs") ?: JSONObject()
+
+    fun videoInteractions(context: Context, ids: List<String>): Map<String, JSONObject> {
+        if (ids.isEmpty()) return emptyMap()
+        val path = "/api/customer/video-interactions?videoIds=" + java.net.URLEncoder.encode(ids.joinToString(","), "UTF-8")
+        val json = request(context, path)
+        val rows = json.optJSONArray("items") ?: JSONArray()
+        return buildMap {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                put(row.optString("videoId"), row)
+            }
+        }
+    }
+
+    fun updateVideoInteraction(context: Context, videoId: String, action: String, body: String = ""): JSONObject {
+        val values = JSONObject().put("videoId", videoId).put("action", action)
+        if (body.isNotBlank()) values.put("body", body)
+        return request(context, "/api/customer/video-interactions", "POST", values)
+    }
+
     fun orders(context: Context): List<CustomerOrder> {
         val json = request(context, "/api/customer/orders")
         val rows = json.optJSONArray("items") ?: JSONArray()
