@@ -20,11 +20,11 @@ export async function POST(req:NextRequest){
   if(req.headers.get("content-type")?.includes("application/json")){
    const body=await req.json();const size=Number(body.size||0);const mime=String(body.mimeType||"application/octet-stream");const isImage=mime.startsWith("image/");
    if(!Number.isFinite(size)||size<=0||size>25*1024*1024)return NextResponse.json({error:"INVALID_FILE"},{status:400});
-   const id=(isImage?"img-":"vid-")+randomUUID();const key=isImage?"seller/public/images/"+id+".webp":"seller/"+uid+"/videos/"+id;
+   const id=(isImage?"img-":"vid-")+randomUUID();const extension=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";const key=isImage?"seller/public/images/"+id+"."+extension:"seller/"+uid+"/videos/"+id;
    await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},${mime},${new Uint8Array()},${key})`;
    const uploadUrl=await getSignedUrl(s3(),new PutObjectCommand({Bucket:bucket(),Key:key,ContentType:mime,CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
    let thumbnailUploadUrl:string|undefined;
-   if(isImage)thumbnailUploadUrl=await getSignedUrl(s3(),new PutObjectCommand({Bucket:bucket(),Key:key+".thumb.webp",ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
+   if(isImage)thumbnailUploadUrl=await getSignedUrl(s3(),new PutObjectCommand({Bucket:bucket(),Key:key+".thumb.webp",ContentType:String(body.thumbnailMimeType||"image/webp"),CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
    return NextResponse.json({id,uploadUrl,thumbnailUploadUrl,headers:{"Content-Type":mime}});
   }
   const form=await req.formData();const file=form.get("file");if(!(file instanceof File)||file.size===0)return NextResponse.json({error:"INVALID_FILE"},{status:400});
