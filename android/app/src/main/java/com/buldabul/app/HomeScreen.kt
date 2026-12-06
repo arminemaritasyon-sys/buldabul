@@ -23,24 +23,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import java.text.NumberFormat
+import java.util.Locale
 
 private val Orange = Color(0xFFF27A1A)
 private val Ink = Color(0xFF252525)
-private data class HomeProduct(val title:String,val brand:String,val price:String,val image:String,val tag:String="")
-private val products = listOf(
-    HomeProduct("Günlük Sneaker","NOVA","₺1.249,90","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","İÇERİK ÜRETİCİSİ"),
-    HomeProduct("Minimal Kol Saati","MOMENT","₺899,00","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600","%25 İNDİRİM"),
-    HomeProduct("Oversize Basic Tişört","ELIF STUDIO","₺449,90","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600","KARGO BEDAVA"),
-    HomeProduct("Kadın Günlük Ayakkabı","URBAN","₺1.399,00","https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600","İÇERİK ÜRETİCİSİ"),
-    HomeProduct("Kablosuz Kulaklık","SOUNDUP","₺799,90","https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600","%25 İNDİRİM"),
-    HomeProduct("Kompakt Fotoğraf Makinesi","PIXEL","₺2.499,00","https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600","KARGO BEDAVA"),
-    HomeProduct("Retro Güneş Gözlüğü","VISTA","₺599,00","https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600","İÇERİK ÜRETİCİSİ"),
-    HomeProduct("Şık Omuz Çantası","MIRA","₺1.149,00","https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600","%25 İNDİRİM"),
-    HomeProduct("Deri Görünümlü Çanta","MIRA","₺999,00","https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600","KARGO BEDAVA"),
-    HomeProduct("Anında Baskı Kamera","PIXEL","₺2.899,00","https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600","İÇERİK ÜRETİCİSİ"),
-    HomeProduct("Sportif Sneaker","NOVA","₺1.199,00","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","%25 İNDİRİM"),
-    HomeProduct("Klasik Saat","MOMENT","₺1.049,00","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600","KARGO BEDAVA")
-)
 private val categories = listOf("Kadın","Erkek","Anne & Çocuk","Ev & Yaşam","Süpermarket","Kozmetik","Ayakkabı & Çanta","Elektronik","Spor & Outdoor","Saat & Aksesuar")
 private val creators = listOf("Elif Yılmaz","Mert Kaya","Ayşe Demir","Deniz Aksoy","Selin Aras","Kaan Yıldız","Melis Can","Berkay Şen")
 private val creatorImages = listOf(
@@ -69,6 +56,7 @@ private val categoryImages = listOf(
 @Composable
 fun HomeScreen() {
     var selected by remember { mutableStateOf("Ana Sayfa") }
+    var selectedProduct by remember { mutableStateOf<MarketplaceProduct?>(null) }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when(selected) {
@@ -76,8 +64,8 @@ fun HomeScreen() {
                 "Sepet" -> CartScreen(onBack={selected="Ana Sayfa"})
                 "Favoriler" -> FavoritesScreen(onBack={selected="Ana Sayfa"},onProduct={selected="Ürün"})
                 "Hesabım" -> SimpleDestination("Hesabım","Giriş yaparak hesabını yönetebilirsin.",onBack={selected="Ana Sayfa"})
-                "Ürün" -> ProductDetailScreen(onBack={selected="Keşfet"},onCart={selected="Sepet"})
-                else -> if(categories.contains(selected)) CatalogScreen(selected,onBack={selected="Ana Sayfa"},onProduct={selected="Ürün"}) else HomeMainContent(onNavigate={selected=it})
+                "Ürün" -> selectedProduct?.let { ProductDetailScreen(product=it,onBack={selected="Ana Sayfa"},onCart={selected="Sepet"}) } ?: SimpleDestination("Ürün","Ürün bilgisi yüklenemedi.",onBack={selected="Ana Sayfa"})
+                else -> if(categories.contains(selected)) CatalogScreen(selected,onBack={selected="Ana Sayfa"},onProduct={selectedProduct=it;selected="Ürün"}) else HomeMainContent(onNavigate={selected=it},onProduct={selectedProduct=it;selected="Ürün"})
             }
         }
         NavigationBar(containerColor=Color.White, tonalElevation=6.dp) {
@@ -96,9 +84,12 @@ fun HomeScreen() {
     }
 }
 
-@Composable private fun HomeMainContent(onNavigate:(String)->Unit) {
+@Composable private fun HomeMainContent(onNavigate:(String)->Unit,onProduct:(MarketplaceProduct)->Unit) {
     var query by remember { mutableStateOf("") }
     var cart by remember { mutableIntStateOf(0) }
+    var liveProducts by remember { mutableStateOf<List<MarketplaceProduct>>(emptyList()) }
+    var productsLoading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { try { liveProducts=MarketplaceRepository.products() } catch (_:Exception) { liveProducts=emptyList() }; productsLoading=false }
     var selected by remember { mutableStateOf("Ana Sayfa") }
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -151,19 +142,24 @@ fun HomeScreen() {
                 }
             }
             SectionHeading("Senin İçin Seçtiklerimiz","Tüm Ürünler")
-            LazyRow(contentPadding=PaddingValues(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                items(products) { p ->
-                    Column(Modifier.width(158.dp).clip(RoundedCornerShape(10.dp)).background(Color.White)) {
-                        Box {
-                            AsyncImage(model=p.image,contentDescription=p.title,modifier=Modifier.fillMaxWidth().height(170.dp))
-                            if(p.tag.isNotEmpty()) Text(p.tag,Modifier.align(Alignment.TopStart).padding(7.dp).background(Orange,RoundedCornerShape(4.dp)).padding(horizontal=6.dp,vertical=4.dp),color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold)
-                            IconButton(onClick={}) { Icon(Icons.Default.FavoriteBorder,null,tint=Ink) }
-                        }
-                        Column(Modifier.padding(9.dp)) {
-                            Text(p.brand,fontSize=10.sp,fontWeight=FontWeight.Bold,color=Ink)
-                            Text(p.title,fontSize=11.sp,color=Color.DarkGray,maxLines=2,minLines=2,overflow=TextOverflow.Ellipsis)
-                            Text(p.price,Modifier.padding(top=5.dp),fontSize=13.sp,fontWeight=FontWeight.ExtraBold,color=Orange)
-                            Text("Ürünü İncele",Modifier.padding(top=7.dp).clickable { onNavigate("Ürün") },fontSize=10.sp,color=Orange,fontWeight=FontWeight.Bold)
+            if(productsLoading) {
+                Box(Modifier.fillMaxWidth().height(100.dp),contentAlignment=Alignment.Center) { CircularProgressIndicator(color=Orange) }
+            } else if(liveProducts.isEmpty()) {
+                Text("Şu anda yayınlanmış ürün bulunmuyor.",Modifier.padding(horizontal=14.dp,vertical=12.dp),fontSize=12.sp,color=Color.Gray)
+            } else {
+                LazyRow(contentPadding=PaddingValues(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    items(liveProducts) { p ->
+                        Column(Modifier.width(158.dp).clip(RoundedCornerShape(10.dp)).background(Color.White).clickable { onProduct(p) }) {
+                            Box {
+                                AsyncImage(model=p.imageUrl,contentDescription=p.name,modifier=Modifier.fillMaxWidth().height(170.dp))
+                                if(p.verified) Text("DOĞRULANMIŞ MAĞAZA",Modifier.align(Alignment.TopStart).padding(7.dp).background(Color.White.copy(alpha=.95f),RoundedCornerShape(4.dp)).padding(horizontal=5.dp,vertical=4.dp),color=Orange,fontSize=7.sp,fontWeight=FontWeight.Bold)
+                            }
+                            Column(Modifier.padding(9.dp)) {
+                                Text(p.brand,fontSize=10.sp,fontWeight=FontWeight.Bold,color=Ink,maxLines=1)
+                                Text(p.name,fontSize=11.sp,color=Color.DarkGray,maxLines=2,minLines=2,overflow=TextOverflow.Ellipsis)
+                                Text(NumberFormat.getCurrencyInstance(Locale("tr","TR")).format(p.priceKurus/100.0),Modifier.padding(top=5.dp),fontSize=13.sp,fontWeight=FontWeight.ExtraBold,color=Orange)
+                                Text("Ürünü İncele",Modifier.padding(top=7.dp),fontSize=10.sp,color=Orange,fontWeight=FontWeight.Bold)
+                            }
                         }
                     }
                 }
