@@ -1,6 +1,7 @@
 package com.buldabul.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -9,6 +10,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sort
@@ -17,12 +20,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -31,7 +39,7 @@ private fun catalogMoney(kurus: Int): String = NumberFormat.getCurrencyInstance(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceProduct) -> Unit, initialQuery: String = "") {
+fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceProduct) -> Unit, initialQuery: String = "", onLogin: () -> Unit = {}) {
     var query by remember { mutableStateOf(initialQuery) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var stockOnly by remember { mutableStateOf(false) }
@@ -39,7 +47,13 @@ fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceP
     var products by remember { mutableStateOf<List<MarketplaceProduct>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var favoriteIds by remember { mutableStateOf(setOf<String>()) }
 
+    LaunchedEffect(Unit) {
+        try { favoriteIds = withContext(Dispatchers.IO) { MarketplaceRepository.favorites(context).map { it.id }.toSet() } } catch (_: Exception) { favoriteIds = emptySet() }
+    }
     LaunchedEffect(category, query) {
         loading = true
         error = false
@@ -113,8 +127,18 @@ fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceP
                         Surface(color = Color.White, shape = RoundedCornerShape(8.dp), modifier = Modifier.clickable { onProduct(item) }) {
                             Column {
                                 Box(Modifier.fillMaxWidth().height(190.dp).background(Color(0xFFF1F1F1))) {
-                                    AsyncImage(model = item.imageUrl, contentDescription = item.name, modifier = Modifier.fillMaxSize())
+                                    AsyncImage(model = item.imageUrl, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                     if (item.verified) Text("DOĞRULANMIŞ MAĞAZA", Modifier.align(Alignment.TopStart).padding(7.dp).background(Color.White.copy(alpha = .95f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 4.dp), color = CatalogOrange, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                    IconButton(onClick = {
+                                        scope.launch {
+                                            try {
+                                                withContext(Dispatchers.IO) { MarketplaceRepository.toggleFavorite(context, item.id) }
+                                                favoriteIds = if (favoriteIds.contains(item.id)) favoriteIds - item.id else favoriteIds + item.id
+                                            } catch (_: Exception) { onLogin() }
+                                        }
+                                    }, modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).size(34.dp).background(Color.White.copy(alpha = .95f), CircleShape)) {
+                                        Icon(if (favoriteIds.contains(item.id)) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (favoriteIds.contains(item.id)) CatalogOrange else Color(0xFF252525), modifier = Modifier.size(18.dp))
+                                    }
                                 }
                                 Column(Modifier.padding(10.dp)) {
                                     Text(item.brand, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF252525), maxLines = 1)
