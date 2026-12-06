@@ -18,12 +18,12 @@ async function canvasBlob(canvas:HTMLCanvasElement,quality:number):Promise<Blob>
 async function drawBlob(blob:Blob,maxSide:number,quality:number):Promise<{blob:Blob;width:number;height:number}>{
  let bitmap:ImageBitmap|undefined,decoded:DecodedImage|undefined;
  try{
-  let source:CanvasImageSource,width=0,height=0;
+  let source:CanvasImageSource|undefined,width=0,height=0;
   if(typeof createImageBitmap==="function"){
    try{bitmap=await createImageBitmap(blob);source=bitmap;width=bitmap.width;height=bitmap.height}catch{}
   }
   if(!width||!height){decoded=await decodeBlob(blob);source=decoded.source;width=decoded.width;height=decoded.height}
-  if(!width||!height)throw new Error("IMAGE_DECODE_FAILED");
+  if(!width||!height||!source)throw new Error("IMAGE_DECODE_FAILED");
   const scale=Math.min(1,maxSide/Math.max(width,height));
   const canvas=document.createElement("canvas");
   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
