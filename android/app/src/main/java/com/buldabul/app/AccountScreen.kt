@@ -183,3 +183,17 @@ fun AccountScreen(onBack: () -> Unit) {
         }
     }
 }
+
+@Composable
+private fun AccountSettingRow(title: String, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        color = MaterialTheme.buldabulColors.surface,
+        shape = MaterialTheme.buldabulShapes.large
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.buldabulColors.ink)
+            Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.buldabulColors.inkTertiary)
+        }
+    }
+}
