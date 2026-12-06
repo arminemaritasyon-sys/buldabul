@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
     const rows = await db`
       SELECT p.id, p.payload, p.published_at,
         jsonb_build_object('id', s.id::text, 'name', s.name, 'handle', s.handle, 'avatar', COALESCE(s.avatar_url, ''), 'verified', pr.is_verified) AS store,
-        EXISTS (SELECT 1 FROM public.seller_catalog_videos v WHERE v.store_id = p.store_id AND v.status = 'yayinda' AND (v.payload->>'productId' = p.id OR v.payload->'urun'->>'id' = p.id)) AS has_video
+        EXISTS (SELECT 1 FROM public.seller_catalog_videos v WHERE v.store_id = p.store_id AND v.status = 'yayinda' AND (v.payload->'urunIdleri' ? p.id)) AS has_video
       FROM public.seller_catalog_products p
       JOIN public.creator_stores s ON s.id = p.store_id
       JOIN public.profiles pr ON pr.id = p.user_id
