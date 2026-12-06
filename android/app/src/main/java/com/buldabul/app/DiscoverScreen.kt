@@ -231,6 +231,29 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
                             heartBurst = true
                         }, onTap = { if (page == pager.currentPage) { if (player.isPlaying) player.pause() else player.play() } })
                     })
+                    Box(
+                        Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding()
+                            .height(84.dp).background(
+                                Brush.verticalGradient(listOf(Color.Black.copy(alpha = .68f), Color.Transparent))
+                            )
+                    ) {
+                        Row(
+                            Modifier.align(Alignment.Center).padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(22.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Takip Ettiklerim", color = Color.White.copy(alpha = .72f), style = MaterialTheme.typography.titleMedium)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Sana Özel", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(7.dp))
+                                Box(Modifier.width(34.dp).height(2.dp).clip(CircleShape).background(DiscoverOrange))
+                            }
+                        }
+                        IconButton(onClick = { muted = !muted }, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) {
+                            Icon(if (muted) Icons.Default.VolumeOff else Icons.Default.VolumeUp, null, tint = Color.White)
+                        }
+                    }
+
                     AnimatedVisibility(visible = heartBurst, modifier = Modifier.align(Alignment.Center)) {
                         Icon(Icons.Default.Favorite, null, tint = Color.White, modifier = Modifier.size(92.dp).graphicsLayer { scaleX = heartScale; scaleY = heartScale; alpha = (heartScale - .35f).coerceIn(0f, 1f) })
                     }
@@ -256,7 +279,8 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
                         }
                     }
 
-                    Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StoreAvatar(item.creatorName, null, modifier = Modifier.border(2.dp, Color.White, CircleShape), size = 48.dp)
                         IconButton(onClick = { toggleLike(item) }, modifier = Modifier.size(48.dp)) {
                             Icon(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (liked) Color(0xFFFF4B65) else Color.White)
                         }
