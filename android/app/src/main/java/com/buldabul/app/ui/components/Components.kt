@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Explore as ExploreFilled
 import androidx.compose.material.icons.filled.Favorite as FavoriteFilled
@@ -248,6 +250,34 @@ fun Modifier.shimmer(): Modifier = composed {
             end = Offset(offset + 220f, 220f)
         )
     )
+}
+
+
+@Composable
+fun AppStepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, canIncrement: Boolean = true) {
+    Surface(shape = CircleShape, color = MaterialTheme.buldabulColors.surfaceMuted) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(36.dp).padding(horizontal = 4.dp)) {
+            Box(Modifier.size(28.dp).clip(CircleShape).clickable(onClick = onMinus), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Remove, null, tint = MaterialTheme.buldabulColors.ink, modifier = Modifier.size(16.dp))
+            }
+            Text(value.toString(), Modifier.widthIn(min = 24.dp), color = MaterialTheme.buldabulColors.ink, style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Box(Modifier.size(28.dp).clip(CircleShape).background(if (canIncrement) MaterialTheme.buldabulColors.brand else MaterialTheme.buldabulColors.line).clickable(enabled = canIncrement, onClick = onPlus), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyState(title: String, description: String, buttonLabel: String? = null, onClick: (() -> Unit)? = null) {
+    Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.buldabulColors.brandSoft), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.ShoppingBag, null, tint = MaterialTheme.buldabulColors.brand, modifier = Modifier.size(30.dp))
+        }
+        Text(title, color = MaterialTheme.buldabulColors.ink, style = MaterialTheme.typography.titleLarge)
+        Text(description, color = MaterialTheme.buldabulColors.inkSecondary, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (buttonLabel != null && onClick != null) AppButton(buttonLabel, onClick, modifier = Modifier.fillMaxWidth())
+    }
 }
 
 @Preview(showBackground = true, widthDp = 360)
