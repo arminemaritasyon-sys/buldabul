@@ -93,7 +93,7 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                 Text("Kampanya ve duyurular", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.buldabulColors.ink)
                 PreferenceRow("E-posta", "Kampanya ve özel fırsat e-postaları", marketingEmail) { marketingEmail = it; save(nextMarketingEmail = it) }
                 PreferenceRow("SMS", "Kampanya ve özel fırsat SMS'leri", marketingSms) { marketingSms = it; save(nextMarketingSms = it) }
-                if (saving) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp), color = MaterialTheme.buldabulColors.brand, trackColor = MaterialTheme.buldabulColors.line)
+                if (saving) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp), color = MaterialTheme.buldabulColors.brand, trackColor = MaterialTheme.buldabulColors.line)
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.buldabulColors.danger, style = MaterialTheme.typography.bodySmall)
                 Text("Tercihler hesabına kaydedilir. Anlık bildirimler, cihaz izinleri ve bildirim servisinin etkin olmasına bağlıdır.", color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodySmall)
             }
