@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.buldabul.app.ui.components.BuldabulBottomBar
+import com.buldabul.app.ui.components.ProductCard
+import com.buldabul.app.ui.components.SectionHeader
+import com.buldabul.app.ui.components.StoreAvatar
 import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -158,7 +161,7 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
     val deals = remember(liveProducts) { liveProducts.filter { (it.oldPriceKurus ?: 0) > it.priceKurus } }
     val categoryStripNames = remember(liveProducts) { liveProducts.flatMap { it.categoryNames }.filter { it.isNotBlank() }.distinct().take(12) }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.buldabulColors.surface)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth().background(Orange).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                 Text("Bugün 14:00'a kadar verilen siparişler aynı gün kargoda", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
@@ -251,7 +254,7 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
                 LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(liveStores, key = { it.id }) { store ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(78.dp).clickable { onNavigate("Mağaza:" + store.handle) }) {
-                            AsyncImage(model = store.avatar, contentDescription = store.name, modifier = Modifier.size(62.dp).clip(CircleShape).background(Color.White), contentScale = ContentScale.Crop)
+                            StoreAvatar(store.name, store.avatar, size = 72.dp)
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 5.dp)) {
                                 Text(store.name, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (store.verified) Icon(Icons.Default.Verified, null, tint = Orange, modifier = Modifier.padding(start = 2.dp).size(11.dp))
@@ -299,39 +302,30 @@ private fun ProductRow(
     onFavorite: (MarketplaceProduct) -> Unit,
     onProduct: (MarketplaceProduct) -> Unit
 ) {
-    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(products, key = { it.id }) { product ->
-            Column(Modifier.width(158.dp).clip(RoundedCornerShape(9.dp)).background(Color.White)) {
-                Box(Modifier.fillMaxWidth().height(170.dp).background(Color(0xFFF4F4F4))) {
-                    AsyncImage(model = product.imageUrl, contentDescription = product.name, modifier = Modifier.fillMaxSize().clickable { onProduct(product) }, contentScale = ContentScale.Crop)
-                    Text("YENİ", Modifier.align(Alignment.TopStart).padding(7.dp).background(Color.White.copy(alpha = .95f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 4.dp), color = Color(0xFFE76D15), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = { onFavorite(product) }, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(34.dp).background(Color.White.copy(alpha = .95f), CircleShape)) {
-                        Icon(if (favoriteIds.contains(product.id)) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (favoriteIds.contains(product.id)) Orange else Ink, modifier = Modifier.size(18.dp))
-                    }
-                }
-                Column(Modifier.padding(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(product.sellerName.ifBlank { product.brand }, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, modifier = Modifier.weight(1f))
-                        if (product.verified) Icon(Icons.Default.Verified, null, tint = Orange, modifier = Modifier.size(13.dp))
-                    }
-                    Text(product.name, Modifier.padding(top = 3.dp).heightIn(min = 30.dp).clickable { onProduct(product) }, fontSize = 11.sp, color = Color(0xFF555555), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if ((product.oldPriceKurus ?: 0) > product.priceKurus) Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format((product.oldPriceKurus ?: 0) / 100.0), color = Color.Gray, fontSize = 9.sp, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)
-                        Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(product.priceKurus / 100.0), Modifier.padding(start = 5.dp), color = Orange, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                    }
-                    Text("Ürünü İncele", Modifier.padding(top = 7.dp).clickable { onProduct(product) }, fontSize = 10.sp, color = Orange, fontWeight = FontWeight.Bold)
-                }
-            }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        items(products, key = { it.id }, contentType = { "product-card" }) { product ->
+            ProductCard(
+                product = product,
+                isFavorite = favoriteIds.contains(product.id),
+                onClick = { onProduct(product) },
+                onFavorite = { onFavorite(product) },
+                onAdd = { onProduct(product) },
+                modifier = Modifier.width(160.dp)
+            )
         }
     }
 }
 
 @Composable
 private fun SectionHeading(title: String, more: String, onMore: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 22.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-        Text(more, color = Orange, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onMore() })
-    }
+    SectionHeader(
+        title = title,
+        onAll = onMore,
+        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 28.dp, bottom = 10.dp)
+    )
 }
 
 @Composable
