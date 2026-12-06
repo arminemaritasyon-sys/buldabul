@@ -140,12 +140,14 @@ fun AppInput(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    password: Boolean = false
+    password: Boolean = false,
+    minLines: Int = 1,
+    singleLine: Boolean = true
 ) {
     var focused by remember { mutableStateOf(false) }
     val colors = MaterialTheme.buldabulColors
     Column(
-        modifier.fillMaxWidth().height(58.dp)
+        modifier.fillMaxWidth().height(if (minLines > 1) 108.dp else 58.dp)
             .clip(MaterialTheme.buldabulShapes.medium)
             .background(colors.surfaceMuted)
             .then(if (focused) Modifier.border(1.5.dp, colors.brand, MaterialTheme.buldabulShapes.medium) else Modifier)
@@ -157,7 +159,8 @@ fun AppInput(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().padding(top = 3.dp).onFocusChanged { focused = it.isFocused },
-            singleLine = true,
+            singleLine = singleLine,
+            minLines = minLines,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
             cursorBrush = Brush.verticalGradient(listOf(colors.brand, colors.brand))
