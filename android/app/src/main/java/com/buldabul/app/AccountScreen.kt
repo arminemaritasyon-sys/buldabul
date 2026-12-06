@@ -51,7 +51,7 @@ fun AccountScreen(onBack: () -> Unit) {
     }
 
     if (showAddresses) {
-        AddressScreen(onBack = { showAddresses = false }, onLogin = { showAddresses = false })
+        AddressScreen(onBack = { showAddresses = false }, onLogin = { showAddresses = false; session = null })
         return
     }
     if (showOrders) {
