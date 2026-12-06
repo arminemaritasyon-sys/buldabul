@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
     if (!user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
     const db = database();
     const rows = await db`
-      SELECT id::text AS id, recipient_name, phone, city, district, neighborhood, address_line,
+      SELECT id::text AS id, title, recipient_name, phone, city, district, neighborhood, address_line,
         postal_code, is_default, created_at
       FROM public.customer_addresses
       WHERE user_id = ${user.id}
@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
     const user = await authenticateCustomer(req);
     if (!user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
     const body = await req.json();
+    const title = String(body.title || "Ev").trim().slice(0,40);
     const recipient = String(body.recipientName || "").trim();
     const phone = normalizePhone(body.phone);
     const city = String(body.city || "").trim();
@@ -41,9 +42,9 @@ export async function POST(req: NextRequest) {
     const db = database();
     if (isDefault) await db`UPDATE public.customer_addresses SET is_default = false WHERE user_id = ${user.id}`;
     const rows = await db`
-      INSERT INTO public.customer_addresses(user_id, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default)
-      VALUES (${user.id}, ${recipient}, ${phone}, ${city}, ${district}, ${neighborhood || null}, ${line}, ${postal || null}, ${isDefault})
-      RETURNING id::text AS id, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default, created_at
+      INSERT INTO public.customer_addresses(user_id, title, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default)
+      VALUES (${user.id}, ${title}, ${recipient}, ${phone}, ${city}, ${district}, ${neighborhood || null}, ${line}, ${postal || null}, ${isDefault})
+      RETURNING id::text AS id, title, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default, created_at
     `;
     return NextResponse.json({ item: rows[0] }, { status: 201 });
   } catch (error) {
@@ -72,11 +73,11 @@ export async function PATCH(req: NextRequest) {
     const db = database();
     if (isDefault) await db`UPDATE public.customer_addresses SET is_default = false WHERE user_id = ${user.id}`;
     const rows = await db`
-      UPDATE public.customer_addresses SET recipient_name = ${recipient}, phone = ${phone}, city = ${city},
+      UPDATE public.customer_addresses SET title = ${title}, recipient_name = ${recipient}, phone = ${phone}, city = ${city},
         district = ${district}, neighborhood = ${neighborhood || null}, address_line = ${line},
         postal_code = ${postal || null}, is_default = ${isDefault}
       WHERE id = ${id}::uuid AND user_id = ${user.id}
-      RETURNING id::text AS id, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default, created_at
+      RETURNING id::text AS id, title, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default, created_at
     `;
     if (!rows[0]) return NextResponse.json({ error: "ADDRESS_NOT_FOUND" }, { status: 404 });
     return NextResponse.json({ item: rows[0] });
