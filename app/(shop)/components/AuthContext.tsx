@@ -14,6 +14,8 @@ type AuthValue = {
   startRegister: (data: RegisterData) => Promise<void>;
   verifyOtp: (code: string) => Promise<AuthUser>;
   resetPassword: (identifier: string, newPassword?: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  resetPasswordWithOtp: (email: string, otp: string, password: string) => Promise<void>;
   socialLogin: (provider: "google" | "apple") => Promise<AuthUser>;
   logout: () => Promise<void>;
   updateProfile: (partial: Partial<Pick<AccountUser, "ad" | "soyad" | "dogumTarihi" | "cinsiyet">> & { avatar?: string | null }) => Promise<void>;
@@ -26,7 +28,7 @@ const fail = (code: string) => Object.assign(new Error(code), { code });
 const C = createContext<AuthValue>({
   status: "loading", isLoggedIn: false, user: null, setMockUser: () => {},
   login: async () => { throw fail("NETWORK"); }, startRegister: async () => {}, verifyOtp: async () => { throw fail("NETWORK"); },
-  resetPassword: async () => {}, socialLogin: async () => { throw fail("NETWORK"); }, logout: async () => {},
+  resetPassword: async () => {}, requestPasswordReset: async () => {}, resetPasswordWithOtp: async () => {}, socialLogin: async () => { throw fail("NETWORK"); }, logout: async () => {},
   updateProfile: async () => {}, requestContactChange: async () => {}, confirmContactChange: async () => {},
   changePassword: async () => {}, deleteAccount: async () => {}
 });
@@ -117,9 +119,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try { sessionStorage.removeItem("buldabul_neon_pending_profile"); } catch {}
       return mapUser(signedIn, p);
     },
-    resetPassword: async (identifier, newPassword) => {
-      if (newPassword) throw fail("NETWORK");
+    resetPassword: async (identifier) => {
       const result: any = await authClient.requestPasswordReset({ email: identifier.trim().toLowerCase(), redirectTo: window.location.origin + "/sifre-sifirla" });
+      if (result?.error) errorFrom(result);
+    },
+    requestPasswordReset: async (email) => {
+      const result: any = await authClient.emailOtp.sendVerificationOtp({ email: email.trim().toLowerCase(), type: "forget-password" });
+      if (result?.error) errorFrom(result);
+    },
+    resetPasswordWithOtp: async (email, otp, password) => {
+      const result: any = await authClient.emailOtp.resetPassword({ email: email.trim().toLowerCase(), otp, password });
       if (result?.error) errorFrom(result);
     },
     socialLogin: async (provider) => {
