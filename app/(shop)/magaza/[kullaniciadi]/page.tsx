@@ -3,7 +3,7 @@ import {notFound,permanentRedirect} from "next/navigation";
 import StoreClient from "./StoreClient";
 import SellerStorePublicPage from "./SellerStorePublicPage";
 const ORIGIN="https://buldabul-production.up.railway.app";
-async function getRealSellerStore(handle:string){try{const r=await fetch(ORIGIN+"/api/seller-content?action=public&kind=stores&q="+encodeURIComponent(handle),{cache:"no-store"});if(!r.ok)return null;const j=await r.json();return (j.items||[]).find((x:any)=>x.handle?.toLowerCase()===handle.toLowerCase())||null}catch{return null}}
+async function getRealSellerStore(handle:string){try{const r=await fetch(ORIGIN+"/api/seller-content?action=public&kind=stores&q="+encodeURIComponent(handle),{next:{revalidate:15}});if(!r.ok)return null;const j=await r.json();return (j.items||[]).find((x:any)=>x.handle?.toLowerCase()===handle.toLowerCase())||null}catch{return null}}
 import {getStoreByUsername,getStoreProducts,getStoreVideos} from "../../../../data/storeService";
 import {normalizeStoreUsername,validStoreUsername} from "../../../../data/storeUtils";
 import {parseListingParams} from "../../../../data/listingParams";
