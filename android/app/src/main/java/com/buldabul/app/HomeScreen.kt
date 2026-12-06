@@ -126,7 +126,7 @@ fun HomeScreen() {
                     Text("Tarzını\ntamamla.",color=Color.White,fontSize=31.sp,lineHeight=34.sp,fontWeight=FontWeight.Black)
                     Text("Sevdiğin içerik üreticilerinin seçtiklerini keşfet.",color=Color.White.copy(alpha=.9f),fontSize=11.sp)
                     Spacer(Modifier.height(13.dp))
-                    Surface(color=Color.White,shape=RoundedCornerShape(7.dp),modifier=Modifier.clickable { selected="Keşfet" }) { Text("Şimdi keşfet  →",Modifier.padding(horizontal=13.dp,vertical=9.dp),color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold) }
+                    Surface(color=Color.White,shape=RoundedCornerShape(7.dp),modifier=Modifier.clickable { onNavigate("Keşfet") }) { Text("Şimdi keşfet  →",Modifier.padding(horizontal=13.dp,vertical=9.dp),color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold) }
                 }
                 AsyncImage(model="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=700",contentDescription=null,modifier=Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(145.dp).clip(RoundedCornerShape(topEnd=14.dp,bottomEnd=14.dp)))
             }
@@ -163,7 +163,7 @@ fun HomeScreen() {
                             Text(p.brand,fontSize=10.sp,fontWeight=FontWeight.Bold,color=Ink)
                             Text(p.title,fontSize=11.sp,color=Color.DarkGray,maxLines=2,minLines=2,overflow=TextOverflow.Ellipsis)
                             Text(p.price,Modifier.padding(top=5.dp),fontSize=13.sp,fontWeight=FontWeight.ExtraBold,color=Orange)
-                            Text("Ürünü İncele",Modifier.padding(top=7.dp).clickable { selected="Ürün" },fontSize=10.sp,color=Orange,fontWeight=FontWeight.Bold)
+                            Text("Ürünü İncele",Modifier.padding(top=7.dp).clickable { onNavigate("Ürün") },fontSize=10.sp,color=Orange,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
