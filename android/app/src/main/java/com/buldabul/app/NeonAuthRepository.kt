@@ -89,6 +89,14 @@ object NeonAuthRepository {
         request(context, "/email-otp/verify-email", JSONObject().put("email", email.trim()).put("otp", otp.trim()))
     }
 
+    fun requestPasswordReset(context: Context, email: String) {
+        request(context, "/email-otp/send-verification-otp", JSONObject().put("email", email.trim()).put("type", "forget-password"))
+    }
+
+    fun resetPasswordWithOtp(context: Context, email: String, otp: String, password: String) {
+        request(context, "/email-otp/reset-password", JSONObject().put("email", email.trim()).put("otp", otp.trim()).put("password", password))
+    }
+
     fun session(context: Context): CustomerSession? {
         return try { parseSession(request(context, "/get-session")) } catch (_: Exception) { null }
     }
