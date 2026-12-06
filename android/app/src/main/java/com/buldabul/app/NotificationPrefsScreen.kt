@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,14 +59,14 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
     }
 
     Scaffold(
-        containerColor = Color(0xFFF5F5F5),
+        containerColor = MaterialTheme.buldabulColors.bg,
         topBar = { TopAppBar(title = { Text("Bildirim Tercihleri", fontWeight = FontWeight.SemiBold) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)) }
     ) { pad ->
         when {
-            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
+            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.buldabulColors.brand) }
             signedOut -> Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Bildirim tercihlerini yönetmek için giriş yap.")
-                Button(onClick = onLogin, modifier = Modifier.padding(top = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) { Text("Giriş Yap") }
+                Button(onClick = onLogin, modifier = Modifier.padding(top = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand)) { Text("Giriş Yap") }
             }
             else -> Column(Modifier.fillMaxSize().padding(pad).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Alışveriş bildirimleri", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
@@ -76,9 +77,9 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                 Text("Kampanya ve duyurular", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
                 PreferenceRow("E-posta", "Kampanya ve özel fırsat e-postaları", marketingEmail) { marketingEmail = it; save(nextMarketingEmail = it) }
                 PreferenceRow("SMS", "Kampanya ve özel fırsat SMS'leri", marketingSms) { marketingSms = it; save(nextMarketingSms = it) }
-                if (saving) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFFF27A1A))
+                if (saving) LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.buldabulColors.brand)
                 if (error.isNotBlank()) Text(error, color = Color(0xFFB42318), fontSize = 11.sp)
-                Text("Tercihler hesabına kaydedilir. Anlık bildirim gönderimi, cihaz bildirim izni ve bildirim servisinin etkin olmasına bağlıdır.", color = Color.Gray, fontSize = 10.sp, lineHeight = 15.sp)
+                Text("Tercihler hesabına kaydedilir. Anlık bildirim gönderimi, cihaz bildirim izni ve bildirim servisinin etkin olmasına bağlıdır.", color = MaterialTheme.buldabulColors.inkTertiary, fontSize = 10.sp, lineHeight = 15.sp)
             }
         }
     }
@@ -89,10 +90,10 @@ private fun PreferenceRow(title: String, subtitle: String, checked: Boolean, onC
     Surface(color = Color.White, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF252525))
-                Text(subtitle, fontSize = 10.sp, color = Color.Gray)
+                Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.buldabulColors.ink)
+                Text(subtitle, fontSize = 10.sp, color = MaterialTheme.buldabulColors.inkTertiary)
             }
-            Switch(checked, onChange, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFFF27A1A)))
+            Switch(checked, onChange, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MaterialTheme.buldabulColors.brand))
         }
     }
 }
