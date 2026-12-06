@@ -40,10 +40,12 @@ export async function POST(req: NextRequest) {
     if (!recipient || !city || !district || !line || phone.length < 10 || phone.length > 15)
       return NextResponse.json({ error: "INVALID_ADDRESS" }, { status: 400 });
     const db = database();
-    if (isDefault) await db`UPDATE public.customer_addresses SET is_default = false WHERE user_id = ${user.id}`;
+    const existing = await db`SELECT count(*)::int AS count FROM public.customer_addresses WHERE user_id = ${user.id}`;
+    const makeDefault = isDefault || Number(existing[0]?.count || 0) === 0;
+    if (makeDefault) await db`UPDATE public.customer_addresses SET is_default = false WHERE user_id = ${user.id}`;
     const rows = await db`
       INSERT INTO public.customer_addresses(user_id, title, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default)
-      VALUES (${user.id}, ${title}, ${recipient}, ${phone}, ${city}, ${district}, ${neighborhood || null}, ${line}, ${postal || null}, ${isDefault})
+      VALUES (${user.id}, ${title}, ${recipient}, ${phone}, ${city}, ${district}, ${neighborhood || null}, ${line}, ${postal || null}, ${makeDefault})
       RETURNING id::text AS id, title, recipient_name, phone, city, district, neighborhood, address_line, postal_code, is_default, created_at
     `;
     return NextResponse.json({ item: rows[0] }, { status: 201 });
