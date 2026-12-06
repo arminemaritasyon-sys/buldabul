@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.VerticalPager
@@ -304,11 +305,11 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
                         IconButton(onClick = { toggleLike(item) }, modifier = Modifier.size(48.dp)) {
                             Icon(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (liked) Color(0xFFFF4B65) else Color.White)
                         }
-                        Text((stats?.optInt("likeCount") ?: 0).toString(), color = Color.White, fontSize = 10.sp)
+                        Text((stats?.optInt("likeCount") ?: 0).let { if (it > 0) it.toString() else "Beğen" }, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         IconButton(onClick = { openComments(item) }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
                             Icon(Icons.Default.ChatBubbleOutline, null, tint = Color.White)
                         }
-                        Text((stats?.optInt("commentCount") ?: 0).toString(), color = Color.White, fontSize = 10.sp)
+                        Text((stats?.optInt("commentCount") ?: 0).let { if (it > 0) it.toString() else "Yorum" }, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         IconButton(onClick = { toggleSave(item) }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
                             Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null, tint = Color.White)
                         }
@@ -323,7 +324,22 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
                     if (page == pager.currentPage) {
                         LinearProgressIndicator(
                             progress = { progress },
-                            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp),
+                            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp)
+                                .pointerInput(duration) {
+                                    detectTapGestures { position ->
+                                        val fraction = (position.x / size.width).coerceIn(0f, 1f)
+                                        progress = fraction
+                                        if (duration > 1f) player.seekTo((fraction * duration).toLong())
+                                    }
+                                }
+                                .pointerInput(duration) {
+                                    detectDragGestures { change, _ ->
+                                        val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                                        progress = fraction
+                                        if (duration > 1f) player.seekTo((fraction * duration).toLong())
+                                        change.consume()
+                                    }
+                                },
                             color = Color.White,
                             trackColor = Color.White.copy(alpha = .24f)
                         )
@@ -340,7 +356,7 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
     }
 
     if (showComments && commentsVideo != null) {
-        ModalBottomSheet(onDismissRequest = { showComments = false }, containerColor = Color.White) {
+        ModalBottomSheet(onDismissRequest = { showComments = false }, containerColor = Color.White, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), scrimColor = Color.Black.copy(alpha = .4f), dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 8.dp).width(36.dp).height(4.dp).clip(CircleShape).background(Color(0xFFD9D9E0))) }) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).padding(horizontal = 16.dp)) {
                 Text("Yorumlar", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
                 Spacer(Modifier.height(12.dp))
