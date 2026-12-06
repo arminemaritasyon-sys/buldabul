@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
@@ -140,6 +141,10 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
     var liveStores by remember { mutableStateOf<List<MarketplaceStore>>(emptyList())}
     var productsLoading by remember { mutableStateOf(true) }
     var favoriteIds by remember { mutableStateOf(setOf<String>()) }
+    var announcementVisible by remember { mutableStateOf(true) }
+    var placeholderIndex by remember { mutableIntStateOf(0) }
+    val searchPlaceholders = listOf("Elbise ara", "@fenomen ara", "Kulaklık ara")
+    LaunchedEffect(Unit) { while (true) { delay(3000); placeholderIndex = (placeholderIndex + 1) % searchPlaceholders.size } }
 
     LaunchedEffect(Unit) {
         try {
@@ -163,49 +168,80 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.buldabulColors.surface)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().background(Orange).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                Text("Bugün 14:00'a kadar verilen siparişler aynı gün kargoda", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            if (announcementVisible) {
+                Row(
+                    Modifier.fillMaxWidth().height(32.dp).background(MaterialTheme.buldabulColors.brand)
+                        .padding(start = 16.dp, end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Bugün 14:00'a kadar verilen siparişler aynı gün kargoda",
+                        Modifier.weight(1f),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    IconButton(onClick = { announcementVisible = false }, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.Close, contentDescription = "Duyuruyu kapat", tint = Color.White, modifier = Modifier.size(15.dp))
+                    }
+                }
             }
-            Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Buldabul", color = Color(0xFF111111), fontSize = 30.sp, fontWeight = FontWeight.Normal, letterSpacing = (-1.8).sp)
+            Row(
+                Modifier.fillMaxWidth().background(MaterialTheme.buldabulColors.surface)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Buldabul", color = MaterialTheme.buldabulColors.ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp)
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { onNavigate("Hesabım") }) { Icon(Icons.Default.PersonOutline, contentDescription = "Hesabım", tint = Ink) }
-                IconButton(onClick = { onNavigate("Favoriler") }) { Icon(Icons.Default.FavoriteBorder, contentDescription = "Favoriler", tint = Ink) }
                 BadgedBox(badge = { if (cartCount > 0) Badge { Text(cartCount.toString()) } }) {
-                    IconButton(onClick = { onNavigate("Sepet") }) { Icon(Icons.Default.ShoppingCart, contentDescription = "Sepet", tint = Ink) }
+                    IconButton(onClick = { onNavigate("Sepet") }) {
+                        Icon(Icons.Default.ShoppingCart, contentDescription = "Sepet", tint = MaterialTheme.buldabulColors.ink)
+                    }
                 }
             }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 8.dp),
-                placeholder = { Text("Ürün, marka veya içerik üreticisi ara", fontSize = 12.sp) },
-                leadingIcon = { Icon(Icons.Default.Search, null) },
-                trailingIcon = { IconButton(onClick = { if (query.isNotBlank()) onNavigate("Ara:" + query.trim()) }) { Icon(Icons.Default.Search, null, tint = Orange) } },
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.buldabulColors.surface)
+                    .padding(horizontal = 16.dp, vertical = 6.dp).height(52.dp),
+                placeholder = { Text(searchPlaceholders[placeholderIndex], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.buldabulColors.inkTertiary) },
+                leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.buldabulColors.inkSecondary) },
+                trailingIcon = {
+                    IconButton(onClick = { if (query.isNotBlank()) onNavigate("Ara:" + query.trim()) }) {
+                        Icon(Icons.Default.ArrowForward, null, tint = MaterialTheme.buldabulColors.brand)
+                    }
+                },
                 singleLine = true,
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(50),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) onNavigate("Ara:" + query.trim()) }),
-                colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = Color(0xFFE8E8E8), focusedBorderColor = Orange, unfocusedContainerColor = Color(0xFFFAFAFA), focusedContainerColor = Color.White)
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedBorderColor = MaterialTheme.buldabulColors.brand,
+                    unfocusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted,
+                    focusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted
+                )
             )
 
             SectionHeading("Kategorileri Keşfet", "Tümünü Gör", onMore = { onNavigate("Ara:") })
             if (categoryStripNames.isNotEmpty()) {
-                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(15.dp)) {
-                    items(categoryStripNames, key = { it }) { label ->
-                        val categoryImage = liveProducts.firstOrNull { it.categoryNames.firstOrNull() == label }?.imageUrl
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(68.dp).clickable {
-                            onNavigate(if (categories.contains(label)) label else "Ara:" + label)
-                        }) {
-                            if (!categoryImage.isNullOrBlank()) {
-                                AsyncImage(model = categoryImage, contentDescription = label, modifier = Modifier.size(62.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                            } else {
-                                Box(Modifier.size(62.dp).clip(CircleShape).background(Color(0xFFEDEDED)), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.Category, contentDescription = null, tint = Color.Gray)
-                                }
+                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(categoryStripNames, key = { it }, contentType = { "category" }) { label ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.width(68.dp).clickable {
+                                onNavigate(if (categories.contains(label)) label else "Ara:" + label)
                             }
-                            Spacer(Modifier.height(6.dp))
-                            Text(label, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Ink, maxLines = 1)
+                        ) {
+                            Box(
+                                Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.buldabulColors.brandSoft),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.Category, contentDescription = label, tint = MaterialTheme.buldabulColors.brandInk, modifier = Modifier.size(27.dp))
+                            }
+                            Spacer(Modifier.height(7.dp))
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.buldabulColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -214,8 +250,8 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
             if (liveVideos.isNotEmpty()) {
                 SectionHeading("Keşfet", "Videoları Gör", onMore = { onNavigate("Keşfet") })
                 LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(liveVideos.take(8), key = { it.id }) { video ->
-                        Box(Modifier.width(125.dp).height(190.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black).clickable { onNavigate("Keşfet") }) {
+                    items(liveVideos.take(8), key = { it.id }, contentType = { "video-preview" }) { video ->
+                        Box(Modifier.width(136.dp).aspectRatio(9f / 16f).clip(RoundedCornerShape(20.dp)).background(Color.Black).clickable { onNavigate("Keşfet") }) {
                             if (video.posterUrl.isNotBlank()) AsyncImage(model = video.posterUrl, contentDescription = video.caption, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             Text("@"+video.handle, Modifier.align(Alignment.BottomStart).padding(9.dp), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             Icon(Icons.Default.PlayArrow, null, Modifier.align(Alignment.Center), tint = Color.White)
