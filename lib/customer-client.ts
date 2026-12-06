@@ -40,3 +40,6 @@ export const updateSharedAddress = (input: SharedAddress) =>
   }) });
 export const deleteSharedAddress = (id: string) =>
   customerApi("/api/customer/addresses?id=" + encodeURIComponent(id), { method: "DELETE" });
+
+export type SharedOrder = { id: string; order_number: number; status: string; payment_status: string; subtotal: number; shipping_total: number; discount_total: number; grand_total: number; currency: string; customer_note?: string | null; created_at: string; address: Record<string, string | null>; items: Array<{ id: string; product_title: string; variant_title?: string | null; unit_price: number; quantity: number; line_total: number }> };
+export const getSharedOrders = () => customerApi<{ items: SharedOrder[] }>("/api/customer/orders");
