@@ -233,7 +233,9 @@ fun BuldabulBottomBar(selected: String, cartCount: Int, isDiscover: Boolean, onS
     )
     val fg = if (isDiscover) Color.White else colors.inkTertiary
     Surface(color = if (isDiscover) Color(0xE6101014) else colors.surface, shadowElevation = 0.dp, tonalElevation = 0.dp) {
-        Row(Modifier.fillMaxWidth().height(MaterialTheme.buldabulSpacing.tabHeight).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(if (isDiscover) Color.White.copy(alpha = .12f) else colors.line))
+            Row(Modifier.fillMaxWidth().height(MaterialTheme.buldabulSpacing.tabHeight).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEach { (label, outline, filled) ->
                 val active = selected == label
                 Column(
@@ -252,6 +254,7 @@ fun BuldabulBottomBar(selected: String, cartCount: Int, isDiscover: Boolean, onS
                     Text(label, color = if (active && !isDiscover) colors.brand else fg, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 1)
                 }
             }
+        }
         }
     }
 }
