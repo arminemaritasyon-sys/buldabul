@@ -1,0 +1,204 @@
+package com.buldabul.app.ui.components
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.buldabul.app.MarketplaceProduct
+import com.buldabul.app.ui.theme.*
+import java.text.NumberFormat
+import java.util.Locale
+
+@Composable
+fun AppButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    secondary: Boolean = false,
+    leading: (@Composable () -> Unit)? = null
+) {
+    val haptic = LocalHapticFeedback.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) .98f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "buttonScale")
+    val colors = MaterialTheme.buldabulColors
+    Surface(
+        modifier = modifier.height(52.dp).scale(scale).clickable(interactionSource = interaction, indication = null, enabled = enabled) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
+        shape = MaterialTheme.buldabulShapes.medium,
+        color = when { !enabled -> colors.surfaceMuted; secondary -> colors.surfaceMuted; else -> colors.brand },
+        contentColor = when { !enabled -> colors.inkTertiary; secondary -> colors.ink; else -> Color.White }
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            if (leading != null) { leading(); Spacer(Modifier.width(8.dp)) }
+            Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+fun SectionHeader(title: String, onAll: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.buldabulColors.ink)
+        if (onAll != null) Text("Tümü  ›", Modifier.clip(CircleShape).clickable(onClick = onAll).padding(horizontal = 10.dp, vertical = 10.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.buldabulColors.inkSecondary)
+    }
+}
+
+@Composable
+fun StoreAvatar(name: String, imageUrl: String?, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 44.dp) {
+    val colors = MaterialTheme.buldabulColors
+    Box(modifier.size(size).clip(CircleShape).background(colors.brandSoft), contentAlignment = Alignment.Center) {
+        if (!imageUrl.isNullOrBlank()) {
+            AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(imageUrl).crossfade(true).build(), contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            Text(name.trim().firstOrNull()?.uppercase() ?: "B", color = colors.brandInk, fontSize = (size.value * .38f).sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+fun SearchPill(value: String, onValueChange: (String) -> Unit, onSearch: () -> Unit, placeholder: String, modifier: Modifier = Modifier) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth().height(54.dp),
+        placeholder = { Text(placeholder, color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodyMedium) },
+        leadingIcon = { Text("⌕", color = MaterialTheme.buldabulColors.inkSecondary, fontSize = 23.sp) },
+        singleLine = true,
+        shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted,
+            focusedContainerColor = MaterialTheme.buldabulColors.surface,
+            unfocusedBorderColor = Color.Transparent,
+            focusedBorderColor = MaterialTheme.buldabulColors.brand
+        )
+    )
+}
+
+@Composable
+fun ProductCard(
+    product: MarketplaceProduct,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onFavorite: () -> Unit,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.buldabulColors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) .97f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "productScale")
+    val discount = product.oldPriceKurus?.takeIf { it > product.priceKurus }?.let {
+        (((it - product.priceKurus) * 100) / it).coerceIn(1, 99)
+    }
+    Column(modifier.scale(scale)) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(4f / 5f).clip(MaterialTheme.buldabulShapes.card)
+                .background(colors.surfaceMuted).clickable(interactionSource = interaction, indication = null, onClick = onClick)
+        ) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current).data(product.imageUrl).crossfade(200).build(),
+                contentDescription = product.name,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            if (discount != null) {
+                Text("%$discount", Modifier.align(Alignment.TopStart).padding(8.dp).clip(CircleShape).background(colors.brandSoft).padding(horizontal = 9.dp, vertical = 5.dp), color = colors.brandInk, style = MaterialTheme.typography.labelSmall)
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .92f)).clickable(onClick = onFavorite), contentAlignment = Alignment.Center) {
+                Icon(if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "Favorilere ekle", tint = if (isFavorite) colors.brand else colors.ink, modifier = Modifier.size(18.dp))
+            }
+            Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(36.dp).clip(CircleShape).background(colors.brand).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Add, contentDescription = "Sepete ekle", tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        Text(product.brand.ifBlank { product.sellerName }, color = colors.inkTertiary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(product.name, Modifier.padding(top = 3.dp), color = colors.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(money(product.priceKurus), color = if (discount != null) colors.brandInk else colors.ink, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (discount != null) {
+                Text(money(product.oldPriceKurus ?: 0), Modifier.padding(start = 6.dp), color = colors.inkTertiary, style = MaterialTheme.typography.bodySmall, textDecoration = TextDecoration.LineThrough)
+            }
+        }
+    }
+}
+
+@Composable
+fun BuldabulBottomBar(selected: String, cartCount: Int, isDiscover: Boolean, onSelect: (String) -> Unit) {
+    val colors = MaterialTheme.buldabulColors
+    val tabs = listOf(
+        Triple("Ana Sayfa", Icons.Outlined.Home, Icons.Filled.Home),
+        Triple("Keşfet", Icons.Outlined.Explore, Icons.Filled.Explore),
+        Triple("Favoriler", Icons.Outlined.FavoriteBorder, Icons.Filled.Favorite),
+        Triple("Sepet", Icons.Outlined.ShoppingBag, Icons.Filled.ShoppingBag),
+        Triple("Hesabım", Icons.Outlined.PersonOutline, Icons.Filled.Person)
+    )
+    val fg = if (isDiscover) Color.White else colors.inkTertiary
+    Surface(color = if (isDiscover) Color(0xE6101014) else colors.surface, shadowElevation = 0.dp, tonalElevation = 0.dp) {
+        Row(Modifier.fillMaxWidth().height(MaterialTheme.buldabulSpacing.tabHeight).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            tabs.forEach { (label, outline, filled) ->
+                val active = selected == label
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().clickable { onSelect(label) }.padding(top = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(if (active) filled else outline, contentDescription = label, tint = if (active && !isDiscover) colors.brand else fg, modifier = Modifier.size(24.dp))
+                        if (label == "Sepet" && cartCount > 0) {
+                            Box(Modifier.offset(x = 8.dp, y = (-4).dp).size(15.dp).clip(CircleShape).background(colors.brand), contentAlignment = Alignment.Center) {
+                                Text(cartCount.coerceAtMost(99).toString(), color = Color.White, fontSize = 9.sp, lineHeight = 10.sp)
+                            }
+                        }
+                    }
+                    Text(label, color = if (active && !isDiscover) colors.brand else fg, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+private fun money(kurus: Int): String = NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(kurus / 100.0)
