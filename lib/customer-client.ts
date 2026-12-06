@@ -51,8 +51,11 @@ export const updateSharedNotificationPrefs = (prefs: Partial<SharedNotificationP
 
 export type SharedVideoInteraction = { videoId: string; likeCount: number; saveCount: number; commentCount: number; liked: boolean; saved: boolean };
 export type SharedVideoComment = { id: string; body: string; created_at: string; display_name?: string | null; username?: string | null; avatar_url?: string | null };
-export const getSharedVideoInteractions = (videoIds: string[]) =>
-  customerApi<{ items: SharedVideoInteraction[] }>("/api/customer/video-interactions?videoIds=" + encodeURIComponent(videoIds.join(",")));
+export const getSharedVideoInteractions = async (videoIds: string[]) => {
+  const path = "/api/customer/video-interactions?videoIds=" + encodeURIComponent(videoIds.join(","));
+  try { return await customerApi<{ items: SharedVideoInteraction[] }>(path); }
+  catch { const response = await fetch(path, { cache: "no-store" }); if (!response.ok) throw new Error("VIDEO_INTERACTIONS_UNAVAILABLE"); return await response.json() as { items: SharedVideoInteraction[] }; }
+};
 export const getSharedVideoInteraction = (videoId: string) =>
   customerApi<SharedVideoInteraction & { comments: SharedVideoComment[] }>("/api/customer/video-interactions?videoId=" + encodeURIComponent(videoId));
 export const updateSharedVideoInteraction = (videoId: string, action: "like" | "unlike" | "save" | "unsave" | "comment", body?: string) =>
