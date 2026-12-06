@@ -64,12 +64,12 @@ fun HomeScreen() {
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = selected != "Keşfet"
         }
     }
-    val cartCount by rememberCartBadgeCount()
+    val cartCount by rememberCartBadgeCount(selected)
     val showBottomBar = selected !in setOf("Ürün", "Sepet", "Ödeme")
     Column(Modifier.fillMaxSize().background(MaterialTheme.buldabulColors.bg)) {
         Box(
             Modifier.weight(1f).fillMaxWidth().then(
-                if (selected == "Keşfet") Modifier else Modifier.statusBarsPadding()
+                if (selected == "Keşfet" || selected == "Ürün") Modifier else Modifier.statusBarsPadding()
             )
         ) {
             when (selected) {
@@ -107,7 +107,7 @@ fun HomeScreen() {
 
 
 @Composable
-private fun rememberCartBadgeCount(): androidx.compose.runtime.State<Int> {
+private fun rememberCartBadgeCount(refreshKey: String): androidx.compose.runtime.State<Int> {
     val context = LocalContext.current
     val count = remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
