@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, BadgeCheck, ChevronLeft, ChevronRight, Heart, ImageOff, Share2, ShoppingCart, Truck, Package, RotateCcw, Check, X } from "lucide-react";
-import { addCartProduct } from "../../../../data/cartStore";
+import { customerApi } from "../../../../lib/customer-client";
+import { useMockAuth } from "../../components/AuthContext";
 
 type P = {
   id: string; ad: string; marka?: string; fiyat: number; eskiFiyat?: number | null;
@@ -15,6 +16,7 @@ const mediaUrl=(id?:string)=>id?"/api/seller-media?id="+encodeURIComponent(id):"
 const money=(n:number)=>((n||0)/100).toLocaleString("tr-TR",{style:"currency",currency:"TRY"});
 
 export default function SellerProductDetail({product:p}:{product:P}) {
+  const { isLoggedIn } = useMockAuth();
   const [image,setImage]=useState(0),[qty,setQty]=useState(1),[toast,setToast]=useState(""),[failed,setFailed]=useState<Record<string,boolean>>({});
   const [color,setColor]=useState<string|null>(null),[size,setSize]=useState<string|null>(null),[lightbox,setLightbox]=useState(false);
   const track=useRef<HTMLDivElement>(null);
@@ -22,7 +24,7 @@ export default function SellerProductDetail({product:p}:{product:P}) {
   const images=p.gorseller||[];
   useEffect(()=>{const el=track.current;if(!el)return;const fn=()=>setImage(Math.round(el.scrollLeft/el.clientWidth));el.addEventListener("scroll",fn,{passive:true});return()=>el.removeEventListener("scroll",fn)},[]);
   const chooseImage=(i:number)=>{setImage(i);track.current?.scrollTo({left:i*(track.current.clientWidth||1),behavior:"smooth"})};
-  const add=()=>{const result=addCartProduct({id:Math.abs([...p.id].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7)),productUrl:"/urun/"+p.id,seller:{id:p.store.handle,username:p.store.handle,name:p.store.name,avatar:p.store.avatar||"",influencer:false,verified:!!p.store.verified,shippingDays:"1-2 iş günü"},brand:p.marka||p.store.name,name:p.ad,image:images[image]?.id?mediaUrl(images[image].id):"",price:p.fiyat/100,oldPrice:p.eskiFiyat?p.eskiFiyat/100:undefined,quantity:qty,stock,freeShipping:false,color:p.renkler?.find(x=>x.id===color)?.ad,size:size||undefined});void result;setToast("Ürün sepete eklendi");window.setTimeout(()=>setToast(""),2200)};
+  const add=async()=>{if(!isLoggedIn){setToast("Sepete eklemek için giriş yap");window.setTimeout(()=>{window.location.href="/giris?next="+encodeURIComponent("/urun/"+p.id)},650);return;}try{await customerApi("/api/customer/cart",{method:"POST",body:JSON.stringify({action:"add",productId:p.id,colorId:color||"",size:size||"",quantity:qty})});setToast("Ürün sepete eklendi");}catch{setToast("Ürün sepete eklenemedi. Tekrar dene");}window.setTimeout(()=>setToast(""),2200)};
   const gallery= <div className="relative overflow-hidden bg-white lg:rounded-2xl">
     <div ref={track} className="hide-scrollbar flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-pan-x lg:hidden">
       {images.map((x,i)=><button type="button" key={x.id} onClick={()=>{setImage(i);setLightbox(true)}} className="relative h-full w-full shrink-0 snap-center bg-[#f0f0f0]" aria-label={"Görseli büyüt "+(i+1)}>
