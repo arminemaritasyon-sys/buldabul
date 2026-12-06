@@ -13,6 +13,5 @@ export async function processProductImage(file:File):Promise<{blob:Blob;w:number
   const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
   if(!blob||blob.type!=="image/webp")throw new Error("WEBP_UNSUPPORTED");
   return{blob,w:canvas.width,h:canvas.height};
- }catch(e){throw e instanceof Error?e:new Error("IMAGE_PROCESS_FAILED")}
- finally{bitmap?.close()}
+ }finally{bitmap?.close()}
 }
