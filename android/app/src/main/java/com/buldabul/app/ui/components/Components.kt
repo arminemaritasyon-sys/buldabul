@@ -206,7 +206,7 @@ fun ProductCard(
         Text(product.brand.ifBlank { product.sellerName }, color = colors.inkTertiary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(product.name, Modifier.padding(top = 3.dp), color = colors.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(money(product.priceKurus), color = if (discount != null) colors.brandInk else colors.ink, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(money(product.priceKurus), color = if (discount != null) colors.brandInk else colors.ink, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold)
             if (discount != null) {
                 Text(money(product.oldPriceKurus ?: 0), Modifier.padding(start = 6.dp), color = colors.inkTertiary, style = MaterialTheme.typography.bodySmall, textDecoration = TextDecoration.LineThrough)
             }
