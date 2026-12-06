@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, BadgeCheck, ChevronLeft, ChevronRight, Heart, ImageOff, Share2, ShoppingCart, Truck, Package, RotateCcw, Check, X } from "lucide-react";
 import { customerApi } from "../../../../lib/customer-client";
 import { useMockAuth } from "../../components/AuthContext";
+import { useFavorites } from "../../components/FavoritesContext";
 
 type P = {
   id: string; ad: string; marka?: string; fiyat: number; eskiFiyat?: number | null;
@@ -17,6 +18,7 @@ const money=(n:number)=>((n||0)/100).toLocaleString("tr-TR",{style:"currency",cu
 
 export default function SellerProductDetail({product:p}:{product:P}) {
   const { isLoggedIn } = useMockAuth();
+  const { isFavorite, toggle: toggleFavorite } = useFavorites();
   const [image,setImage]=useState(0),[qty,setQty]=useState(1),[toast,setToast]=useState(""),[failed,setFailed]=useState<Record<string,boolean>>({});
   const [color,setColor]=useState<string|null>(null),[size,setSize]=useState<string|null>(null),[lightbox,setLightbox]=useState(false);
   const track=useRef<HTMLDivElement>(null);
