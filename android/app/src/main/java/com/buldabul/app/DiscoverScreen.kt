@@ -1,25 +1,37 @@
 package com.buldabul.app
 
+import android.content.Intent
 import android.view.ViewGroup
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -30,22 +42,46 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
+private val DiscoverOrange = Color(0xFFF27A1A)
+
 @Composable
-fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit) {
+fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit = {}) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
+    val preferences = remember { context.getSharedPreferences("buldabul_preferences", 0) }
     var feed by remember { mutableStateOf<List<MarketplaceVideo>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
-    var muted by remember { mutableStateOf(false) }
-    var likedIds by remember { mutableStateOf(setOf<String>()) }
+    var muted by remember { mutableStateOf(preferences.getBoolean("discover_muted", false)) }
+    var interactions by remember { mutableStateOf<Map<String, org.json.JSONObject>>(emptyMap()) }
+    var commentsVideo by remember { mutableStateOf<MarketplaceVideo?>(null) }
+    var comments by remember { mutableStateOf<List<CustomerVideoComment>>(emptyList()) }
+    var commentText by remember { mutableStateOf("") }
+    var commentsLoading by remember { mutableStateOf(false) }
+    var commentSending by remember { mutableStateOf(false) }
+    var showComments by remember { mutableStateOf(false) }
+    var toast by remember { mutableStateOf("") }
+
     LaunchedEffect(Unit) {
-        try { feed = MarketplaceRepository.videos() } catch (_: Exception) { failed = true }
-        loading = false
+        try { feed = withContext(Dispatchers.IO) { MarketplaceRepository.videos() } }
+        catch (_: Exception) { failed = true }
+        finally { loading = false }
     }
+    LaunchedEffect(feed) {
+        if (feed.isNotEmpty()) {
+            try { interactions = withContext(Dispatchers.IO) { CustomerAccountRepository.videoInteractions(context, feed.map { it.id }) } }
+            catch (_: Exception) { interactions = emptyMap() }
+        }
+    }
+
     val pager = rememberPagerState(pageCount = { feed.size })
     val player = remember { ExoPlayer.Builder(context).build().apply { repeatMode = Player.REPEAT_MODE_ONE } }
     val preload = remember { ExoPlayer.Builder(context).build().apply { volume = 0f; playWhenReady = false } }
@@ -61,13 +97,16 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit) {
             player.playWhenReady = true
             val next = pager.currentPage + 1
             preload.stop()
-            if (next in feed.indices) {
+            if (next in feed.indices && feed[next].videoUrl.isNotBlank()) {
                 preload.setMediaItem(MediaItem.fromUri(feed[next].videoUrl))
                 preload.prepare()
             }
         }
     }
-    LaunchedEffect(muted) { player.volume = if (muted) 0f else 1f }
+    LaunchedEffect(muted) {
+        preferences.edit().putBoolean("discover_muted", muted).apply()
+        player.volume = if (muted) 0f else 1f
+    }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -84,6 +123,57 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit) {
         }
     }
 
+    fun toggleLike(video: MarketplaceVideo) {
+        val old = interactions[video.id]
+        val liked = old?.optBoolean("liked") ?: false
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { CustomerAccountRepository.updateVideoInteraction(context, video.id, if (liked) "unlike" else "like") }
+                interactions = interactions + (video.id to result)
+            } catch (e: Exception) {
+                if (e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED") onLogin()
+                else toast = "Beğeni kaydedilemedi."
+            }
+        }
+    }
+
+    fun toggleSave(video: MarketplaceVideo) {
+        val old = interactions[video.id]
+        val saved = old?.optBoolean("saved") ?: false
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { CustomerAccountRepository.updateVideoInteraction(context, video.id, if (saved) "unsave" else "save") }
+                interactions = interactions + (video.id to result)
+                toast = if (saved) "Kaydedilenlerden çıkarıldı" else "Video kaydedildi"
+            } catch (e: Exception) {
+                if (e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED") onLogin()
+                else toast = "Video kaydedilemedi."
+            }
+        }
+    }
+
+    fun openComments(video: MarketplaceVideo) {
+        commentsVideo = video
+        commentText = ""
+        showComments = true
+        commentsLoading = true
+        scope.launch {
+            try { comments = withContext(Dispatchers.IO) { CustomerAccountRepository.videoComments(context, video.id) } }
+            catch (_: Exception) { comments = emptyList() }
+            finally { commentsLoading = false }
+        }
+    }
+
+    fun sendShare(video: MarketplaceVideo) {
+        try {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, "Buldabul'da bu videoya göz at: https://buldabul-production.up.railway.app/kesfet?video=" + video.id)
+            }
+            context.startActivity(Intent.createChooser(intent, "Videoyu paylaş"))
+        } catch (_: Exception) { toast = "Paylaşım açılamadı." }
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
             loading -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
@@ -93,7 +183,30 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit) {
             }
             else -> VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                 val item = feed[page]
-                val liked = likedIds.contains(item.id)
+                val stats = interactions[item.id]
+                val liked = stats?.optBoolean("liked") ?: false
+                val saved = stats?.optBoolean("saved") ?: false
+                var heartBurst by remember(item.id) { mutableStateOf(false) }
+                val heartScale by animateFloatAsState(if (heartBurst) 1f else .45f, label = "like-heart-scale")
+                var progress by remember(item.id) { mutableFloatStateOf(0f) }
+                var duration by remember(item.id) { mutableFloatStateOf(1f) }
+
+                LaunchedEffect(page, pager.currentPage) {
+                    if (page == pager.currentPage) {
+                        while (true) {
+                            val total = player.duration
+                            if (total > 0) {
+                                duration = total.toFloat()
+                                progress = (player.currentPosition.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                            }
+                            delay(250)
+                        }
+                    }
+                }
+                LaunchedEffect(heartBurst) {
+                    if (heartBurst) { delay(650); heartBurst = false }
+                }
+
                 Box(Modifier.fillMaxSize()) {
                     if (page == pager.currentPage) {
                         AndroidView(factory = { ctx ->
@@ -106,38 +219,115 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit) {
                     } else if (item.posterUrl.isNotBlank()) {
                         AsyncImage(model = item.posterUrl, contentDescription = null, modifier = Modifier.fillMaxSize())
                     }
-                    Box(Modifier.fillMaxSize().pointerInput(page, pager.currentPage) {
+                    Box(Modifier.fillMaxSize().pointerInput(page, pager.currentPage, liked) {
                         detectTapGestures(onDoubleTap = {
-                            likedIds = if (liked) likedIds - item.id else likedIds + item.id
+                            if (!liked) toggleLike(item)
+                            heartBurst = true
                         }, onTap = { if (page == pager.currentPage) { if (player.isPlaying) player.pause() else player.play() } })
                     })
+                    AnimatedVisibility(visible = heartBurst, modifier = Modifier.align(Alignment.Center)) {
+                        Icon(Icons.Default.Favorite, null, tint = Color.White, modifier = Modifier.size(92.dp).graphicsLayer { scaleX = heartScale; scaleY = heartScale; alpha = (heartScale - .35f).coerceIn(0f, 1f) })
+                    }
+
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 88.dp, bottom = 28.dp)) {
-                        Text("@${item.handle}", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                        Text(item.creatorName, color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.labelSmall)
-                        if (item.caption.isNotBlank()) Text(item.caption, color = Color.White, modifier = Modifier.padding(top = 7.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("@${item.handle}", color = Color.White, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(7.dp))
+                            Text(item.creatorName, color = Color.White.copy(alpha = .85f), style = MaterialTheme.typography.labelSmall)
+                        }
+                        if (item.caption.isNotBlank()) Text(item.caption, color = Color.White, modifier = Modifier.padding(top = 7.dp), maxLines = 3)
                         item.product?.let { product ->
                             Surface(color = Color.White, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
-                                    AsyncImage(model = product.imageUrl, contentDescription = null, modifier = Modifier.size(54.dp))
+                                    AsyncImage(model = product.imageUrl, contentDescription = null, modifier = Modifier.size(54.dp).clip(RoundedCornerShape(7.dp)))
                                     Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
                                         Text(product.name, maxLines = 1, style = MaterialTheme.typography.bodySmall)
-                                        Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(product.priceKurus / 100.0), color = Color(0xFFE97820), style = MaterialTheme.typography.labelLarge)
+                                        Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(product.priceKurus / 100.0), color = DiscoverOrange, style = MaterialTheme.typography.labelLarge)
                                     }
-                                    TextButton(onClick = { onProduct(product) }) { Text("Ürünü Gör", color = Color(0xFFE97820)) }
+                                    TextButton(onClick = { onProduct(product) }) { Text("Ürünü Gör", color = DiscoverOrange) }
                                 }
                             }
                         }
                     }
-                    Column(Modifier.align(Alignment.CenterEnd).padding(end = 13.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        IconButton(onClick = { likedIds = if (liked) likedIds - item.id else likedIds + item.id }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .25f), CircleShape)) {
-                            Icon(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (liked) Color.Red else Color.White)
+
+                    Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        IconButton(onClick = { toggleLike(item) }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
+                            Icon(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (liked) Color(0xFFFF4B65) else Color.White)
                         }
-                        Text(if (liked) "Beğenildi" else "Beğen", color = Color.White, style = MaterialTheme.typography.labelSmall)
-                        IconButton(onClick = { muted = !muted }, modifier = Modifier.background(Color.Black.copy(alpha = .25f), CircleShape)) {
+                        Text((stats?.optInt("likeCount") ?: 0).toString(), color = Color.White, fontSize = 10.sp)
+                        IconButton(onClick = { openComments(item) }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
+                            Icon(Icons.Default.ChatBubbleOutline, null, tint = Color.White)
+                        }
+                        Text((stats?.optInt("commentCount") ?: 0).toString(), color = Color.White, fontSize = 10.sp)
+                        IconButton(onClick = { toggleSave(item) }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
+                            Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null, tint = Color.White)
+                        }
+                        IconButton(onClick = { sendShare(item) }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
+                            Icon(Icons.Default.Share, null, tint = Color.White)
+                        }
+                        IconButton(onClick = { muted = !muted }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
                             Icon(if (muted) Icons.Default.VolumeOff else Icons.Default.VolumeUp, null, tint = Color.White)
                         }
                     }
+
+                    if (page == pager.currentPage) {
+                        Slider(
+                            value = progress,
+                            onValueChange = { progress = it; if (duration > 1f) player.seekTo((it * duration).toLong()) },
+                            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 2.dp).height(22.dp),
+                            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = .3f))
+                        )
+                    }
                     Text("${page + 1} / ${feed.size}", Modifier.align(Alignment.TopEnd).padding(18.dp), color = Color.White)
+                }
+            }
+        }
+        if (toast.isNotBlank()) {
+            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp), color = Color.Black.copy(alpha = .78f), shape = RoundedCornerShape(18.dp)) {
+                Text(toast, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = Color.White, fontSize = 11.sp)
+            }
+        }
+    }
+
+    if (showComments && commentsVideo != null) {
+        ModalBottomSheet(onDismissRequest = { showComments = false }, containerColor = Color.White) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).padding(horizontal = 16.dp)) {
+                Text("Yorumlar", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
+                Spacer(Modifier.height(12.dp))
+                when {
+                    commentsLoading -> Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = DiscoverOrange) }
+                    comments.isEmpty() -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { Text("Henüz yorum yok. İlk yorumu sen yaz.", color = Color.Gray, fontSize = 12.sp) }
+                    else -> androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(comments, key = { it.id }) { comment ->
+                            Column {
+                                Text(comment.author, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF333333))
+                                Text(comment.body, fontSize = 12.sp, color = Color(0xFF555555), modifier = Modifier.padding(top = 3.dp))
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(commentText, { commentText = it.take(2000) }, modifier = Modifier.weight(1f), placeholder = { Text("Yorum yaz…", fontSize = 12.sp) }, maxLines = 3)
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = {
+                        val video = commentsVideo ?: return@Button
+                        if (commentText.isBlank() || commentSending) return@Button
+                        commentSending = true
+                        val body = commentText.trim()
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) { CustomerAccountRepository.updateVideoInteraction(context, video.id, "comment", body) }
+                                commentText = ""
+                                comments = withContext(Dispatchers.IO) { CustomerAccountRepository.videoComments(context, video.id) }
+                                val refreshed = withContext(Dispatchers.IO) { CustomerAccountRepository.videoInteractions(context, listOf(video.id)) }
+                                interactions = interactions + refreshed
+                            } catch (e: Exception) {
+                                if (e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED") onLogin() else toast = "Yorum gönderilemedi."
+                            } finally { commentSending = false }
+                        }
+                    }, enabled = commentText.isNotBlank() && !commentSending, colors = ButtonDefaults.buttonColors(containerColor = DiscoverOrange), contentPadding = PaddingValues(horizontal = 13.dp, vertical = 12.dp)) {
+                        Text(if (commentSending) "…" else "Gönder", fontSize = 11.sp)
+                    }
                 }
             }
         }
