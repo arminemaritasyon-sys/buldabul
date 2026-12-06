@@ -1,6 +1,7 @@
 package com.buldabul.app
 
 import android.content.Intent
+import android.content.Context
 import android.view.ViewGroup
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,6 +43,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.MediaItem
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -51,10 +54,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.first
 import java.text.NumberFormat
 import java.util.Locale
 
 private val DiscoverOrange = Color(0xFFF27A1A)
+private val Context.discoverDataStore by preferencesDataStore(name = "buldabul_discover")
+private val DiscoverMutedKey = booleanPreferencesKey("discover_muted")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,11 +71,12 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-    val preferences = remember { context.getSharedPreferences("buldabul_preferences", 0) }
+
     var feed by remember { mutableStateOf<List<MarketplaceVideo>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
-    var muted by remember { mutableStateOf(preferences.getBoolean("discover_muted", false)) }
+    var muted by remember { mutableStateOf(false) }
+    var soundPreferenceLoaded by remember { mutableStateOf(false) }
     var interactions by remember { mutableStateOf<Map<String, org.json.JSONObject>>(emptyMap()) }
     var commentsVideo by remember { mutableStateOf<MarketplaceVideo?>(null) }
     var comments by remember { mutableStateOf<List<CustomerVideoComment>>(emptyList()) }
@@ -76,6 +86,10 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
     var showComments by remember { mutableStateOf(false) }
     var toast by remember { mutableStateOf("") }
 
+    LaunchedEffect(Unit) {
+        try { muted = context.discoverDataStore.data.first()[DiscoverMutedKey] ?: false } catch (_: Exception) { muted = false }
+        soundPreferenceLoaded = true
+    }
     LaunchedEffect(Unit) {
         try { feed = withContext(Dispatchers.IO) { MarketplaceRepository.videos() } }
         catch (_: Exception) { failed = true }
@@ -89,7 +103,10 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
     }
 
     val pager = rememberPagerState(pageCount = { feed.size })
-    val player = remember { ExoPlayer.Builder(context).build().apply { repeatMode = Player.REPEAT_MODE_ONE } }
+    val player = remember { ExoPlayer.Builder(context).build().apply {
+        setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+        repeatMode = Player.REPEAT_MODE_ONE
+    } }
     val preload = remember { ExoPlayer.Builder(context).build().apply { volume = 0f; playWhenReady = false } }
 
     LaunchedEffect(pager.currentPage, feed) {
@@ -109,9 +126,11 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
             }
         }
     }
-    LaunchedEffect(muted) {
-        preferences.edit().putBoolean("discover_muted", muted).apply()
-        player.volume = if (muted) 0f else 1f
+    LaunchedEffect(muted, soundPreferenceLoaded) {
+        if (soundPreferenceLoaded) {
+            context.discoverDataStore.edit { it[DiscoverMutedKey] = muted }
+            player.volume = if (muted) 0f else 1f
+        }
     }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
