@@ -15,6 +15,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Explore as ExploreFilled
 import androidx.compose.material.icons.filled.Favorite as FavoriteFilled
@@ -116,21 +121,33 @@ fun StoreAvatar(name: String, imageUrl: String?, modifier: Modifier = Modifier, 
 
 @Composable
 fun SearchPill(value: String, onValueChange: (String) -> Unit, onSearch: () -> Unit, placeholder: String, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth().height(54.dp),
-        placeholder = { Text(placeholder, color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodyMedium) },
-        leadingIcon = { Text("⌕", color = MaterialTheme.buldabulColors.inkSecondary, fontSize = 23.sp) },
-        singleLine = true,
-        shape = RoundedCornerShape(16.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted,
-            focusedContainerColor = MaterialTheme.buldabulColors.surface,
-            unfocusedBorderColor = Color.Transparent,
-            focusedBorderColor = MaterialTheme.buldabulColors.brand
-        )
-    )
+    Surface(
+        modifier = modifier.fillMaxWidth().height(50.dp),
+        color = MaterialTheme.buldabulColors.surfaceMuted,
+        shape = MaterialTheme.buldabulShapes.pill
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Search, null, tint = MaterialTheme.buldabulColors.inkSecondary, modifier = Modifier.size(20.dp))
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.buldabulColors.ink),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                decorationBox = { inner ->
+                    Box {
+                        if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.buldabulColors.inkTertiary)
+                        inner()
+                    }
+                }
+            )
+            IconButton(onClick = onSearch, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Default.ArrowForward, null, tint = MaterialTheme.buldabulColors.brand)
+            }
+        }
+    }
 }
 
 
