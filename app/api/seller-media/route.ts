@@ -52,19 +52,25 @@ export async function GET(req:NextRequest){
   const rows=await sql`SELECT mime_type,object_key,is_public FROM public.seller_media WHERE id=${id} AND (is_public=true OR user_id=${uid||""}) LIMIT 1`;
   if(!rows[0])return NextResponse.json({error:"NOT_FOUND"},{status:404});
   let mime=String(rows[0].mime_type||"application/octet-stream"),objectKey=String(rows[0].object_key||"");
-  // One-time migration: old multi-megabyte Postgres images become optimized WebP objects.
-  if(!objectKey&&rows[0].is_public&&mime.startsWith("image/")){
-   const legacy=await sql`SELECT data FROM public.seller_media WHERE id=${id} LIMIT 1`;
-   const bytes=Buffer.from(legacy[0]?.data as Uint8Array||new Uint8Array());
-   if(bytes.length){
-    const main=await sharp(bytes,{limitInputPixels:40000000}).rotate().resize({width:1600,height:1600,fit:"inside",withoutEnlargement:true}).webp({quality:82,effort:4}).toBuffer();
+  // Convert legacy JPEG/PNG files (whether still in bytea or in the old object key) once.
+  if(rows[0].is_public&&mime.startsWith("image/")&&mime!=="image/webp"){
+   let source:Buffer;
+   if(objectKey){
+    const oldObject=await s3().send(new GetObjectCommand({Bucket:bucket(),Key:objectKey}));
+    source=Buffer.from(await (oldObject.Body?.transformToByteArray()||Promise.resolve(new Uint8Array())));
+   }else{
+    const legacy=await sql`SELECT data FROM public.seller_media WHERE id=${id} LIMIT 1`;
+    source=Buffer.from(legacy[0]?.data as Uint8Array||new Uint8Array());
+   }
+   if(source.length){
+    const main=await sharp(source,{limitInputPixels:40000000}).rotate().resize({width:1600,height:1600,fit:"inside",withoutEnlargement:true}).webp({quality:82,effort:4}).toBuffer();
     const thumb=await sharp(main).resize({width:480,height:600,fit:"cover",position:"attention"}).webp({quality:74,effort:4}).toBuffer();
     objectKey="seller/public/images/"+id+".webp";
     await Promise.all([
      s3().send(new PutObjectCommand({Bucket:bucket(),Key:objectKey,Body:main,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"})),
      s3().send(new PutObjectCommand({Bucket:bucket(),Key:objectKey+".thumb.webp",Body:thumb,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"}))
     ]);
-    await sql`UPDATE public.seller_media SET object_key=${objectKey},mime_type='image/webp' WHERE id=${id} AND object_key IS NULL`;
+    await sql`UPDATE public.seller_media SET object_key=${objectKey},mime_type='image/webp' WHERE id=${id}`;
     mime="image/webp";
    }
   }
