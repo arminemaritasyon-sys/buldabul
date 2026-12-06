@@ -36,6 +36,7 @@ fun AccountScreen(onBack: () -> Unit) {
     var showAddresses by remember { mutableStateOf(false) }
     var showOrders by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
+    var showProfile by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
@@ -62,6 +63,10 @@ fun AccountScreen(onBack: () -> Unit) {
         NotificationPrefsScreen(onBack = { showNotifications = false }, onLogin = { showNotifications = false; session = null })
         return
     }
+    if (showProfile) {
+        ProfileEditScreen(onBack = { showProfile = false }, onSaved = { updated -> session = session?.copy(name = updated.name); showProfile = false }, onLogin = { showProfile = false; session = null })
+        return
+    }
 
     Scaffold(
         containerColor = Color(0xFFF5F5F5),
@@ -82,6 +87,9 @@ fun AccountScreen(onBack: () -> Unit) {
                         Text(session!!.name.ifBlank { "Buldabul kullanıcısı" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(session!!.email, color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
                     }
+                }
+                OutlinedButton(onClick = { showProfile = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
+                    Text("Kişisel Bilgiler", color = Color(0xFF252525))
                 }
                 OutlinedButton(onClick = { showOrders = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
                     Text("Siparişlerim", color = Color(0xFF252525))
