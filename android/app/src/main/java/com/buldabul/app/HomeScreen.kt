@@ -74,8 +74,8 @@ fun HomeScreen() {
                     ?: SimpleDestination("Ürün", "Ürün bilgisi yüklenemedi.", onBack = { selected = "Ana Sayfa" })
                 else -> when {
                     selected.startsWith("Mağaza:") -> { selectedStoreHandle = selected.removePrefix("Mağaza:"); StoreScreen(handle = selectedStoreHandle, onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }) }
-                    selected.startsWith("Ara:") -> CatalogScreen("", onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }, initialQuery = selected.removePrefix("Ara:"))
-                    categories.contains(selected) -> CatalogScreen(selected, onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" })
+                    selected.startsWith("Ara:") -> CatalogScreen("", onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }, initialQuery = selected.removePrefix("Ara:"), onLogin = { selected = "Hesabım" })
+                    categories.contains(selected) -> CatalogScreen(selected, onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }, onLogin = { selected = "Hesabım" })
                     else -> HomeMainContent(
                         onNavigate = { selected = it },
                         onProduct = { selectedProduct = it; selected = "Ürün" }
