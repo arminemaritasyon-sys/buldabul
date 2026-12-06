@@ -30,15 +30,19 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StoreScreen(handle: String, onBack: () -> Unit, onProduct: (MarketplaceProduct) -> Unit) {
+fun StoreScreen(handle: String, onBack: () -> Unit, onProduct: (MarketplaceProduct) -> Unit, onDiscover: () -> Unit = {}) {
     var store by remember { mutableStateOf<MarketplaceStore?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf(false) }
+    var videos by remember { mutableStateOf<List<MarketplaceVideo>>(emptyList()) }
+    var selectedTab by remember { mutableStateOf("Ürünler") }
     LaunchedEffect(handle) {
         loading = true
         error = false
-        try { store = withContext(Dispatchers.IO) { MarketplaceRepository.store(handle) } }
-        catch (_: Exception) { error = true; store = null }
+        try {
+            store = withContext(Dispatchers.IO) { MarketplaceRepository.store(handle) }
+            videos = withContext(Dispatchers.IO) { MarketplaceRepository.videos().filter { it.handle == handle } }
+        } catch (_: Exception) { error = true; store = null }
         finally { loading = false }
     }
     Scaffold(
