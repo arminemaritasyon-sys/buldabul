@@ -48,3 +48,12 @@ export type SharedNotificationPrefs = { priceDrop: boolean; backInStock: boolean
 export const getSharedNotificationPrefs = () => customerApi<{ prefs: SharedNotificationPrefs }>("/api/customer/notification-preferences");
 export const updateSharedNotificationPrefs = (prefs: Partial<SharedNotificationPrefs>) =>
   customerApi<{ prefs: SharedNotificationPrefs }>("/api/customer/notification-preferences", { method: "PUT", body: JSON.stringify(prefs) });
+
+export type SharedVideoInteraction = { videoId: string; likeCount: number; saveCount: number; commentCount: number; liked: boolean; saved: boolean };
+export type SharedVideoComment = { id: string; body: string; created_at: string; display_name?: string | null; username?: string | null; avatar_url?: string | null };
+export const getSharedVideoInteractions = (videoIds: string[]) =>
+  customerApi<{ items: SharedVideoInteraction[] }>("/api/customer/video-interactions?videoIds=" + encodeURIComponent(videoIds.join(",")));
+export const getSharedVideoInteraction = (videoId: string) =>
+  customerApi<SharedVideoInteraction & { comments: SharedVideoComment[] }>("/api/customer/video-interactions?videoId=" + encodeURIComponent(videoId));
+export const updateSharedVideoInteraction = (videoId: string, action: "like" | "unlike" | "save" | "unsave" | "comment", body?: string) =>
+  customerApi<SharedVideoInteraction>("/api/customer/video-interactions", { method: "POST", body: JSON.stringify({ videoId, action, body }) });
