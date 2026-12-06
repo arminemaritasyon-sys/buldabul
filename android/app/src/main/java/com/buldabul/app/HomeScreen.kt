@@ -73,7 +73,7 @@ fun HomeScreen() {
         Box(Modifier.weight(1f)) {
             when(selected) {
                 "Keşfet" -> DiscoverScreen(onProduct={ selected="Ürün" })
-                "Sepet" -> SimpleDestination("Sepetim","Sepetindeki ürünler burada listelenecek.",onBack={selected="Ana Sayfa"})
+                "Sepet" -> CartScreen(onBack={selected="Ana Sayfa"})
                 "Favoriler" -> SimpleDestination("Favorilerim","Kaydettiğin ürünler burada listelenecek.",onBack={selected="Ana Sayfa"})
                 "Hesabım" -> SimpleDestination("Hesabım","Giriş yaparak hesabını yönetebilirsin.",onBack={selected="Ana Sayfa"})
                 "Ürün" -> SimpleDestination("Ürün Detayı","Ürün bilgileri ve satın alma seçenekleri.",onBack={selected="Keşfet"})
