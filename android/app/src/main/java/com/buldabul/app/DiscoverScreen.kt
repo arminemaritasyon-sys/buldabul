@@ -52,6 +52,7 @@ import java.util.Locale
 
 private val DiscoverOrange = Color(0xFFF27A1A)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit = {}) {
     val context = LocalContext.current
