@@ -60,7 +60,7 @@ fun HomeScreen() {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when(selected) {
-                "Keşfet" -> DiscoverScreen(onProduct={ selected="Ürün" })
+                "Keşfet" -> DiscoverScreen(onProduct={ product -> selectedProduct=product; selected="Ürün" })
                 "Sepet" -> CartScreen(onBack={selected="Ana Sayfa"})
                 "Favoriler" -> FavoritesScreen(onBack={selected="Ana Sayfa"},onProduct={selected="Ürün"})
                 "Hesabım" -> SimpleDestination("Hesabım","Giriş yaparak hesabını yönetebilirsin.",onBack={selected="Ana Sayfa"})
