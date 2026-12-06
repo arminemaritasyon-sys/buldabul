@@ -122,7 +122,12 @@ object NeonAuthRepository {
         try {
             val body = JSONObject().put("name", name).put("phone", phone)
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            if (connection.responseCode !in 200..299) throw IllegalStateException("PROFILE_SAVE_FAILED")
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val text = connection.errorStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                val error = try { JSONObject(text).optString("error") } catch (_: Exception) { "" }
+                throw IllegalStateException(error.ifBlank { "PROFILE_SAVE_FAILED" })
+            }
         } finally { connection.disconnect() }
     }
 
