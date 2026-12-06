@@ -17,6 +17,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import com.buldabul.app.ui.components.AppButton
+import com.buldabul.app.ui.components.AppInput
+import com.buldabul.app.ui.components.StoreAvatar
+import com.buldabul.app.ui.theme.buldabulColors
+import com.buldabul.app.ui.theme.buldabulShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,51 +80,40 @@ fun AccountScreen(onBack: () -> Unit) {
     }
 
     Scaffold(
-        containerColor = Color(0xFFF5F5F5),
+        containerColor = MaterialTheme.buldabulColors.bg,
         topBar = {
             TopAppBar(title = { Text("Hesabım", fontWeight = FontWeight.SemiBold) }, navigationIcon = {
                 IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Geri") }
-            }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White))
+            }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.buldabulColors.bg))
         }
     ) { pad ->
         when {
-            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
+            loading -> Column(Modifier.fillMaxSize().padding(pad).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { repeat(4) { Surface(color = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.large) { Box(Modifier.fillMaxWidth().height(64.dp).padding(16.dp).background(MaterialTheme.buldabulColors.surfaceMuted, MaterialTheme.buldabulShapes.medium)) } } }
             session != null -> Column(
                 Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(session!!.name.ifBlank { "Buldabul kullanıcısı" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(session!!.email, color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                Surface(color = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.large, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        StoreAvatar(session!!.name, null, size = 64.dp)
+                        Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(session!!.name.ifBlank { "Buldabul kullanıcısı" }, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.buldabulColors.ink)
+                            Text(session!!.email, color = MaterialTheme.buldabulColors.inkSecondary, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
-                OutlinedButton(onClick = { showProfile = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
-                    Text("Kişisel Bilgiler", color = Color(0xFF252525))
+                AccountSettingRow("Kişisel Bilgiler") { showProfile = true }
+                AccountSettingRow("Siparişlerim") { showOrders = true }
+                AccountSettingRow("Adreslerim") { showAddresses = true }
+                AccountSettingRow("Bildirim Tercihleri") { showNotifications = true }
+                AppButton(if (busy) "Çıkış yapılıyor…" else "Çıkış Yap", modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+                    busy = true
+                    scope.launch {
+                        withContext(Dispatchers.IO) { NeonAuthRepository.signOut(context) }
+                        session = null
+                        busy = false
+                    }
                 }
-                OutlinedButton(onClick = { showOrders = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
-                    Text("Siparişlerim", color = Color(0xFF252525))
-                }
-                OutlinedButton(onClick = { showAddresses = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
-                    Text("Adreslerim", color = Color(0xFF252525))
-                }
-                OutlinedButton(onClick = { showNotifications = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
-                    Text("Bildirim Tercihleri", color = Color(0xFF252525))
-                }
-                Button(
-                    onClick = {
-                        busy = true
-                        scope.launch {
-                            withContext(Dispatchers.IO) { NeonAuthRepository.signOut(context) }
-                            session = null
-                            busy = false
-                        }
-                    },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
-                    shape = RoundedCornerShape(12.dp)
-                ) { Text(if (busy) "Çıkış yapılıyor…" else "Çıkış Yap") }
             }
             else -> Column(
                 Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp),
@@ -148,10 +143,10 @@ fun AccountScreen(onBack: () -> Unit) {
                 } else {
                     Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
                     Text(if (registering) "Hesabını oluştur, alışverişine kaldığın yerden devam et." else "Hesabına giriş yaparak sepetine ve favorilerine ulaş.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
-                    if (registering) OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Ad Soyad") }, singleLine = true, shape = RoundedCornerShape(12.dp))
-                    if (registering) OutlinedTextField(phone, { phone = it.filter(Char::isDigit).take(15) }, modifier = Modifier.fillMaxWidth(), label = { Text("Telefon (isteğe bağlı)") }, singleLine = true, shape = RoundedCornerShape(12.dp))
-                    OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("E-posta") }, singleLine = true, shape = RoundedCornerShape(12.dp))
-                    OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Şifre") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(12.dp))
+                    if (registering) AppInput(name, { name = it }, "Ad Soyad")
+                    if (registering) AppInput(phone, { phone = it.filter(Char::isDigit).take(15) }, "Telefon (isteğe bağlı)")
+                    AppInput(email, { email = it }, "E-posta")
+                    AppInput(password, { password = it }, "Şifre", password = true)
                     if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
                     Button(
                         onClick = {
