@@ -37,6 +37,7 @@ fun AccountScreen(onBack: () -> Unit) {
     var showOrders by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
     var showProfile by remember { mutableStateOf(false) }
+    var showForgot by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
@@ -65,6 +66,10 @@ fun AccountScreen(onBack: () -> Unit) {
     }
     if (showProfile) {
         ProfileEditScreen(onBack = { showProfile = false }, onSaved = { updated -> session = session?.copy(name = updated.name); showProfile = false }, onLogin = { showProfile = false; session = null })
+        return
+    }
+    if (showForgot) {
+        PasswordResetScreen(initialEmail = email, onBack = { showForgot = false }, onSuccess = { resetEmail -> email = resetEmail; password = ""; showForgot = false; message = "Şifren güncellendi. Yeni şifrenle giriş yapabilirsin." })
         return
     }
 
@@ -174,6 +179,9 @@ fun AccountScreen(onBack: () -> Unit) {
                     ) { Text(if (busy) "Lütfen bekle…" else if (registering) "Hesap Oluştur" else "Giriş Yap") }
                     TextButton(onClick = { registering = !registering; message = "" }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (registering) "Zaten hesabın var mı? Giriş Yap" else "Hesabın yok mu? Kayıt Ol", color = Color(0xFFF27A1A))
+                    }
+                    if (!registering) TextButton(onClick = { showForgot = true; message = "" }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Şifremi Unuttum", color = Color(0xFFF27A1A))
                     }
                 }
             }
