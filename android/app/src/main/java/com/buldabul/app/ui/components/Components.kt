@@ -13,17 +13,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.Explore as ExploreFilled
+import androidx.compose.material.icons.filled.Favorite as FavoriteFilled
+import androidx.compose.material.icons.filled.Home as HomeFilled
+import androidx.compose.material.icons.filled.Person as PersonFilled
+import androidx.compose.material.icons.filled.ShoppingBag as ShoppingBagFilled
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.outlined.Explore as ExploreOutlined
+import androidx.compose.material.icons.outlined.FavoriteBorder as FavoriteOutlined
+import androidx.compose.material.icons.outlined.Home as HomeOutlined
+import androidx.compose.material.icons.outlined.PersonOutline as PersonOutlined
+import androidx.compose.material.icons.outlined.ShoppingBag as ShoppingBagOutlined
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -171,10 +171,10 @@ fun BuldabulBottomBar(selected: String, cartCount: Int, isDiscover: Boolean, onS
     val colors = MaterialTheme.buldabulColors
     val tabs = listOf(
         Triple("Ana Sayfa", Icons.Outlined.Home, Icons.Filled.Home),
-        Triple("Keşfet", Icons.Outlined.Explore, Icons.Filled.Explore),
-        Triple("Favoriler", Icons.Outlined.FavoriteBorder, Icons.Filled.Favorite),
-        Triple("Sepet", Icons.Outlined.ShoppingBag, Icons.Filled.ShoppingBag),
-        Triple("Hesabım", Icons.Outlined.PersonOutline, Icons.Filled.Person)
+        Triple("Keşfet", ExploreOutlined, ExploreFilled),
+        Triple("Favoriler", FavoriteOutlined, FavoriteFilled),
+        Triple("Sepet", ShoppingBagOutlined, ShoppingBagFilled),
+        Triple("Hesabım", PersonOutlined, PersonFilled)
     )
     val fg = if (isDiscover) Color.White else colors.inkTertiary
     Surface(color = if (isDiscover) Color(0xE6101014) else colors.surface, shadowElevation = 0.dp, tonalElevation = 0.dp) {
