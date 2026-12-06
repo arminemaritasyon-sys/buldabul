@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -24,7 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val AddressOrange = Color(0xFFF27A1A)
+private val AddressOrange = MaterialTheme.buldabulColors.brand
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +51,7 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
     LaunchedEffect(Unit) { reload() }
 
     Scaffold(
-        containerColor = Color(0xFFF5F5F5),
+        containerColor = MaterialTheme.buldabulColors.bg,
         topBar = {
             TopAppBar(title = { Text("Adreslerim", fontWeight = FontWeight.SemiBold) }, navigationIcon = {
                 IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) }
@@ -65,12 +66,12 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
         when {
             loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AddressOrange) }
             signedOut -> Column(Modifier.fillMaxSize().padding(pad).padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Adreslerini görmek için giriş yap.", color = Color.Gray)
+                Text("Adreslerini görmek için giriş yap.", color = MaterialTheme.buldabulColors.inkTertiary)
                 Button(onClick = onLogin, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = AddressOrange)) { Text("Giriş Yap") }
             }
             addresses.isEmpty() -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Henüz kayıtlı adresin yok.", color = Color.Gray)
+                    Text("Henüz kayıtlı adresin yok.", color = MaterialTheme.buldabulColors.inkTertiary)
                     TextButton(onClick = { editing = null; editorOpen = true }) { Text("İlk adresini ekle", color = AddressOrange) }
                 }
             }
@@ -80,18 +81,18 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                     Surface(color = Color.White, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(address.title+" · "+address.recipientName, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Color(0xFF252525))
+                                Text(address.title+" · "+address.recipientName, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.ink)
                                 if (address.isDefault) Text("VARSAYILAN", color = AddressOrange, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
-                            Text(address.phone, fontSize = 12.sp, color = Color.Gray)
+                            Text(address.phone, fontSize = 12.sp, color = MaterialTheme.buldabulColors.inkTertiary)
                             Text(listOf(address.neighborhood, address.district, address.city).filter { it.isNotBlank() }.joinToString(" / "), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text(address.addressLine, fontSize = 12.sp, color = Color(0xFF555555))
+                            Text(address.addressLine, fontSize = 12.sp, color = MaterialTheme.buldabulColors.inkSecondary)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                 TextButton(onClick = { editing = address; editorOpen = true }) { Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Düzenle") }
                                 TextButton(onClick = {
                                     busy = true
                                     scope.launch { try { withContext(Dispatchers.IO) { CustomerAccountRepository.deleteAddress(context, address.id) }; reload() } catch (_: Exception) { message = "Adres silinemedi." } finally { busy = false } }
-                                }, enabled = !busy) { Icon(Icons.Default.DeleteOutline, null, tint = Color.Gray, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Sil", color = Color.Gray) }
+                                }, enabled = !busy) { Icon(Icons.Default.DeleteOutline, null, tint = MaterialTheme.buldabulColors.inkTertiary, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Sil", color = MaterialTheme.buldabulColors.inkTertiary) }
                             }
                         }
                     }
