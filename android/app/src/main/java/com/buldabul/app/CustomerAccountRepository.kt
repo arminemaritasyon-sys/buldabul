@@ -8,6 +8,7 @@ import org.json.JSONObject
 
 data class CustomerAddress(
     val id: String,
+    val title: String,
     val recipientName: String,
     val phone: String,
     val city: String,
@@ -52,7 +53,7 @@ object CustomerAccountRepository {
             for (i in 0 until rows.length()) {
                 val row = rows.optJSONObject(i) ?: continue
                 add(CustomerAddress(
-                    row.optString("id"), row.optString("recipient_name"), row.optString("phone"),
+                    row.optString("id"), row.optString("title", "Ev"), row.optString("recipient_name"), row.optString("phone"),
                     row.optString("city"), row.optString("district"), row.optString("neighborhood"),
                     row.optString("address_line"), row.optString("postal_code"), row.optBoolean("is_default")
                 ))
@@ -62,6 +63,7 @@ object CustomerAccountRepository {
 
     fun saveAddress(context: Context, address: CustomerAddress): CustomerAddress {
         val body = JSONObject()
+            .put("title", address.title)
             .put("recipientName", address.recipientName)
             .put("phone", address.phone)
             .put("city", address.city)
@@ -72,7 +74,7 @@ object CustomerAccountRepository {
             .put("isDefault", address.isDefault)
         val json = request(context, "/api/customer/addresses", if (address.id.isBlank()) "POST" else "PATCH", if (address.id.isBlank()) body else body.put("id", address.id))
         val row = json.optJSONObject("item") ?: throw IllegalStateException("ADDRESS_SAVE_FAILED")
-        return CustomerAddress(row.optString("id"), row.optString("recipient_name"), row.optString("phone"), row.optString("city"), row.optString("district"), row.optString("neighborhood"), row.optString("address_line"), row.optString("postal_code"), row.optBoolean("is_default"))
+        return CustomerAddress(row.optString("id"), row.optString("title", "Ev"), row.optString("recipient_name"), row.optString("phone"), row.optString("city"), row.optString("district"), row.optString("neighborhood"), row.optString("address_line"), row.optString("postal_code"), row.optBoolean("is_default"))
     }
 
     fun deleteAddress(context: Context, id: String) {
