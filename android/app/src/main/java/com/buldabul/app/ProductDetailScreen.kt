@@ -40,7 +40,7 @@ private fun productMoney(kurus: Int): String = NumberFormat.getCurrencyInstance(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart: () -> Unit, onLogin: () -> Unit) {
+fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart: () -> Unit, onLogin: () -> Unit, onStore: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val images = product.imageUrls.ifEmpty { listOf(product.imageUrl).filter { it.isNotBlank() } }
@@ -142,7 +142,7 @@ fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart:
                 }
             }
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable(enabled = product.sellerHandle.isNotBlank()) { onStore() }, verticalAlignment = Alignment.CenterVertically) {
                     if (!product.sellerAvatar.isNullOrBlank()) AsyncImage(model = product.sellerAvatar, contentDescription = null, modifier = Modifier.size(38.dp).clip(CircleShape))
                     Column(Modifier.weight(1f).padding(start = 9.dp)) {
                         Text(product.sellerName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
