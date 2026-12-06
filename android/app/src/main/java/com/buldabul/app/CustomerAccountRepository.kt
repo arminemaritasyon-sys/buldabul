@@ -6,6 +6,9 @@ import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class CustomerOrderItem(val title: String, val variant: String, val quantity: Int, val unitPrice: Double, val lineTotal: Double)
+data class CustomerOrder(val id: String, val orderNumber: String, val status: String, val paymentStatus: String, val total: Double, val createdAt: String, val items: List<CustomerOrderItem>)
+
 data class CustomerAddress(
     val id: String,
     val title: String,
@@ -75,6 +78,24 @@ object CustomerAccountRepository {
         val json = request(context, "/api/customer/addresses", if (address.id.isBlank()) "POST" else "PATCH", if (address.id.isBlank()) body else body.put("id", address.id))
         val row = json.optJSONObject("item") ?: throw IllegalStateException("ADDRESS_SAVE_FAILED")
         return CustomerAddress(row.optString("id"), row.optString("title", "Ev"), row.optString("recipient_name"), row.optString("phone"), row.optString("city"), row.optString("district"), row.optString("neighborhood"), row.optString("address_line"), row.optString("postal_code"), row.optBoolean("is_default"))
+    }
+
+    fun orders(context: Context): List<CustomerOrder> {
+        val json = request(context, "/api/customer/orders")
+        val rows = json.optJSONArray("items") ?: JSONArray()
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val array = row.optJSONArray("items") ?: JSONArray()
+                val orderItems = buildList {
+                    for (j in 0 until array.length()) {
+                        val item = array.optJSONObject(j) ?: continue
+                        add(CustomerOrderItem(item.optString("product_title"), item.optString("variant_title"), item.optInt("quantity"), item.optDouble("unit_price"), item.optDouble("line_total")))
+                    }
+                }
+                add(CustomerOrder(row.optString("id"), row.optString("order_number"), row.optString("status"), row.optString("payment_status"), row.optDouble("grand_total"), row.optString("created_at"), orderItems))
+            }
+        }
     }
 
     fun deleteAddress(context: Context, id: String) {
