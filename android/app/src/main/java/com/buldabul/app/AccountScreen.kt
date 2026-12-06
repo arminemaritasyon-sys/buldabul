@@ -30,6 +30,9 @@ fun AccountScreen(onBack: () -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var registering by remember { mutableStateOf(false) }
+    var needsOtp by remember { mutableStateOf(false) }
+    var pendingEmail by remember { mutableStateOf("") }
+    var otp by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -82,39 +85,60 @@ fun AccountScreen(onBack: () -> Unit) {
                 Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
-                Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
-                Text(if (registering) "Hesabını oluştur, alışverişine kaldığın yerden devam et." else "Hesabına giriş yaparak sepetine ve favorilerine ulaş.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
-                if (registering) OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Ad Soyad") }, singleLine = true, shape = RoundedCornerShape(12.dp))
-                OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("E-posta") }, singleLine = true, shape = RoundedCornerShape(12.dp))
-                OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Şifre") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(12.dp))
-                if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
-                Button(
-                    onClick = {
+                if (needsOtp) {
+                    Text("E-posta doğrulaması", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
+                    Text("\${pendingEmail} adresine gönderilen 6 haneli kodu gir.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(otp, { otp = it.filter(Char::isDigit).take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("Doğrulama kodu") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                    if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = {
                         busy = true
-                        message = ""
                         scope.launch {
                             try {
-                                val result = withContext(Dispatchers.IO) {
-                                    if (registering) NeonAuthRepository.signUp(context, name, email, password)
-                                    else NeonAuthRepository.signIn(context, email, password)
-                                }
-                                session = result
-                            } catch (e: Exception) {
-                                message = when (e.message) {
-                                    "SESSION_NOT_FOUND" -> "Giriş tamamlanamadı. Bilgilerini kontrol et."
-                                    "INVALID_EMAIL_OR_PASSWORD", "INVALID_EMAIL_OR_PASSWORD." -> "E-posta veya şifre hatalı."
-                                    else -> "İşlem tamamlanamadı. Bilgilerini kontrol edip tekrar dene."
-                                }
-                            } finally { busy = false }
+                                withContext(Dispatchers.IO) { NeonAuthRepository.verifyEmail(context, pendingEmail, otp) }
+                                session = withContext(Dispatchers.IO) { NeonAuthRepository.session(context) }
+                                if (session == null) message = "Doğrulama tamamlandı ancak oturum açılamadı. Giriş yap."
+                                else needsOtp = false
+                            } catch (_: Exception) { message = "Kod hatalı veya süresi dolmuş. Tekrar kontrol et." }
+                            finally { busy = false }
                         }
-                    },
-                    enabled = !busy && email.contains("@") && password.length >= 8 && (!registering || name.isNotBlank()),
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
-                    shape = RoundedCornerShape(12.dp)
-                ) { Text(if (busy) "Lütfen bekle…" else if (registering) "Hesap Oluştur" else "Giriş Yap") }
-                TextButton(onClick = { registering = !registering; message = "" }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (registering) "Zaten hesabın var mı? Giriş Yap" else "Hesabın yok mu? Kayıt Ol", color = Color(0xFFF27A1A))
+                    }, enabled = !busy && otp.length == 6, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)), shape = RoundedCornerShape(12.dp)) {
+                        Text(if (busy) "Doğrulanıyor…" else "E-postayı Doğrula")
+                    }
+                    TextButton(onClick = { needsOtp = false; registering = true; message = ""; otp = "" }, modifier = Modifier.fillMaxWidth()) { Text("Geri dön", color = Color(0xFFF27A1A)) }
+                } else {
+                    Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
+                    Text(if (registering) "Hesabını oluştur, alışverişine kaldığın yerden devam et." else "Hesabına giriş yaparak sepetine ve favorilerine ulaş.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                    if (registering) OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Ad Soyad") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                    OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("E-posta") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                    OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Şifre") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(12.dp))
+                    if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
+                    Button(
+                        onClick = {
+                            busy = true
+                            message = ""
+                            scope.launch {
+                                try {
+                                    if (registering) {
+                                        withContext(Dispatchers.IO) { NeonAuthRepository.signUp(context, name, email, password) }
+                                        pendingEmail = email.trim()
+                                        needsOtp = true
+                                        otp = ""
+                                    } else {
+                                        session = withContext(Dispatchers.IO) { NeonAuthRepository.signIn(context, email, password) }
+                                    }
+                                } catch (_: Exception) {
+                                    message = if (registering) "Kayıt oluşturulamadı. E-posta adresini kontrol et." else "E-posta veya şifre hatalı."
+                                } finally { busy = false }
+                            }
+                        },
+                        enabled = !busy && email.contains("@") && password.length >= 8 && (!registering || name.isNotBlank()),
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text(if (busy) "Lütfen bekle…" else if (registering) "Hesap Oluştur" else "Giriş Yap") }
+                    TextButton(onClick = { registering = !registering; message = "" }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (registering) "Zaten hesabın var mı? Giriş Yap" else "Hesabın yok mu? Kayıt Ol", color = Color(0xFFF27A1A))
+                    }
                 }
             }
         }
