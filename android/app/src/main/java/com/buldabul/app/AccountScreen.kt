@@ -120,8 +120,8 @@ fun AccountScreen(onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
                 if (needsOtp) {
-                    Text("E-posta doğrulaması", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
-                    Text("\${pendingEmail} adresine gönderilen 6 haneli kodu gir.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                    Text("E-posta doğrulaması", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.ink)
+                    Text("\${pendingEmail} adresine gönderilen 6 haneli kodu gir.", color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodyMedium)
                     OutlinedTextField(otp, { otp = it.filter(Char::isDigit).take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("Doğrulama kodu") }, singleLine = true, shape = RoundedCornerShape(12.dp))
                     if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
                     Button(onClick = {
@@ -136,13 +136,13 @@ fun AccountScreen(onBack: () -> Unit) {
                             } catch (_: Exception) { message = "Kod hatalı veya süresi dolmuş. Tekrar kontrol et." }
                             finally { busy = false }
                         }
-                    }, enabled = !busy && otp.length == 6, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)), shape = RoundedCornerShape(12.dp)) {
+                    }, enabled = !busy && otp.length == 6, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand), shape = RoundedCornerShape(12.dp)) {
                         Text(if (busy) "Doğrulanıyor…" else "E-postayı Doğrula")
                     }
-                    TextButton(onClick = { needsOtp = false; registering = true; message = ""; otp = "" }, modifier = Modifier.fillMaxWidth()) { Text("Geri dön", color = Color(0xFFF27A1A)) }
+                    TextButton(onClick = { needsOtp = false; registering = true; message = ""; otp = "" }, modifier = Modifier.fillMaxWidth()) { Text("Geri dön", color = MaterialTheme.buldabulColors.brand) }
                 } else {
-                    Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
-                    Text(if (registering) "Hesabını oluştur, alışverişine kaldığın yerden devam et." else "Hesabına giriş yaparak sepetine ve favorilerine ulaş.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                    Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.ink)
+                    Text(if (registering) "Hesabını oluştur, alışverişine kaldığın yerden devam et." else "Hesabına giriş yaparak sepetine ve favorilerine ulaş.", color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodyMedium)
                     if (registering) AppInput(name, { name = it }, "Ad Soyad")
                     if (registering) AppInput(phone, { phone = it.filter(Char::isDigit).take(15) }, "Telefon (isteğe bağlı)")
                     AppInput(email, { email = it }, "E-posta")
@@ -169,14 +169,14 @@ fun AccountScreen(onBack: () -> Unit) {
                         },
                         enabled = !busy && email.contains("@") && password.length >= 8 && (!registering || name.isNotBlank()),
                         modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand),
                         shape = RoundedCornerShape(12.dp)
                     ) { Text(if (busy) "Lütfen bekle…" else if (registering) "Hesap Oluştur" else "Giriş Yap") }
                     TextButton(onClick = { registering = !registering; message = "" }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (registering) "Zaten hesabın var mı? Giriş Yap" else "Hesabın yok mu? Kayıt Ol", color = Color(0xFFF27A1A))
+                        Text(if (registering) "Zaten hesabın var mı? Giriş Yap" else "Hesabın yok mu? Kayıt Ol", color = MaterialTheme.buldabulColors.brand)
                     }
                     if (!registering) TextButton(onClick = { showForgot = true; message = "" }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Şifremi Unuttum", color = Color(0xFFF27A1A))
+                        Text("Şifremi Unuttum", color = MaterialTheme.buldabulColors.brand)
                     }
                 }
             }
