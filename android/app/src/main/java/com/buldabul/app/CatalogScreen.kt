@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
-private data class CatalogCard(val id:Int,val brand:String,val name:String,val price:String,val image:String,val tag:String)
+data class CatalogCard(val id:Int,val brand:String,val name:String,val price:String,val image:String,val tag:String)
 private val catalogCards=listOf(
  CatalogCard(1,"ELIF STUDIO","Oversize pamuklu basic tişört","₺449,00","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600","ÇOK SATAN"),
  CatalogCard(2,"NOVA","Günlük şehir sneaker","₺1.249,00","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","YENİ"),
