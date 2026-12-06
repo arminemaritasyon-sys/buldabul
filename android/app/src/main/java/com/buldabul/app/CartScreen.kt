@@ -19,6 +19,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
+import com.buldabul.app.ui.components.AppButton
+import com.buldabul.app.ui.components.EmptyState
+import com.buldabul.app.ui.theme.buldabulColors
+import com.buldabul.app.ui.theme.buldabulShapes
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -94,35 +99,33 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
     val totals = calculateCart(items, selected, coupon)
 
     Scaffold(
-        containerColor = Color(0xFFF5F5F5),
+        containerColor = MaterialTheme.buldabulColors.bg,
         topBar = {
-            TopAppBar(title = { Text("Sepetim", fontWeight = FontWeight.SemiBold) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White))
+            TopAppBar(title = { Text("Sepetim", fontWeight = FontWeight.SemiBold) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.buldabulColors.surface))
         },
         bottomBar = {
             if (items.isNotEmpty()) Surface(color = Color.White, shadowElevation = 12.dp) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Toplam (${totals.count} ürün)", style = MaterialTheme.typography.labelMedium, color = Color.Gray)
                         Text(cartMoney(totals.total), fontWeight = FontWeight.Bold, color = Color(0xFFF27A1A), style = MaterialTheme.typography.titleLarge)
                     }
-                    Button(onClick = { summaryOpen = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) { Text("Sipariş Özeti") }
+                    AppButton("Sipariş Özeti", onClick = { summaryOpen = true }, modifier = Modifier.weight(1f))
                 }
             }
         }
     ) { pad ->
         if (loading) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
+            Column(Modifier.fillMaxSize().padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { repeat(3) { Surface(color = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.large) { Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(88.dp, 104.dp).clip(MaterialTheme.buldabulShapes.medium).background(MaterialTheme.buldabulColors.surfaceMuted)); Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) { Box(Modifier.fillMaxWidth(.6f).height(11.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.buldabulColors.surfaceMuted)); Box(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.buldabulColors.surfaceMuted)) } } } } }
         } else if (signedOut) {
-            Column(Modifier.fillMaxSize().padding(pad).padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Sepetini görmek için giriş yap.", color = Color.Gray)
-                Button(onClick = onLogin, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) { Text("Giriş Yap") }
+            Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center) {
+                EmptyState("Sepetini görmek için giriş yap", "Giriş yaptıktan sonra sepetindeki ürünlere ulaşabilirsin.", "Giriş Yap", onLogin)
             }
         } else if (loadMessage.isNotBlank()) {
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text(loadMessage, color = Color.Gray) }
         } else if (items.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(pad).padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Sepetin henüz boş", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Buldabul'da keşfettiğin ürünleri burada görebilirsin.", Modifier.padding(top = 8.dp), color = Color.Gray)
+            Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center) {
+                EmptyState("Sepetin henüz boş", "Buldabul'da keşfettiğin ürünleri burada görebilirsin.", "Alışverişe dön", onBack)
             }
         } else LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             item {
@@ -135,10 +138,10 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
             }
             lazyItems(items, key = { it.id + (it.color ?: "") + (it.size ?: "") }) { item ->
                 val index = items.indexOf(item)
-                Surface(shape = RoundedCornerShape(14.dp), color = Color.White) {
+                Surface(shape = MaterialTheme.buldabulShapes.large, color = MaterialTheme.buldabulColors.surface) {
                     Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(selected.getOrElse(index) { true }, { value -> selected = selected.toMutableList().also { while (it.size < items.size) it.add(true); it[index] = value } }, colors = CheckboxDefaults.colors(checkedColor = Color(0xFFF27A1A)))
-                        AsyncImage(model = item.image, contentDescription = item.name, modifier = Modifier.size(88.dp))
+                        AsyncImage(model = item.image, contentDescription = item.name, modifier = Modifier.size(88.dp).clip(MaterialTheme.buldabulShapes.medium), contentScale = ContentScale.Crop)
                         Column(Modifier.weight(1f).padding(start = 9.dp)) {
                             Text(item.sellerName, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             Text(item.name, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
@@ -170,14 +173,14 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
         }
     }
 
-    if (couponOpen) ModalBottomSheet(onDismissRequest = { couponOpen = false }, containerColor = Color.White) {
+    if (couponOpen) ModalBottomSheet(onDismissRequest = { couponOpen = false }, containerColor = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.sheet, scrimColor = Color.Black.copy(alpha = .4f), dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 8.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD9D9E0))) }) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Kupon seç", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             listOf("BULDABUL10", "HOSGELDIN").forEach { code -> OutlinedButton(onClick = { coupon = code; couponOpen = false }, modifier = Modifier.fillMaxWidth()) { Text(code) } }
             TextButton(onClick = { coupon = null; couponOpen = false }) { Text("Kuponu kaldır") }
         }
     }
-    if (summaryOpen) ModalBottomSheet(onDismissRequest = { summaryOpen = false }, containerColor = Color.White) {
+    if (summaryOpen) ModalBottomSheet(onDismissRequest = { summaryOpen = false }, containerColor = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.sheet, scrimColor = Color.Black.copy(alpha = .4f), dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 8.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD9D9E0))) }) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Ödenecek tutar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(cartMoney(totals.total), style = MaterialTheme.typography.headlineMedium, color = Color(0xFFF27A1A), fontWeight = FontWeight.Bold)
