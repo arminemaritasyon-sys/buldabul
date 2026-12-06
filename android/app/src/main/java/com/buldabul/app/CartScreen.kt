@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
-private data class CartLine(val id:Int,val brand:String,val name:String,val image:String,val price:Int,val old:Int,val stock:Int,val qty:Int)
-private val cartSeed=listOf(
+data class CartLine(val id:Int,val brand:String,val name:String,val image:String,val price:Int,val old:Int,val stock:Int,val qty:Int)
+val cartSeed=listOf(
  CartLine(101,"ELIF STUDIO","Oversize pamuklu basic tişört","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=500",449,599,5,2),
  CartLine(108,"ELIF STUDIO","Keten görünümlü günlük gömlek","https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500",699,899,8,1),
  CartLine(104,"DENİZ HOME","Minimal dekoratif vazo","https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=500",599,799,3,1),
@@ -40,12 +40,15 @@ private fun calculateCart(items:List<CartLine>,qty:List<Int>,selected:List<Boole
 }
 private fun moneyKurus(k:Int):String="₺"+String.format(java.util.Locale("tr","TR"),"%,.2f",k/100.0)
 
+object NativeCartStore { val items = androidx.compose.runtime.mutableStateListOf<CartLine>().apply { addAll(cartSeed) } }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartScreen(onBack:()->Unit) {
- var items by remember { mutableStateOf(cartSeed) }
- var qty by remember { mutableStateOf(cartSeed.map{it.qty}) }
- var selected by remember { mutableStateOf(cartSeed.map{true}) }
+ val items=NativeCartStore.items
+ var qty by remember { mutableStateOf(items.map{it.qty}) }
+ var selected by remember { mutableStateOf(items.map{true}) }
+ LaunchedEffect(items.size) { qty=items.map{it.qty}; selected=items.map{true} }
  var coupon by remember { mutableStateOf<String?>(null) }
  var couponOpen by remember { mutableStateOf(false) }
  var summaryOpen by remember { mutableStateOf(false) }
@@ -73,7 +76,7 @@ fun CartScreen(onBack:()->Unit) {
        Text(qty[index].toString(),fontWeight=FontWeight.Bold)
        IconButton(onClick={qty=qty.toMutableList().also{it[index]=(it[index]+1).coerceAtMost(item.stock)}},modifier=Modifier.size(32.dp),enabled=qty[index]<item.stock){Icon(Icons.Default.Add,null)}
        Spacer(Modifier.weight(1f))
-       IconButton(onClick={items=items.filterIndexed{ix,_->ix!=index};qty=qty.filterIndexed{ix,_->ix!=index};selected=selected.filterIndexed{ix,_->ix!=index}}){Icon(Icons.Default.DeleteOutline,null,tint=Color.Gray)}
+       IconButton(onClick={items.removeAt(index);qty=qty.filterIndexed{ix,_->ix!=index};selected=selected.filterIndexed{ix,_->ix!=index}}){Icon(Icons.Default.DeleteOutline,null,tint=Color.Gray)}
       }
      }
     }}
