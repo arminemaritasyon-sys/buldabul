@@ -1,0 +1,122 @@
+package com.buldabul.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AccountScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var session by remember { mutableStateOf<CustomerSession?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var busy by remember { mutableStateOf(false) }
+    var registering by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        session = withContext(Dispatchers.IO) {
+            NeonAuthRepository.initialize(context)
+            NeonAuthRepository.session(context)
+        }
+        loading = false
+    }
+
+    Scaffold(
+        containerColor = Color(0xFFF5F5F5),
+        topBar = {
+            TopAppBar(title = { Text("Hesabım", fontWeight = FontWeight.SemiBold) }, navigationIcon = {
+                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Geri") }
+            }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White))
+        }
+    ) { pad ->
+        when {
+            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
+            session != null -> Column(
+                Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(session!!.name.ifBlank { "Buldabul kullanıcısı" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(session!!.email, color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Button(
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            withContext(Dispatchers.IO) { NeonAuthRepository.signOut(context) }
+                            session = null
+                            busy = false
+                        }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text(if (busy) "Çıkış yapılıyor…" else "Çıkış Yap") }
+            }
+            else -> Column(
+                Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
+            ) {
+                Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
+                Text(if (registering) "Hesabını oluştur, alışverişine kaldığın yerden devam et." else "Hesabına giriş yaparak sepetine ve favorilerine ulaş.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                if (registering) OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Ad Soyad") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("E-posta") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Şifre") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(12.dp))
+                if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
+                Button(
+                    onClick = {
+                        busy = true
+                        message = ""
+                        scope.launch {
+                            try {
+                                val result = withContext(Dispatchers.IO) {
+                                    if (registering) NeonAuthRepository.signUp(context, name, email, password)
+                                    else NeonAuthRepository.signIn(context, email, password)
+                                }
+                                session = result
+                            } catch (e: Exception) {
+                                message = when (e.message) {
+                                    "SESSION_NOT_FOUND" -> "Giriş tamamlanamadı. Bilgilerini kontrol et."
+                                    "INVALID_EMAIL_OR_PASSWORD", "INVALID_EMAIL_OR_PASSWORD." -> "E-posta veya şifre hatalı."
+                                    else -> "İşlem tamamlanamadı. Bilgilerini kontrol edip tekrar dene."
+                                }
+                            } finally { busy = false }
+                        }
+                    },
+                    enabled = !busy && email.contains("@") && password.length >= 8 && (!registering || name.isNotBlank()),
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text(if (busy) "Lütfen bekle…" else if (registering) "Hesap Oluştur" else "Giriş Yap") }
+                TextButton(onClick = { registering = !registering; message = "" }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (registering) "Zaten hesabın var mı? Giriş Yap" else "Hesabın yok mu? Kayıt Ol", color = Color(0xFFF27A1A))
+                }
+            }
+        }
+    }
+}
