@@ -314,6 +314,21 @@ fun AppStepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, canIncrement
     }
 }
 
+
+@Composable
+fun AppToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.buldabulColors
+    Box(
+        modifier.width(46.dp).height(28.dp).clip(CircleShape)
+            .background(if (checked) colors.brand else colors.line)
+            .clickable { onChange(!checked) }
+            .padding(3.dp),
+        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart
+    ) {
+        Box(Modifier.size(22.dp).clip(CircleShape).background(Color.White))
+    }
+}
+
 @Composable
 fun EmptyState(title: String, description: String, buttonLabel: String? = null, onClick: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
