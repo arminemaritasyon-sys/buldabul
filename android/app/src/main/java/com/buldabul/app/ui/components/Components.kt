@@ -196,7 +196,7 @@ fun ProductCard(
                 Text("%$discount", Modifier.align(Alignment.TopStart).padding(8.dp).clip(CircleShape).background(colors.brandSoft).padding(horizontal = 9.dp, vertical = 5.dp), color = colors.brandInk, style = MaterialTheme.typography.labelSmall)
             }
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .92f)).clickable(onClick = onFavorite), contentAlignment = Alignment.Center) {
-                Icon(if (isFavorite) FavoriteFilled else FavoriteOutlined, contentDescription = "Favorilere ekle", tint = if (isFavorite) colors.brand else colors.ink, modifier = Modifier.size(18.dp))
+                Icon(if (isFavorite) Icons.Filled.FavoriteFilled else Icons.Outlined.FavoriteOutlined, contentDescription = "Favorilere ekle", tint = if (isFavorite) colors.brand else colors.ink, modifier = Modifier.size(18.dp))
             }
             Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(36.dp).clip(CircleShape).background(colors.brand).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, contentDescription = "Sepete ekle", tint = Color.White, modifier = Modifier.size(22.dp))
@@ -225,11 +225,11 @@ fun ProductCard(
 fun BuldabulBottomBar(selected: String, cartCount: Int, isDiscover: Boolean, onSelect: (String) -> Unit) {
     val colors = MaterialTheme.buldabulColors
     val tabs = listOf(
-        Triple("Ana Sayfa", HomeOutlined, HomeFilled),
-        Triple("Keşfet", ExploreOutlined, ExploreFilled),
-        Triple("Favoriler", FavoriteOutlined, FavoriteFilled),
-        Triple("Sepet", ShoppingBagOutlined, ShoppingBagFilled),
-        Triple("Hesabım", PersonOutlined, PersonFilled)
+        Triple("Ana Sayfa", Icons.Outlined.HomeOutlined, Icons.Filled.HomeFilled),
+        Triple("Keşfet", Icons.Outlined.ExploreOutlined, Icons.Filled.ExploreFilled),
+        Triple("Favoriler", Icons.Outlined.FavoriteOutlined, Icons.Filled.FavoriteFilled),
+        Triple("Sepet", Icons.Outlined.ShoppingBagOutlined, Icons.Filled.ShoppingBagFilled),
+        Triple("Hesabım", Icons.Outlined.PersonOutlined, Icons.Filled.PersonFilled)
     )
     val fg = if (isDiscover) Color.White else colors.inkTertiary
     Surface(color = if (isDiscover) Color(0xE6101014) else colors.surface, shadowElevation = 0.dp, tonalElevation = 0.dp) {
@@ -318,7 +318,7 @@ fun AppStepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, canIncrement
 fun EmptyState(title: String, description: String, buttonLabel: String? = null, onClick: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.buldabulColors.brandSoft), contentAlignment = Alignment.Center) {
-            Icon(ShoppingBagFilled, null, tint = MaterialTheme.buldabulColors.brand, modifier = Modifier.size(30.dp))
+            Icon(Icons.Filled.ShoppingBagFilled, null, tint = MaterialTheme.buldabulColors.brand, modifier = Modifier.size(30.dp))
         }
         Text(title, color = MaterialTheme.buldabulColors.ink, style = MaterialTheme.typography.titleLarge)
         Text(description, color = MaterialTheme.buldabulColors.inkSecondary, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
