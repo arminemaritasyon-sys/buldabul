@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +21,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.buldabul.app.ui.components.BuldabulBottomBar
+import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,8 +52,21 @@ fun HomeScreen() {
     BackHandler(enabled = selected != "Ana Sayfa") {
         selected = when (selected) { "Mağaza" -> "Ürün"; "Ürün" -> "Ana Sayfa"; else -> "Ana Sayfa" }
     }
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.context as? Activity)?.window
+        if (window != null) {
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = selected != "Keşfet"
+        }
+    }
+    val cartCount by rememberCartBadgeCount()
+    val showBottomBar = selected !in setOf("Ürün", "Sepet", "Ödeme")
+    Column(Modifier.fillMaxSize().background(MaterialTheme.buldabulColors.bg)) {
+        Box(
+            Modifier.weight(1f).fillMaxWidth().then(
+                if (selected == "Keşfet") Modifier else Modifier.statusBarsPadding()
+            )
+        ) {
             when (selected) {
                 "Keşfet" -> DiscoverScreen(onProduct = { product -> selectedProduct = product; selected = "Ürün" }, onLogin = { selected = "Hesabım" })
                 "Sepet" -> CartScreen(onBack = { selected = "Ana Sayfa" }, onLogin = { selected = "Hesabım" })
@@ -68,23 +86,15 @@ fun HomeScreen() {
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().background(Color(0xFFF5F5F5)).padding(horizontal = 18.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-            Surface(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = Color.White.copy(alpha = .96f), shadowElevation = 12.dp) {
-                Row(Modifier.padding(5.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    val tabs = listOf("Ana Sayfa", "Keşfet", "Favoriler", "Sepet", "Hesabım")
-                    val icons = listOf(Icons.Default.Home, Icons.Default.Explore, Icons.Default.FavoriteBorder, Icons.Default.ShoppingCart, Icons.Default.PersonOutline)
-                    tabs.forEachIndexed { i, tab ->
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
-                                .background(if (selected == tab) Color(0xFFF1F1F1) else Color.Transparent)
-                                .clickable { selected = tab }.padding(vertical = 7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(icons[i], contentDescription = tab, tint = if (selected == tab) Orange else Ink, modifier = Modifier.size(21.dp))
-                            Text(tab, fontSize = 8.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold, color = if (selected == tab) Orange else Ink)
-                        }
-                    }
-                }
+        if (showBottomBar) {
+            val barColor = if (selected == "Keşfet") MaterialTheme.buldabulColors.discoverBar else MaterialTheme.buldabulColors.surface
+            Box(Modifier.fillMaxWidth().background(barColor).navigationBarsPadding()) {
+                BuldabulBottomBar(
+                    selected = selected,
+                    cartCount = cartCount,
+                    isDiscover = selected == "Keşfet",
+                    onSelect = { selected = it }
+                )
             }
         }
     }
