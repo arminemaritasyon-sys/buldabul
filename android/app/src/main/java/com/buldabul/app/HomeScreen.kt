@@ -143,9 +143,9 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
         productsLoading = false
     }
 
-    val deals = remember(liveProducts) { liveProducts.filter { (it.oldPriceKurus ?: 0) > it.priceKurus }.ifEmpty { liveProducts } }
-    val bestSellers = remember(liveProducts) { liveProducts.sortedByDescending { it.stock } }
-    val newest = remember(liveProducts) { liveProducts.reversed() }
+    val deals = remember(liveProducts) { liveProducts.filter { (it.oldPriceKurus ?: 0) > it.priceKurus } }
+    val bestSellers = remember(liveProducts) { liveProducts }
+    val newest = remember(liveProducts) { liveProducts }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
