@@ -161,6 +161,7 @@ fun ProductDetailScreen(
                             }
                         }
                     }
+                    )
                 }
             }
         }
