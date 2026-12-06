@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { authenticateCustomer, customerCartId, database } from "../../../../lib/customer-auth";
 
 export const runtime = "nodejs";
-const stockOf = (payload: any) => {
+const stockOf = (payload: any, colorId = "", size = "") => {
   const stock = payload?.stok;
   if (stock?.tip === "tek") return Math.max(0, Number(stock.adet) || 0);
-  if (stock?.tip === "matris" && stock.hucreler && typeof stock.hucreler === "object")
-    return Object.values(stock.hucreler).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
+  if (stock?.tip === "matris" && stock.hucreler && typeof stock.hucreler === "object") {
+    const cells = stock.hucreler as Record<string, unknown>;
+    if (colorId || size) return Math.max(0, Number(cells[`${colorId || "_"}|${size || "_"}`]) || 0);
+    return Object.values(cells).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
+  }
   return 0;
 };
 const variantKey = (colorId: string, size: string) => JSON.stringify({ colorId, size });
@@ -69,7 +72,7 @@ export async function POST(req: NextRequest) {
       WHERE p.id = ${productId} AND p.status = 'yayinda' AND s.status = 'active' LIMIT 1
     `;
     if (!products[0]) return NextResponse.json({ error: "PRODUCT_NOT_AVAILABLE" }, { status: 404 });
-    const stock = stockOf(products[0].payload);
+    const stock = stockOf(products[0].payload, colorId, size);
     if (stock <= 0) return NextResponse.json({ error: "OUT_OF_STOCK" }, { status: 409 });
     const requested = Math.floor(Number(body.quantity) || 1);
     if (requested < 1 || requested > stock) return NextResponse.json({ error: "INVALID_QUANTITY", stock }, { status: 400 });
