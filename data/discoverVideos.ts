@@ -1,6 +1,6 @@
 export type DiscoverProduct = {
  id:number; sellerProductId?:string; name:string; brand:string; image:string; images:string[]; price:number; oldPrice:number; discount:number; stock:number;
- colors:string[]; sizes:string[]; rating:string; reviews:string; category:string; hasOptions:boolean;
+ colors:string[]; colorOptions?:{id:string;hex:string;name:string}[]; sizes:string[]; rating:string; reviews:string; category:string; hasOptions:boolean;
 };
 export type DiscoverVideo = {
  id:number; sellerVideoId?:string; videoUrl:string; posterUrl:string; influencer:{username:string;name:string;avatar:string;followers:string;verified:boolean};
