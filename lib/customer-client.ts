@@ -26,16 +26,16 @@ export const addSharedFavorite = (productId: string) =>
 export const toggleSharedFavorite = (productId: string) =>
   customerApi("/api/customer/favorites", { method: "POST", body: JSON.stringify({ action: "toggle", productId }) });
 
-export type SharedAddress = { id: string; recipient_name: string; phone: string; city: string; district: string; neighborhood?: string | null; address_line: string; postal_code?: string | null; is_default: boolean; created_at: string };
+export type SharedAddress = { id: string; title: string; recipient_name: string; phone: string; city: string; district: string; neighborhood?: string | null; address_line: string; postal_code?: string | null; is_default: boolean; created_at: string };
 export const getSharedAddresses = () => customerApi<{ items: SharedAddress[] }>("/api/customer/addresses");
 export const createSharedAddress = (input: Omit<SharedAddress, "id" | "created_at">) =>
   customerApi<{ item: SharedAddress }>("/api/customer/addresses", { method: "POST", body: JSON.stringify({
-    recipientName: input.recipient_name, phone: input.phone, city: input.city, district: input.district,
+    title: input.title, recipientName: input.recipient_name, phone: input.phone, city: input.city, district: input.district,
     neighborhood: input.neighborhood || "", addressLine: input.address_line, postalCode: input.postal_code || "", isDefault: input.is_default
   }) });
 export const updateSharedAddress = (input: SharedAddress) =>
   customerApi<{ item: SharedAddress }>("/api/customer/addresses", { method: "PATCH", body: JSON.stringify({
-    id: input.id, recipientName: input.recipient_name, phone: input.phone, city: input.city, district: input.district,
+    id: input.id, title: input.title, recipientName: input.recipient_name, phone: input.phone, city: input.city, district: input.district,
     neighborhood: input.neighborhood || "", addressLine: input.address_line, postalCode: input.postal_code || "", isDefault: input.is_default
   }) });
 export const deleteSharedAddress = (id: string) =>
