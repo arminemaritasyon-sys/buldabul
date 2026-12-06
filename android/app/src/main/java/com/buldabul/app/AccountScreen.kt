@@ -113,7 +113,7 @@ fun AccountScreen(onBack: () -> Unit) {
                         session = null
                         busy = false
                     }
-                }
+                })
             }
             else -> Column(
                 Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp),
