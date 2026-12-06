@@ -6,6 +6,7 @@ import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class CustomerVideoComment(val id: String, val body: String, val author: String, val avatar: String, val createdAt: String)
 data class CustomerOrderItem(val title: String, val variant: String, val quantity: Int, val unitPrice: Double, val lineTotal: Double)
 data class CustomerOrder(val id: String, val orderNumber: String, val status: String, val paymentStatus: String, val total: Double, val createdAt: String, val items: List<CustomerOrderItem>)
 
@@ -113,6 +114,20 @@ object CustomerAccountRepository {
             for (i in 0 until rows.length()) {
                 val row = rows.optJSONObject(i) ?: continue
                 put(row.optString("videoId"), row)
+            }
+        }
+    }
+
+    fun videoComments(context: Context, videoId: String): List<CustomerVideoComment> {
+        val path = "/api/customer/video-interactions?videoId=" + java.net.URLEncoder.encode(videoId, "UTF-8")
+        val json = try { request(context, path) } catch (e: Exception) {
+            if (e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED") publicRequest(path) else throw e
+        }
+        val rows = json.optJSONArray("comments") ?: JSONArray()
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                add(CustomerVideoComment(row.optString("id"), row.optString("body"), row.optString("display_name").ifBlank { row.optString("username", "Buldabul kullanıcısı") }, row.optString("avatar_url"), row.optString("created_at")))
             }
         }
     }
