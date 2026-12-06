@@ -48,6 +48,7 @@ export async function GET(req: NextRequest) {
     const sp = req.nextUrl.searchParams;
     const q = normalize(sp.get("q") || "");
     const category = sp.get("category") || "";
+    const seller = normalize(sp.get("seller") || "");
     const brands = sp.getAll("brand").flatMap(x => x.split(",")).filter(Boolean).map(normalize);
     const sizes = sp.getAll("size").flatMap(x => x.split(",")).filter(Boolean).map(normalize);
     const colors = sp.getAll("color").flatMap(x => x.split(",")).filter(Boolean).map(normalize);
@@ -61,6 +62,7 @@ export async function GET(req: NextRequest) {
       const searchable = normalize([p.name, p.brand, p.category, p.subCategory, p.sellerName].join(" "));
       return (!q || q.split(/\s+/).every(word => searchable.includes(word))) &&
         (!category || p.categorySlug === category || p.subSlug === category || normalize(p.category) === normalize(category) || normalize(p.subCategory) === normalize(category)) &&
+        (!seller || normalize(p.seller) === seller) &&
         (!brands.length || brands.some(b => b === normalize(p.brand))) &&
         (!sizes.length || sizes.some(s => p.sizes.some((x: string) => normalize(x) === s))) &&
         (!colors.length || colors.some(s => p.colors.some((x: string) => normalize(x) === s))) &&
