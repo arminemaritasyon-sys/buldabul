@@ -69,7 +69,7 @@ fun HomeScreen() {
                 "Sepet" -> CartScreen(onBack = { selected = "Ana Sayfa" }, onLogin = { selected = "Hesabım" })
                 "Favoriler" -> FavoritesScreen(onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }, onLogin = { selected = "Hesabım" })
                 "Hesabım" -> AccountScreen(onBack = { selected = "Ana Sayfa" })
-                "Mağaza" -> StoreScreen(handle = selectedStoreHandle, onBack = { selected = "Ürün" }, onProduct = { selectedProduct = it; selected = "Ürün" })
+                "Mağaza" -> StoreScreen(handle = selectedStoreHandle, onBack = { selected = "Ürün" }, onProduct = { selectedProduct = it; selected = "Ürün" }, onDiscover = { selected = "Keşfet" })
                 "Ürün" -> selectedProduct?.let { ProductDetailScreen(product = it, onBack = { selected = "Ana Sayfa" }, onCart = { selected = "Sepet" }, onLogin = { selected = "Hesabım" }, onStore = { selectedStoreHandle = it.sellerHandle; selected = "Mağaza" }) }
                     ?: SimpleDestination("Ürün", "Ürün bilgisi yüklenemedi.", onBack = { selected = "Ana Sayfa" })
                 else -> when {
