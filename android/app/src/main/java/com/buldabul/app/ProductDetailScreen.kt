@@ -115,7 +115,7 @@ fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart:
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
                         shape = RoundedCornerShape(12.dp)
-                    )                    ) { Icon(Icons.Default.ShoppingCart, null); Text(if (busy) " Ekleniyor…" else " Sepete Ekle") }
+                    ) { Icon(Icons.Default.ShoppingCart, null); Text(if (busy) " Ekleniyor…" else " Sepete Ekle") }
                 }
             }
         }
