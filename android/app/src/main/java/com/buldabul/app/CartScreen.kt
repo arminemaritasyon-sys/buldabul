@@ -25,6 +25,7 @@ import com.buldabul.app.ui.components.AppButton
 import com.buldabul.app.ui.components.EmptyState
 import com.buldabul.app.ui.theme.buldabulColors
 import com.buldabul.app.ui.theme.buldabulShapes
+import com.buldabul.app.util.displayStoreName
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -111,7 +112,7 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                         Text("Toplam (${totals.count} ürün)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.buldabulColors.inkTertiary)
                         Text(cartMoney(totals.total), fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.brand, style = MaterialTheme.typography.titleLarge)
                     }
-                    AppButton("Sipariş Özeti", onClick = { summaryOpen = true }, modifier = Modifier.weight(1f))
+                    AppButton("Sepeti Onayla", onClick = { summaryOpen = true }, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -144,7 +145,7 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                         Checkbox(selected.getOrElse(index) { true }, { value -> selected = selected.toMutableList().also { while (it.size < items.size) it.add(true); it[index] = value } }, colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.buldabulColors.brand))
                         AsyncImage(model = item.image, contentDescription = item.name, modifier = Modifier.size(88.dp).clip(MaterialTheme.buldabulShapes.medium), contentScale = ContentScale.Crop)
                         Column(Modifier.weight(1f).padding(start = 9.dp)) {
-                            Text(item.sellerName, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text(displayStoreName(item.sellerName), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             Text(item.name, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
                             if (item.size != null || item.color != null) Text(listOfNotNull(item.color, item.size).joinToString(" · "), color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.labelSmall)
                             Text(cartMoney(item.priceKurus), color = MaterialTheme.buldabulColors.brand, fontWeight = FontWeight.Bold)
@@ -167,7 +168,19 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                         Text("Ürün indirimi: -${cartMoney(totals.productDiscount)}")
                         Text("Kupon indirimi: -${cartMoney(totals.couponDiscount)}")
                         Text("Kargo: ${if (totals.shipping == 0) "Ücretsiz" else cartMoney(totals.shipping)}")
-                        Text("500 TL ve üzeri sepetlerde ücretsiz kargo", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.buldabulColors.inkTertiary)
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(
+                                if (totals.shipping == 0) "Ücretsiz kargo kazandın" else "Ücretsiz kargo için ${cartMoney((50000 - totals.subtotal).coerceAtLeast(0))} daha",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.buldabulColors.inkSecondary
+                            )
+                            LinearProgressIndicator(
+                                progress = { (totals.subtotal / 50000f).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(4.dp),
+                                color = MaterialTheme.buldabulColors.brand,
+                                trackColor = MaterialTheme.buldabulColors.surfaceMuted
+                            )
+                        }
                     }
                 }
             }
