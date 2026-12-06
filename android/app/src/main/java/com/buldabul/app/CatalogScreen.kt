@@ -18,61 +18,125 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import kotlinx.coroutines.delay
+import java.text.NumberFormat
+import java.util.Locale
 
-data class CatalogCard(val id:Int,val brand:String,val name:String,val price:String,val image:String,val tag:String)
-private val catalogCards=listOf(
- CatalogCard(1,"ELIF STUDIO","Oversize pamuklu basic tişört","₺449,00","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600","ÇOK SATAN"),
- CatalogCard(2,"NOVA","Günlük şehir sneaker","₺1.249,00","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","YENİ"),
- CatalogCard(3,"MIRA","Günlük omuz çantası","₺1.149,00","https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600",""),
- CatalogCard(4,"SOUNDUP","Kablosuz kulaklık","₺799,00","https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600","İNDİRİM"),
- CatalogCard(5,"DENİZ HOME","Minimal dekoratif vazo","₺599,00","https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600",""),
- CatalogCard(6,"VISTA","Retro güneş gözlüğü","₺599,00","https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600",""),
- CatalogCard(7,"MOMENT","Minimal kol saati","₺899,00","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",""),
- CatalogCard(8,"PIXEL","Akıllı masa lambası","₺999,00","https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600","")
-)
+private val CatalogOrange = Color(0xFFF27A1A)
+private fun catalogMoney(kurus: Int): String = NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(kurus / 100.0)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogScreen(category:String,onBack:()->Unit,onProduct:()->Unit) {
- var query by remember { mutableStateOf("") }
- var sheet by remember { mutableStateOf<String?>(null) }
- var freeShipping by remember { mutableStateOf(false) }
- var videoOnly by remember { mutableStateOf(false) }
- var sort by remember { mutableStateOf("Önerilen") }
- val normalized=query.lowercase().replace("ı","i").replace("ğ","g").replace("ü","u").replace("ş","s").replace("ö","o").replace("ç","c")
- val visible=catalogCards.filter{it.name.lowercase().replace("ı","i").replace("ğ","g").replace("ü","u").replace("ş","s").replace("ö","o").replace("ç","c").contains(normalized)}
- Scaffold(containerColor=Color(0xFFF5F5F5),topBar={
-  TopAppBar(title={Text(category,fontWeight=FontWeight.Bold)},navigationIcon={IconButton(onClick=onBack){Icon(Icons.Default.ArrowBack,null)}},colors=TopAppBarDefaults.topAppBarColors(containerColor=Color.White))
- }) { pad ->
-  Column(Modifier.fillMaxSize().padding(pad)) {
-   OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth().background(Color.White).padding(horizontal=12.dp,vertical=8.dp),placeholder={Text("Ürün veya marka ara")},leadingIcon={Icon(Icons.Default.Search,null)},singleLine=true,shape=RoundedCornerShape(24.dp))
-   Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal=12.dp,vertical=7.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-    OutlinedButton(onClick={sheet="Filtrele"},modifier=Modifier.weight(1f)){Icon(Icons.Default.FilterList,null);Text("Filtrele")}
-    OutlinedButton(onClick={sheet="Sırala"},modifier=Modifier.weight(1f)){Icon(Icons.Default.Sort,null);Text(sort)}
-   }
-   Text("${visible.size} ürün listeleniyor",Modifier.padding(horizontal=14.dp,vertical=9.dp),color=Color.Gray,style=MaterialTheme.typography.labelMedium)
-   LazyVerticalGrid(columns=GridCells.Fixed(2),modifier=Modifier.fillMaxSize(),contentPadding=PaddingValues(10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-    items(visible) { item ->
-     Surface(color=Color.White,shape=RoundedCornerShape(12.dp),modifier=Modifier.clickable(onClick=onProduct)) {
-      Column {
-       Box { AsyncImage(model=item.image,contentDescription=item.name,modifier=Modifier.fillMaxWidth().height(190.dp));if(item.tag.isNotEmpty())Text(item.tag,Modifier.align(Alignment.TopStart).padding(8.dp).background(Color(0xFFF27A1A),RoundedCornerShape(4.dp)).padding(5.dp),color=Color.White,style=MaterialTheme.typography.labelSmall) }
-       Column(Modifier.padding(10.dp)) { Text(item.brand,style=MaterialTheme.typography.labelSmall,fontWeight=FontWeight.Bold);Text(item.name,minLines=2,style=MaterialTheme.typography.bodySmall);Text(item.price,color=Color(0xFFF27A1A),fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=5.dp)) }
-      }
-     }
+fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceProduct) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var sheet by remember { mutableStateOf<String?>(null) }
+    var stockOnly by remember { mutableStateOf(false) }
+    var sort by remember { mutableStateOf("Önerilen") }
+    var products by remember { mutableStateOf<List<MarketplaceProduct>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf(false) }
+
+    LaunchedEffect(category, query) {
+        loading = true
+        error = false
+        delay(260)
+        try {
+            val result = MarketplaceRepository.products(query)
+            products = result.filter { item ->
+                category.isBlank() || item.categoryNames.any { it.contains(category, ignoreCase = true) } ||
+                    item.name.contains(category, ignoreCase = true)
+            }
+            loading = false
+        } catch (_: Exception) {
+            error = true
+            products = emptyList()
+            loading = false
+        }
     }
-   }
-  }
- }
- if(sheet!=null) ModalBottomSheet(onDismissRequest={sheet=null},containerColor=Color.White) {
-  Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-   Text(sheet!!,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-   if(sheet=="Filtrele") {
-    Row(verticalAlignment=Alignment.CenterVertically){Text("Ücretsiz kargo",Modifier.weight(1f));Switch(freeShipping,{freeShipping=it})}
-    Row(verticalAlignment=Alignment.CenterVertically){Text("Videolu ürünler",Modifier.weight(1f));Switch(videoOnly,{videoOnly=it})}
-    Button(onClick={sheet=null},modifier=Modifier.fillMaxWidth()){Text("Sonuçları göster")}
-   } else listOf("Önerilen","En çok satanlar","Fiyat: Artan","Fiyat: Azalan","En yeniler").forEach{TextButton(onClick={sort=it;sheet=null}){Text(it)}}
-  }
- }
+
+    val visible = remember(products, stockOnly, sort) {
+        var result = products.filter { !stockOnly || it.stock > 0 }
+        result = when (sort) {
+            "Fiyat: Düşükten Yükseğe" -> result.sortedBy { it.priceKurus }
+            "Fiyat: Yüksekten Düşüğe" -> result.sortedByDescending { it.priceKurus }
+            "En Yeni" -> result.asReversed()
+            else -> result
+        }
+        result
+    }
+
+    Scaffold(
+        containerColor = Color(0xFFF5F5F5),
+        topBar = {
+            TopAppBar(
+                title = { Text(category, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color(0xFF222222)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Geri") } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+            )
+        }
+    ) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
+                placeholder = { Text("Ürün veya marka ara", fontSize = 13.sp) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+                shape = RoundedCornerShape(24.dp),
+                colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = Color(0xFFE7E7E7), focusedBorderColor = Color(0xFFCCCCCC), unfocusedContainerColor = Color(0xFFFAFAFA), focusedContainerColor = Color.White)
+            )
+            Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 12.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { sheet = "Filtrele" }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) {
+                    Icon(Icons.Default.FilterList, null); Spacer(Modifier.width(5.dp)); Text("Filtrele", fontSize = 12.sp)
+                }
+                OutlinedButton(onClick = { sheet = "Sırala" }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) {
+                    Icon(Icons.Default.Sort, null); Spacer(Modifier.width(5.dp)); Text(sort, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Text(if (loading) "Ürünler yükleniyor…" else "${visible.size} ürün listeleniyor", Modifier.padding(horizontal = 14.dp, vertical = 9.dp), color = Color.Gray, style = MaterialTheme.typography.labelMedium)
+            when {
+                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CatalogOrange) }
+                error -> Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Ürünler şu anda yüklenemiyor.", color = Color(0xFF555555))
+                    TextButton(onClick = { query = query + " " ; query = query.trim() }) { Text("Yeniden dene", color = CatalogOrange) }
+                }
+                visible.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { Text("Bu kategoride yayınlanmış ürün bulunamadı.", color = Color.Gray) }
+                else -> LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(visible, key = { it.id }) { item ->
+                        Surface(color = Color.White, shape = RoundedCornerShape(8.dp), modifier = Modifier.clickable { onProduct(item) }) {
+                            Column {
+                                Box(Modifier.fillMaxWidth().height(190.dp).background(Color(0xFFF1F1F1))) {
+                                    AsyncImage(model = item.imageUrl, contentDescription = item.name, modifier = Modifier.fillMaxSize())
+                                    if (item.verified) Text("DOĞRULANMIŞ MAĞAZA", Modifier.align(Alignment.TopStart).padding(7.dp).background(Color.White.copy(alpha = .95f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 4.dp), color = CatalogOrange, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Column(Modifier.padding(10.dp)) {
+                                    Text(item.brand, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF252525), maxLines = 1)
+                                    Text(item.name, fontSize = 11.sp, color = Color(0xFF555555), maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+                                    Text(catalogMoney(item.priceKurus), color = CatalogOrange, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 5.dp))
+                                    Text("Ürünü İncele", color = CatalogOrange, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (sheet != null) ModalBottomSheet(onDismissRequest = { sheet = null }, containerColor = Color.White) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(sheet!!, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            if (sheet == "Filtrele") {
+                Row(verticalAlignment = Alignment.CenterVertically) { Text("Stokta olanlar", Modifier.weight(1f)); Switch(stockOnly, { stockOnly = it }) }
+                Button(onClick = { sheet = null }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = CatalogOrange)) { Text("Sonuçları göster") }
+            } else listOf("Önerilen", "En Yeni", "Fiyat: Düşükten Yükseğe", "Fiyat: Yüksekten Düşüğe").forEach {
+                TextButton(onClick = { sort = it; sheet = null }) { Text(it, color = Color(0xFF333333)) }
+            }
+        }
+    }
 }
