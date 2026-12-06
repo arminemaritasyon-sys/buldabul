@@ -80,6 +80,22 @@ object CustomerAccountRepository {
         return CustomerAddress(row.optString("id"), row.optString("title", "Ev"), row.optString("recipient_name"), row.optString("phone"), row.optString("city"), row.optString("district"), row.optString("neighborhood"), row.optString("address_line"), row.optString("postal_code"), row.optBoolean("is_default"))
     }
 
+    private fun publicRequest(path: String): JSONObject {
+        val connection = (URL(API_BASE + path).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 12000
+            readTimeout = 18000
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) throw IllegalStateException("API_HTTP_$status")
+            return if (text.isBlank()) JSONObject() else JSONObject(text)
+        } finally { connection.disconnect() }
+    }
+
     fun notificationPrefs(context: Context): JSONObject =
         request(context, "/api/customer/notification-preferences").optJSONObject("prefs") ?: JSONObject()
 
@@ -89,7 +105,9 @@ object CustomerAccountRepository {
     fun videoInteractions(context: Context, ids: List<String>): Map<String, JSONObject> {
         if (ids.isEmpty()) return emptyMap()
         val path = "/api/customer/video-interactions?videoIds=" + java.net.URLEncoder.encode(ids.joinToString(","), "UTF-8")
-        val json = request(context, path)
+        val json = try { request(context, path) } catch (e: Exception) {
+            if (e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED") publicRequest(path) else throw e
+        }
         val rows = json.optJSONArray("items") ?: JSONArray()
         return buildMap {
             for (i in 0 until rows.length()) {
