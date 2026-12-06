@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: buldabul-android-${{ github.ref }}
+  group: buldabul-android-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
