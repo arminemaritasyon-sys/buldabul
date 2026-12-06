@@ -76,7 +76,7 @@ fun HomeScreen() {
                 "Sepet" -> CartScreen(onBack={selected="Ana Sayfa"})
                 "Favoriler" -> SimpleDestination("Favorilerim","Kaydettiğin ürünler burada listelenecek.",onBack={selected="Ana Sayfa"})
                 "Hesabım" -> SimpleDestination("Hesabım","Giriş yaparak hesabını yönetebilirsin.",onBack={selected="Ana Sayfa"})
-                "Ürün" -> SimpleDestination("Ürün Detayı","Ürün bilgileri ve satın alma seçenekleri.",onBack={selected="Keşfet"})
+                "Ürün" -> ProductDetailScreen(onBack={selected="Keşfet"},onCart={selected="Sepet"})
                 else -> if(categories.contains(selected)) CatalogScreen(selected,onBack={selected="Ana Sayfa"},onProduct={selected="Ürün"}) else HomeMainContent(onNavigate={selected=it})
             }
         }
