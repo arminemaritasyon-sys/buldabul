@@ -1,40 +1,43 @@
-function imageFromFile(file:File):Promise<{source:CanvasImageSource;width:number;height:number;cleanup:()=>void}>{
+type DecodedImage={source:CanvasImageSource;width:number;height:number;cleanup:()=>void};
+function decodeBlob(blob:Blob):Promise<DecodedImage>{
  return new Promise((resolve,reject)=>{
-  const url=URL.createObjectURL(file);
+  const url=URL.createObjectURL(blob);
   const image=new Image();
   image.onload=()=>resolve({source:image,width:image.naturalWidth,height:image.naturalHeight,cleanup:()=>URL.revokeObjectURL(url)});
   image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("IMAGE_DECODE_FAILED"))};
   image.src=url;
  });
 }
+async function canvasBlob(canvas:HTMLCanvasElement,quality:number):Promise<Blob>{
+ const webp=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+ if(webp&&webp.type==="image/webp")return webp;
+ const jpeg=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+ if(jpeg&&jpeg.type==="image/jpeg")return jpeg;
+ throw new Error("IMAGE_ENCODE_FAILED");
+}
+async function drawBlob(blob:Blob,maxSide:number,quality:number):Promise<{blob:Blob;width:number;height:number}>{
+ let bitmap:ImageBitmap|undefined,decoded:DecodedImage|undefined;
+ try{
+  let source:CanvasImageSource,width=0,height=0;
+  if(typeof createImageBitmap==="function"){
+   try{bitmap=await createImageBitmap(blob);source=bitmap;width=bitmap.width;height=bitmap.height}catch{}
+  }
+  if(!width||!height){decoded=await decodeBlob(blob);source=decoded.source;width=decoded.width;height=decoded.height}
+  if(!width||!height)throw new Error("IMAGE_DECODE_FAILED");
+  const scale=Math.min(1,maxSide/Math.max(width,height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+  const ctx=canvas.getContext("2d");if(!ctx)throw new Error("IMAGE_PROCESS_FAILED");
+  ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  return{blob:await canvasBlob(canvas,quality),width:canvas.width,height:canvas.height};
+ }finally{bitmap?.close();decoded?.cleanup()}
+}
 export async function processProductImage(file:File):Promise<{blob:Blob;w:number;h:number}>{
  if(!file||!file.size)throw new Error("IMAGE_INVALID");
- let bitmap:ImageBitmap|undefined;
- let fallback:{source:CanvasImageSource;width:number;height:number;cleanup:()=>void}|undefined;
- try{
-  let source:CanvasImageSource,w=0,h=0;
-  try{
-   bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
-   source=bitmap;w=bitmap.width;h=bitmap.height;
-  }catch{
-   // iPhone photo library may provide HEIC/HEIF files that createImageBitmap cannot decode.
-   // Fall back to the browser's native image decoder before giving up.
-   fallback=await imageFromFile(file);
-   source=fallback.source;w=fallback.width;h=fallback.height;
-  }
-  if(!w||!h)throw new Error("IMAGE_DECODE_FAILED");
-  const scale=Math.min(1,1600/Math.max(w,h));
-  const canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(w*scale));
-  canvas.height=Math.max(1,Math.round(h*scale));
-  const ctx=canvas.getContext("2d");
-  if(!ctx)throw new Error("IMAGE_PROCESS_FAILED");
-  ctx.drawImage(source,0,0,canvas.width,canvas.height);
-  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
-  if(!blob||blob.type!=="image/webp")throw new Error("IMAGE_PROCESS_FAILED");
-  return{blob,w:canvas.width,h:canvas.height};
- }finally{
-  bitmap?.close();
-  fallback?.cleanup();
- }
+ const result=await drawBlob(file,1600,0.82);
+ return{blob:result.blob,w:result.width,h:result.height};
+}
+export async function createProductThumbnail(blob:Blob):Promise<Blob>{
+ const result=await drawBlob(blob,480,0.74);
+ return result.blob;
 }
