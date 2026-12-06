@@ -27,6 +27,7 @@ data class MarketplaceProduct(
 )
 
 data class MarketplaceColor(val id: String, val name: String, val hex: String)
+data class MarketplaceVideo(val id: String, val videoUrl: String, val posterUrl: String, val creatorName: String, val handle: String, val caption: String, val product: MarketplaceProduct?)
 
 object MarketplaceRepository {
     const val BASE_URL = "https://buldabul-production.up.railway.app"
@@ -40,6 +41,33 @@ object MarketplaceRepository {
             for (i in 0 until array.length()) {
                 val p = array.optJSONObject(i) ?: continue
                 parseProduct(p)?.let(::add)
+            }
+        }
+    }
+
+    suspend fun videos(): List<MarketplaceVideo> = withContext(Dispatchers.IO) {
+        val json = request("$BASE_URL/api/seller-content?action=public&kind=videos")
+        val array = json.optJSONArray("items") ?: JSONArray()
+        buildList {
+            for (i in 0 until array.length()) {
+                val v = array.optJSONObject(i) ?: continue
+                val upload = v.optJSONObject("yukleme") ?: JSONObject()
+                val videoId = upload.optString("dosyaId")
+                if (videoId.isBlank()) continue
+                val store = v.optJSONObject("store") ?: JSONObject()
+                val cover = v.optJSONObject("kapak") ?: JSONObject()
+                val coverId = cover.optString("dosyaId")
+                val productJson = v.optJSONObject("product")
+                if (productJson != null) productJson.put("store", store)
+                add(MarketplaceVideo(
+                    id = v.optString("id", videoId),
+                    videoUrl = "$BASE_URL/api/seller-media?id=" + java.net.URLEncoder.encode(videoId, "UTF-8"),
+                    posterUrl = if (coverId.isBlank()) "" else "$BASE_URL/api/seller-media?id=" + java.net.URLEncoder.encode(coverId, "UTF-8"),
+                    creatorName = store.optString("name", "Buldabul mağazası"),
+                    handle = store.optString("handle"),
+                    caption = v.optString("aciklama"),
+                    product = productJson?.let(::parseProduct)
+                ))
             }
         }
     }
