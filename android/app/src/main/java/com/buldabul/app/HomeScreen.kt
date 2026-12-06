@@ -100,6 +100,23 @@ fun HomeScreen() {
     }
 }
 
+
+@Composable
+private fun rememberCartBadgeCount(): androidx.compose.runtime.State<Int> {
+    val context = LocalContext.current
+    val count = remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        try {
+            count.intValue = withContext(Dispatchers.IO) {
+                MarketplaceRepository.cart(context).sumOf { it.quantity }
+            }
+        } catch (_: Exception) {
+            count.intValue = 0
+        }
+    }
+    return count
+}
+
 @Composable
 private fun SimpleDestination(title: String, subtitle: String, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F5F5)).padding(22.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
