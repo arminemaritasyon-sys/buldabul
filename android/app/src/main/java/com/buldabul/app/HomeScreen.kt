@@ -29,6 +29,8 @@ import com.buldabul.app.ui.components.ProductSkeletonRow
 import com.buldabul.app.ui.components.SectionHeader
 import com.buldabul.app.ui.components.StoreAvatar
 import com.buldabul.app.ui.theme.buldabulColors
+import com.buldabul.app.util.displayHandle
+import com.buldabul.app.util.displayStoreName
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -293,10 +295,10 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(78.dp).clickable { onNavigate("Mağaza:" + store.handle) }) {
                             StoreAvatar(store.name, store.avatar, size = 72.dp)
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 5.dp)) {
-                                Text(store.name, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(displayStoreName(store.name), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (store.verified) Icon(Icons.Default.Verified, null, tint = Orange, modifier = Modifier.padding(start = 2.dp).size(11.dp))
                             }
-                            Text("@"+store.handle, fontSize = 8.sp, color = Color.Gray, maxLines = 1)
+                            displayHandle(store.handle)?.let { Text(it, fontSize = 8.sp, color = Color.Gray, maxLines = 1) }
                         }
                     }
                 }
