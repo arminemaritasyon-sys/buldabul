@@ -1,1 +1,0 @@
-import {SellerLoginPage} from "../../../../../src/seller/SellerAuthPages";export const metadata={title:"Satıcı Girişi",robots:{index:false,follow:false}};export default function Page(){return <SellerLoginPage/>}

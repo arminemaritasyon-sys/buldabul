@@ -1,1 +1,0 @@
-import {SellerAccountSubPage} from "../../../../../../src/seller/SellerAccountPages";export const metadata={title:"Mağaza Profili",robots:{index:false,follow:false}};export default function Page(){return <SellerAccountSubPage/>}

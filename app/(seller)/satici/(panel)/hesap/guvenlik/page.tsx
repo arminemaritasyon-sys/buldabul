@@ -1,1 +1,0 @@
-import {SellerAccountSubPage} from "../../../../../../src/seller/SellerAccountPages";export const metadata={title:"Şifre ve Güvenlik",robots:{index:false,follow:false}};export default function Page(){return <SellerAccountSubPage/>}
