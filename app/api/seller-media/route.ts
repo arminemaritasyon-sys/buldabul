@@ -49,9 +49,22 @@ export async function GET(req:NextRequest){
   if(!rows[0])return NextResponse.json({error:"NOT_FOUND"},{status:404});
   const mime=String(rows[0].mime_type||"application/octet-stream");
   const cache=rows[0].is_public?"public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000, immutable":"private, no-store";
-  if(rows[0].object_key){
-   const url=await getSignedUrl(s3(),new GetObjectCommand({Bucket:bucket(),Key:String(rows[0].object_key),ResponseCacheControl:rows[0].is_public?"public, max-age=86400, immutable":"private, no-store"}),{expiresIn:900});
-   return NextResponse.redirect(url,{status:307,headers:{"Cache-Control":rows[0].is_public?"public, max-age=300, s-maxage=300":"private, no-store","Content-Type":mime}});
+  let objectKey=rows[0].object_key?String(rows[0].object_key):"";
+  // Move legacy public product photos out of Postgres bytea on first read.
+  // Subsequent requests are served from object storage instead of repeatedly
+  // transferring multi-megabyte image blobs through the database/API.
+  if(!objectKey&&rows[0].is_public&&mime.startsWith("image/")){
+   const legacy=await sql`SELECT data FROM public.seller_media WHERE id=${id} LIMIT 1`;
+   const bytes=Buffer.from(legacy[0]?.data as Uint8Array||new Uint8Array());
+   if(bytes.length){
+    objectKey="seller/public/images/"+id;
+    await s3().send(new PutObjectCommand({Bucket:bucket(),Key:objectKey,Body:bytes,ContentType:mime,CacheControl:"public, max-age=31536000, immutable"}));
+    await sql`UPDATE public.seller_media SET object_key=${objectKey} WHERE id=${id} AND object_key IS NULL`;
+   }
+  }
+  if(objectKey){
+   const url=await getSignedUrl(s3(),new GetObjectCommand({Bucket:bucket(),Key:objectKey,ResponseCacheControl:rows[0].is_public?"public, max-age=31536000, immutable":"private, no-store"}),{expiresIn:900});
+   return NextResponse.redirect(url,{status:307,headers:{"Cache-Control":rows[0].is_public?"public, max-age=86400, s-maxage=604800, immutable":"private, no-store","Content-Type":mime}});
   }
   const meta=await sql`SELECT octet_length(data)::int AS total FROM public.seller_media WHERE id=${id} LIMIT 1`;
   const total=Number(meta[0]?.total||0),range=req.headers.get("range");
