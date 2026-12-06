@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buldabul.app.ui.components.EmptyState
 import com.buldabul.app.ui.components.ProductCard
+import com.buldabul.app.ui.components.SearchPill
 import com.buldabul.app.ui.theme.buldabulColors
 import com.buldabul.app.ui.theme.buldabulShapes
 import kotlinx.coroutines.delay
@@ -102,21 +103,12 @@ fun CatalogScreen(
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).background(MaterialTheme.buldabulColors.surface)) {
-            OutlinedTextField(
+            SearchPill(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(54.dp),
-                placeholder = { Text("Ürün veya marka ara", style = MaterialTheme.typography.bodyMedium) },
-                leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.buldabulColors.inkSecondary) },
-                singleLine = true,
-                shape = MaterialTheme.buldabulShapes.pill,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = MaterialTheme.buldabulColors.brand,
-                    unfocusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted,
-                    focusedContainerColor = MaterialTheme.buldabulColors.surfaceMuted
-                )
+                placeholder = "Ürün veya marka ara",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                onSearch = { }
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CatalogChip("Filtrele", Icons.Default.FilterList, Modifier.weight(1f)) { sheet = "Filtrele" }
