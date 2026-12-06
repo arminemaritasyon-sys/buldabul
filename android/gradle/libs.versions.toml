@@ -1,0 +1,5 @@
+[versions]
+datastorePreferences = "1.1.1"
+
+[libraries]
+datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
