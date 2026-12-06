@@ -53,7 +53,7 @@ The visual foundation lives in:
 
 ### Inter font
 
-Inter is bundled offline at `app/src/main/res/font/inter_variable.ttf`. The Compose FontFamily declares the 400, 500, 600 and 700 weights. Its SIL Open Font License is included as `app/src/main/res/font/OFL-Inter.txt`; no runtime font download is required.
+Inter is bundled offline at `app/src/main/res/font/inter_variable.ttf`. The Compose FontFamily declares the 400, 500, 600 and 700 weights. Its SIL Open Font License is included as `licenses/OFL-Inter.txt`; no runtime font download is required.
 
 ## Backend and data
 
