@@ -3,7 +3,7 @@ import {cookies} from "next/headers";
 import {neon} from "@neondatabase/serverless";
 import {createHash,randomUUID} from "node:crypto";
 import sharp from "sharp";
-import {S3Client,PutObjectCommand,GetObjectCommand,HeadObjectCommand,DeleteObjectCommand} from "@aws-sdk/client-s3";
+import {S3Client,PutObjectCommand,GetObjectCommand,HeadObjectCommand,HeadBucketCommand,DeleteObjectCommand} from "@aws-sdk/client-s3";
 import {getSignedUrl} from "@aws-sdk/s3-request-presigner";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -12,7 +12,10 @@ const db=()=>{if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL_MISSING
 const bucket=()=>process.env.NEON_MEDIA_BUCKET||"buldabul-video-private";
 const s3=()=>new S3Client({region:process.env.AWS_REGION||"us-east-1",endpoint:process.env.AWS_ENDPOINT_URL_S3,forcePathStyle:true,credentials:{accessKeyId:process.env.AWS_ACCESS_KEY_ID||"",secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY||""}});
 const r2Bucket=()=>process.env.CLOUDFLARE_R2_BUCKET||"buldabul-media";
-const r2=()=>{const account=process.env.CLOUDFLARE_R2_ACCOUNT_ID;const endpoint=process.env.CLOUDFLARE_R2_ENDPOINT||(account?`https://${account}.r2.cloudflarestorage.com`:undefined);if(!endpoint||!process.env.CLOUDFLARE_R2_ACCESS_KEY_ID||!process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY)throw new Error("CLOUDFLARE_R2_NOT_CONFIGURED");return new S3Client({region:"auto",endpoint,forcePathStyle:true,credentials:{accessKeyId:process.env.CLOUDFLARE_R2_ACCESS_KEY_ID,secretAccessKey:process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY}})};
+let r2Client:S3Client|null=null;
+let r2Check:Promise<void>|null=null;
+const r2=()=>{const account=String(process.env.CLOUDFLARE_R2_ACCOUNT_ID||"").trim().toLowerCase();const accessKeyId=String(process.env.CLOUDFLARE_R2_ACCESS_KEY_ID||"").trim();const secretAccessKey=String(process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY||"").trim();if(!/^[a-f0-9]{32}$/.test(account)||!accessKeyId||!secretAccessKey)throw new Error("CLOUDFLARE_R2_NOT_CONFIGURED");if(!r2Client)r2Client=new S3Client({region:"auto",endpoint:`https://${account}.r2.cloudflarestorage.com`,credentials:{accessKeyId,secretAccessKey},maxAttempts:2});return r2Client};
+async function ensureR2(){if(!r2Check){r2Check=r2().send(new HeadBucketCommand({Bucket:r2Bucket()})).then(()=>undefined).catch(e=>{r2Check=null;r2Client=null;const account=String(process.env.CLOUDFLARE_R2_ACCOUNT_ID||"").trim().toLowerCase();console.error("seller-media R2 bucket check failed",{code:(e as {code?:string;name?:string})?.code||"UNKNOWN",host:account?`${account}.r2.cloudflarestorage.com`:"missing-account"});throw new Error("R2_STORAGE_UNAVAILABLE")})}await r2Check}
 const mediaClient=(key:string)=>key.startsWith("r2/")?r2():s3();
 const mediaBucket=(key:string)=>key.startsWith("r2/")?r2Bucket():bucket();
 async function userId(){const token=(await cookies()).get(COOKIE)?.value;if(!token)return null;const hash=createHash("sha256").update(token).digest("hex");const sql=db();const rows=await sql`SELECT user_id FROM public.seller_sessions WHERE token_hash=${hash} AND expires_at>now() LIMIT 1`;return rows[0]?.user_id?String(rows[0].user_id):null}
@@ -24,11 +27,12 @@ export async function POST(req:NextRequest){
   if(req.headers.get("content-type")?.includes("application/json")){
    const body=await req.json();const size=Number(body.size||0);const mime=String(body.mimeType||"application/octet-stream");const isImage=mime.startsWith("image/");
    if(!Number.isFinite(size)||size<=0||size>25*1024*1024)return NextResponse.json({error:"INVALID_FILE"},{status:400});
+   try{await ensureR2()}catch{return NextResponse.json({error:"R2_STORAGE_UNAVAILABLE"},{status:503})}
    const id=(isImage?"img-":"vid-")+randomUUID();const extension=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";const key="r2/"+(isImage?"seller/public/images/"+id+"."+extension:"seller/"+uid+"/videos/"+id);
-   await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},${mime},${new Uint8Array()},${key})`;
-   const uploadUrl=await getSignedUrl(r2(),new PutObjectCommand({Bucket:r2Bucket(),Key:key,ContentType:mime,CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
+   const uploadUrl=await getSignedUrl(r2(),new PutObjectCommand({Bucket:r2Bucket(),Key:key,ContentType:mime}),{expiresIn:900});
    let thumbnailUploadUrl:string|undefined;
-   if(isImage)thumbnailUploadUrl=await getSignedUrl(r2(),new PutObjectCommand({Bucket:r2Bucket(),Key:key+".thumb.webp",ContentType:String(body.thumbnailMimeType||"image/webp"),CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
+   if(isImage)thumbnailUploadUrl=await getSignedUrl(r2(),new PutObjectCommand({Bucket:r2Bucket(),Key:key+".thumb.webp",ContentType:String(body.thumbnailMimeType||"image/webp")}),{expiresIn:900});
+   await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},${mime},${new Uint8Array()},${key})`;
    return NextResponse.json({id,uploadUrl,thumbnailUploadUrl,headers:{"Content-Type":mime}});
   }
   const form=await req.formData();const file=form.get("file");if(!(file instanceof File)||file.size===0)return NextResponse.json({error:"INVALID_FILE"},{status:400});
