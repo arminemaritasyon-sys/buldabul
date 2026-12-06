@@ -34,6 +34,7 @@ fun AccountScreen(onBack: () -> Unit) {
     var pendingEmail by remember { mutableStateOf("") }
     var otp by remember { mutableStateOf("") }
     var showAddresses by remember { mutableStateOf(false) }
+    var showOrders by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
@@ -50,6 +51,10 @@ fun AccountScreen(onBack: () -> Unit) {
 
     if (showAddresses) {
         AddressScreen(onBack = { showAddresses = false }, onLogin = { showAddresses = false })
+        return
+    }
+    if (showOrders) {
+        OrdersScreen(onBack = { showOrders = false })
         return
     }
 
@@ -72,6 +77,9 @@ fun AccountScreen(onBack: () -> Unit) {
                         Text(session!!.name.ifBlank { "Buldabul kullanıcısı" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(session!!.email, color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
                     }
+                }
+                OutlinedButton(onClick = { showOrders = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
+                    Text("Siparişlerim", color = Color(0xFF252525))
                 }
                 OutlinedButton(onClick = { showAddresses = true }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
                     Text("Adreslerim", color = Color(0xFF252525))
