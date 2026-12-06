@@ -68,6 +68,35 @@ private val categoryImages = listOf(
 
 @Composable
 fun HomeScreen() {
+    var selected by remember { mutableStateOf("Ana Sayfa") }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            when(selected) {
+                "Keşfet" -> DiscoverScreen(onProduct={ onNavigate("Ürün") })
+                "Sepet" -> SimpleDestination("Sepetim","Sepetindeki ürünler burada listelenecek.",onBack={selected="Ana Sayfa"})
+                "Favoriler" -> SimpleDestination("Favorilerim","Kaydettiğin ürünler burada listelenecek.",onBack={selected="Ana Sayfa"})
+                "Hesabım" -> SimpleDestination("Hesabım","Giriş yaparak hesabını yönetebilirsin.",onBack={selected="Ana Sayfa"})
+                "Ürün" -> SimpleDestination("Ürün Detayı","Ürün bilgileri ve satın alma seçenekleri.",onBack={onNavigate("Keşfet")})
+                else -> HomeMainContent(onNavigate={selected=it})
+            }
+        }
+        NavigationBar(containerColor=Color.White, tonalElevation=6.dp) {
+            val tabs=listOf("Ana Sayfa","Keşfet","Favoriler","Sepet","Hesabım")
+            val icons=listOf(Icons.Default.Home,Icons.Default.Explore,Icons.Default.FavoriteBorder,Icons.Default.ShoppingCart,Icons.Default.PersonOutline)
+            tabs.forEachIndexed { i,tab -> NavigationBarItem(selected=selected==tab,onClick={selected=tab},icon={Icon(icons[i],null)},label={Text(tab,fontSize=9.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Orange,selectedTextColor=Orange,indicatorColor=Color(0xFFFFF0E5))) }
+        }
+    }
+}
+
+@Composable private fun SimpleDestination(title:String,subtitle:String,onBack:()->Unit) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF5F5F5)).padding(22.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally) {
+        Text(title,fontSize=26.sp,fontWeight=FontWeight.Bold,color=Ink)
+        Text(subtitle,Modifier.padding(top=10.dp,bottom=24.dp),color=Color.Gray)
+        Button(onClick=onBack,colors=ButtonDefaults.buttonColors(containerColor=Orange)) { Text("Ana sayfaya dön") }
+    }
+}
+
+@Composable private fun HomeMainContent(onNavigate:(String)->Unit) {
     var query by remember { mutableStateOf("") }
     var cart by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf("Ana Sayfa") }
@@ -79,15 +108,15 @@ fun HomeScreen() {
             Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal=16.dp, vertical=13.dp), verticalAlignment=Alignment.CenterVertically) {
                 Text("Buldabul", color=Ink, fontSize=29.sp, fontWeight=FontWeight.Black, letterSpacing=(-1.8).sp)
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick={ selected="Hesabım" }) { Icon(Icons.Default.PersonOutline, contentDescription="Hesabım", tint=Ink) }
-                IconButton(onClick={ selected="Favoriler" }) { Icon(Icons.Default.FavoriteBorder, contentDescription="Favoriler", tint=Ink) }
+                IconButton(onClick={ onNavigate("Hesabım") }) { Icon(Icons.Default.PersonOutline, contentDescription="Hesabım", tint=Ink) }
+                IconButton(onClick={ onNavigate("Favoriler") }) { Icon(Icons.Default.FavoriteBorder, contentDescription="Favoriler", tint=Ink) }
                 BadgedBox(badge={ if(cart>0) Badge { Text(cart.toString()) } }) {
-                    IconButton(onClick={ selected="Sepet" }) { Icon(Icons.Default.ShoppingCart, contentDescription="Sepet", tint=Ink) }
+                    IconButton(onClick={ onNavigate("Sepet") }) { Icon(Icons.Default.ShoppingCart, contentDescription="Sepet", tint=Ink) }
                 }
             }
             OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth().background(Color.White).padding(horizontal=14.dp, vertical=8.dp),placeholder={Text("Ürün, marka veya içerik üreticisi ara",fontSize=12.sp)},leadingIcon={Icon(Icons.Default.Search,null)},singleLine=true,shape=RoundedCornerShape(28.dp),colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=Color(0xFFE8E8E8),focusedBorderColor=Orange,unfocusedContainerColor=Color(0xFFFAFAFA),focusedContainerColor=Color.White))
             LazyRow(Modifier.fillMaxWidth().background(Color.White).padding(start=12.dp,bottom=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                items(categories) { c -> Surface(shape=RoundedCornerShape(18.dp),color=Color(0xFFF4F4F4),modifier=Modifier.clickable { selected=c }) { Text(c,Modifier.padding(horizontal=13.dp,vertical=9.dp),fontSize=11.sp,fontWeight=FontWeight.SemiBold,color=Ink) } }
+                items(categories) { c -> Surface(shape=RoundedCornerShape(18.dp),color=Color(0xFFF4F4F4),modifier=Modifier.clickable { onNavigate(c) }) { Text(c,Modifier.padding(horizontal=13.dp,vertical=9.dp),fontSize=11.sp,fontWeight=FontWeight.SemiBold,color=Ink) } }
             }
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().padding(horizontal=12.dp).height(205.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFFB94B17),Color(0xFFF59A52))))) {
@@ -104,7 +133,7 @@ fun HomeScreen() {
             SectionHeading("Kategorileri Keşfet","Tümünü Gör")
             LazyRow(contentPadding=PaddingValues(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(15.dp)) {
                 items(categories.size) { i ->
-                    Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.width(68.dp).clickable { selected=categories[i] }) {
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.width(68.dp).clickable { onNavigate(categories[i]) }) {
                         AsyncImage(model=categoryImages[i],contentDescription=categories[i],modifier=Modifier.size(62.dp).clip(CircleShape))
                         Spacer(Modifier.height(6.dp)); Text(categories[i],fontSize=10.sp,fontWeight=FontWeight.SemiBold,color=Ink,maxLines=1)
                     }
@@ -148,15 +177,7 @@ fun HomeScreen() {
             }
             Spacer(Modifier.height(26.dp))
         }
-        NavigationBar(containerColor=Color.White, tonalElevation=6.dp) {
-            val tabs=listOf("Ana Sayfa","Keşfet","Favoriler","Sepet","Hesabım")
-            val icons=listOf(Icons.Default.Home,Icons.Default.Explore,Icons.Default.FavoriteBorder,Icons.Default.ShoppingCart,Icons.Default.PersonOutline)
-            tabs.forEachIndexed { i,tab -> NavigationBarItem(selected=selected==tab,onClick={selected=tab},icon={Icon(icons[i],null)},label={Text(tab,fontSize=9.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Orange,selectedTextColor=Orange,indicatorColor=Color(0xFFFFF0E5))) }
-        }
-    }
-}
-
-@Composable private fun SectionHeading(title:String,more:String) {
+    }\n}\n\n@Composable private fun SectionHeading(title:String,more:String) {
     Row(Modifier.fillMaxWidth().padding(horizontal=14.dp).padding(top=22.dp,bottom=11.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(title,Modifier.weight(1f),fontSize=16.sp,fontWeight=FontWeight.ExtraBold,color=Ink)
         Text(more,color=Orange,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable { })
