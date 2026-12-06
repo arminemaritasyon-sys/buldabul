@@ -57,7 +57,7 @@ fun AccountScreen(onBack: () -> Unit) {
         return
     }
     if (showOrders) {
-        OrdersScreen(onBack = { showOrders = false })
+        OrdersScreen(onBack = { showOrders = false }, onLogin = { showOrders = false; session = null })
         return
     }
     if (showNotifications) {
