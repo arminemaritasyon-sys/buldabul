@@ -24,6 +24,7 @@ private val favoriteCatalog=listOf(
  CatalogCard(2,"NOVA","Günlük şehir sneaker","₺1.249,00","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",""),
  CatalogCard(3,"MIRA","Günlük omuz çantası","₺1.149,00","https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600","")
 )
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesScreen(onBack:()->Unit,onProduct:()->Unit) {
  var favorites by remember { mutableStateOf(favoriteCatalog.map{it.id}.toSet()) }
