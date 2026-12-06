@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,18 +33,18 @@ fun PasswordResetScreen(initialEmail: String, onBack: () -> Unit, onSuccess: (St
     var message by remember { mutableStateOf("") }
 
     Scaffold(
-        containerColor = Color(0xFFF5F5F5),
+        containerColor = MaterialTheme.buldabulColors.bg,
         topBar = { TopAppBar(title = { Text("Şifremi Unuttum", fontWeight = FontWeight.SemiBold) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)) }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            Text(when (step) { 1 -> "E-posta adresine doğrulama kodu göndereceğiz."; 2 -> "$email adresine gönderilen 6 haneli kodu gir."; else -> "Yeni şifreni belirle." }, color = Color.Gray)
+            Text(when (step) { 1 -> "E-posta adresine doğrulama kodu göndereceğiz."; 2 -> "$email adresine gönderilen 6 haneli kodu gir."; else -> "Yeni şifreni belirle." }, color = MaterialTheme.buldabulColors.inkTertiary)
             if (step == 1) OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("E-posta") }, singleLine = true, shape = RoundedCornerShape(12.dp))
             if (step == 2) {
                 OutlinedTextField(otp, { otp = it.filter(Char::isDigit).take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("6 haneli kod") }, singleLine = true, shape = RoundedCornerShape(12.dp))
                 TextButton(onClick = {
                     busy = true
                     scope.launch { try { withContext(Dispatchers.IO) { NeonAuthRepository.requestPasswordReset(context, email) }; message = "Yeni kod gönderildi." } catch (_: Exception) { message = "Kod gönderilemedi." } finally { busy = false } }
-                }, enabled = !busy) { Text("Kodu tekrar gönder", color = Color(0xFFF27A1A)) }
+                }, enabled = !busy) { Text("Kodu tekrar gönder", color = MaterialTheme.buldabulColors.brand) }
             }
             if (step == 3) {
                 OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Yeni şifre") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(12.dp))
@@ -81,7 +82,7 @@ fun PasswordResetScreen(initialEmail: String, onBack: () -> Unit, onSuccess: (St
                         }
                     } finally { busy = false }
                 }
-            }, enabled = !busy && when (step) { 1 -> email.contains("@"); 2 -> otp.length == 6; else -> password.isNotBlank() && confirm.isNotBlank() }, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)), shape = RoundedCornerShape(12.dp)) {
+            }, enabled = !busy && when (step) { 1 -> email.contains("@"); 2 -> otp.length == 6; else -> password.isNotBlank() && confirm.isNotBlank() }, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand), shape = RoundedCornerShape(12.dp)) {
                 Text(if (busy) "Lütfen bekle…" else when (step) { 1 -> "Kod Gönder"; 2 -> "Devam Et"; else -> "Şifreyi Güncelle" })
             }
         }
