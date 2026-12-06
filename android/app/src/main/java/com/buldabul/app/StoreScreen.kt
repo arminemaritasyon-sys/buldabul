@@ -80,10 +80,17 @@ fun StoreScreen(handle: String, onBack: () -> Unit, onProduct: (MarketplaceProdu
                             }
                             if (store!!.bio.isNotBlank()) Text(store!!.bio, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), fontSize = 12.sp, color = Color(0xFF555555), lineHeight = 18.sp)
                             HorizontalDivider(color = Color(0xFFF0F0F0))
-                            Text("Mağaza Ürünleri", Modifier.padding(horizontal = 14.dp, vertical = 13.dp), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                                listOf("Ürünler", "Videolar").forEach { tab ->
+                                    Column(Modifier.clickable { selectedTab = tab }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(tab, fontSize = 12.sp, fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Medium, color = if (selectedTab == tab) Color(0xFFF27A1A) else Color.Gray)
+                                        if (selectedTab == tab) Spacer(Modifier.padding(top = 5.dp).width(26.dp).height(2.dp).background(Color(0xFFF27A1A)))
+                                    }
+                                }
+                            }
                         }
                     }
-                    items(store!!.products, key = { it.id }) { product ->
+                    if (selectedTab == "Ürünler") items(store!!.products, key = { it.id }) { product ->
                         Surface(color = Color.White, shape = RoundedCornerShape(8.dp), modifier = Modifier.padding(horizontal = 6.dp).clickable { onProduct(product) }) {
                             Column {
                                 AsyncImage(model = product.imageUrl, contentDescription = product.name, modifier = Modifier.fillMaxWidth().height(180.dp).background(Color(0xFFF2F2F2)), contentScale = ContentScale.Crop)
