@@ -31,8 +31,8 @@ private fun catalogMoney(kurus: Int): String = NumberFormat.getCurrencyInstance(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceProduct) -> Unit) {
-    var query by remember { mutableStateOf("") }
+fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceProduct) -> Unit, initialQuery: String = "") {
+    var query by remember { mutableStateOf(initialQuery) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var stockOnly by remember { mutableStateOf(false) }
     var sort by remember { mutableStateOf("Önerilen") }
@@ -73,7 +73,7 @@ fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceP
         containerColor = Color(0xFFF5F5F5),
         topBar = {
             TopAppBar(
-                title = { Text(category, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color(0xFF222222)) },
+                title = { Text(category.ifBlank { "Arama Sonuçları" }, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color(0xFF222222)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Geri") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
