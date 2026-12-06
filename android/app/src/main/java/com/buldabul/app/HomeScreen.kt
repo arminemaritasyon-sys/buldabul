@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -68,6 +69,9 @@ fun HomeScreen() {
     var selected by remember { mutableStateOf("Ana Sayfa") }
     var selectedProduct by remember { mutableStateOf<MarketplaceProduct?>(null) }
     var selectedStoreHandle by remember { mutableStateOf("") }
+    BackHandler(enabled = selected != "Ana Sayfa") {
+        selected = when (selected) { "Mağaza" -> "Ürün"; "Ürün" -> "Ana Sayfa"; else -> "Ana Sayfa" }
+    }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (selected) {
