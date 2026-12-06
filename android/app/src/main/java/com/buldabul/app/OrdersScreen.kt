@@ -43,11 +43,13 @@ fun OrdersScreen(onBack: () -> Unit) {
             orders.isEmpty() -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Henüz siparişin bulunmuyor.", color = Color.Gray) }
             else -> LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(orders, key = { it.id }) { order ->
+                    val statusLabel = when (order.status) { "pending" -> "Alındı"; "confirmed" -> "Onaylandı"; "processing" -> "Hazırlanıyor"; "shipped" -> "Kargoda"; "delivered" -> "Teslim Edildi"; "cancelled" -> "İptal"; "refunded" -> "İade"; else -> order.status }
+                    val paymentLabel = when (order.paymentStatus) { "paid" -> "Ödendi"; "pending" -> "Bekliyor"; "failed" -> "Başarısız"; "refunded" -> "İade"; else -> order.paymentStatus }
                     Surface(color = Color.White, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Sipariş #${order.orderNumber}", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Color(0xFF252525))
-                                Text(order.status.uppercase(Locale("tr", "TR")), color = Color(0xFFF27A1A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text(statusLabel, color = Color(0xFFF27A1A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(order.createdAt.take(10), color = Color.Gray, fontSize = 10.sp)
                             order.items.forEach { item ->
@@ -62,7 +64,7 @@ fun OrdersScreen(onBack: () -> Unit) {
                             }
                             HorizontalDivider(color = Color(0xFFF0F0F0))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Ödeme: ${order.paymentStatus}", fontSize = 10.sp, color = Color.Gray, modifier = Modifier.weight(1f))
+                                Text("Ödeme: $paymentLabel", fontSize = 10.sp, color = Color.Gray, modifier = Modifier.weight(1f))
                                 Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(order.total), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFF27A1A))
                             }
                         }
