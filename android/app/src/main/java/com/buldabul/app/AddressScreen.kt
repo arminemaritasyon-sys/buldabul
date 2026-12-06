@@ -79,7 +79,7 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                     Surface(color = Color.White, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(address.recipientName, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Color(0xFF252525))
+                                Text(address.title+" · "+address.recipientName, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Color(0xFF252525))
                                 if (address.isDefault) Text("VARSAYILAN", color = AddressOrange, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(address.phone, fontSize = 12.sp, color = Color.Gray)
@@ -120,6 +120,7 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
 
 @Composable
 private fun AddressEditor(initial: CustomerAddress?, busy: Boolean, onCancel: () -> Unit, onSave: (CustomerAddress) -> Unit) {
+    var title by remember(initial?.id) { mutableStateOf(initial?.title ?: "Ev") }
     var name by remember(initial?.id) { mutableStateOf(initial?.recipientName ?: "") }
     var phone by remember(initial?.id) { mutableStateOf(initial?.phone ?: "") }
     var city by remember(initial?.id) { mutableStateOf(initial?.city ?: "") }
@@ -130,6 +131,7 @@ private fun AddressEditor(initial: CustomerAddress?, busy: Boolean, onCancel: ()
     var isDefault by remember(initial?.id) { mutableStateOf(initial?.isDefault ?: false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(if (initial == null) "Yeni Adres" else "Adresi Düzenle", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(title, { title = it.take(40) }, modifier = Modifier.fillMaxWidth(), label = { Text("Adres Başlığı (Ev, İş vb.)") }, singleLine = true)
         OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Ad Soyad") }, singleLine = true)
         OutlinedTextField(phone, { phone = it.filter(Char::isDigit).take(15) }, modifier = Modifier.fillMaxWidth(), label = { Text("Telefon") }, singleLine = true)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -146,7 +148,7 @@ private fun AddressEditor(initial: CustomerAddress?, busy: Boolean, onCancel: ()
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f), enabled = !busy) { Text("Vazgeç") }
             Button(onClick = {
-                onSave(CustomerAddress(initial?.id ?: "", name.trim(), phone, city.trim(), district.trim(), neighborhood.trim(), line.trim(), postal.trim(), isDefault))
+                onSave(CustomerAddress(initial?.id ?: "", title.trim().ifBlank { "Ev" }, name.trim(), phone, city.trim(), district.trim(), neighborhood.trim(), line.trim(), postal.trim(), isDefault))
             }, modifier = Modifier.weight(1f), enabled = !busy && name.isNotBlank() && phone.length >= 10 && city.isNotBlank() && district.isNotBlank() && line.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = AddressOrange)) {
                 Text(if (busy) "Kaydediliyor…" else "Kaydet")
             }
