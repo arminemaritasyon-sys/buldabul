@@ -1,6 +1,7 @@
 package com.buldabul.app.ui.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 @Immutable
@@ -26,3 +27,4 @@ data class BuldabulColors(
 )
 
 val DefaultBuldabulColors = BuldabulColors()
+val LocalBuldabulColors = staticCompositionLocalOf { DefaultBuldabulColors }
