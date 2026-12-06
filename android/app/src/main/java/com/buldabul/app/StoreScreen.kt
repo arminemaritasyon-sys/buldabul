@@ -102,8 +102,17 @@ fun StoreScreen(handle: String, onBack: () -> Unit, onProduct: (MarketplaceProdu
                             }
                         }
                     }
-                    if (store!!.products.isEmpty()) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                    if (selectedTab == "Ürünler" && store!!.products.isEmpty()) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { Text("Bu mağazada henüz yayınlanmış ürün yok.", color = Color.Gray) }
+                    }
+                    if (selectedTab == "Videolar") items(videos, key = { it.id }) { video ->
+                        Column(Modifier.padding(horizontal = 6.dp).clip(RoundedCornerShape(8.dp)).background(Color.White).clickable { onDiscover() }) {
+                            AsyncImage(model = video.posterUrl, contentDescription = video.caption, modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
+                            Text(video.caption, Modifier.padding(9.dp), fontSize = 10.sp, maxLines = 2, color = Color(0xFF555555))
+                        }
+                    }
+                    if (selectedTab == "Videolar" && videos.isEmpty()) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                        Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { Text("Bu mağazada henüz yayınlanmış video yok.", color = Color.Gray) }
                     }
                 }
             }
