@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import com.buldabul.app.ui.components.EmptyState
 import com.buldabul.app.ui.components.ProductCard
 import com.buldabul.app.ui.components.StoreAvatar
@@ -30,6 +31,7 @@ import com.buldabul.app.util.displayHandle
 import com.buldabul.app.util.displayStoreName
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +42,13 @@ fun StoreScreen(handle: String, onBack: () -> Unit, onProduct: (MarketplaceProdu
     var error by remember { mutableStateOf(false) }
     var videos by remember { mutableStateOf<List<MarketplaceVideo>>(emptyList()) }
     var selectedTab by remember { mutableStateOf("Ürünler") }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var favoriteIds by remember { mutableStateOf(setOf<String>()) }
+    LaunchedEffect(handle) {
+        try { favoriteIds = withContext(Dispatchers.IO) { MarketplaceRepository.favorites(context).map { it.id }.toSet() } }
+        catch (_: Exception) { favoriteIds = emptySet() }
+    }
 
     LaunchedEffect(handle) {
         loading = true
@@ -130,9 +139,16 @@ fun StoreScreen(handle: String, onBack: () -> Unit, onProduct: (MarketplaceProdu
                         items(currentStore.products, key = { it.id }, contentType = { "store-product" }) { product ->
                             ProductCard(
                                 product = product,
-                                isFavorite = false,
+                                isFavorite = favoriteIds.contains(product.id),
                                 onClick = { onProduct(product) },
-                                onFavorite = { onProduct(product) },
+                                onFavorite = {
+                                    scope.launch {
+                                        try {
+                                            withContext(Dispatchers.IO) { MarketplaceRepository.toggleFavorite(context, product.id) }
+                                            favoriteIds = if (favoriteIds.contains(product.id)) favoriteIds - product.id else favoriteIds + product.id
+                                        } catch (_: Exception) { }
+                                    }
+                                },
                                 onAdd = { onProduct(product) },
                                 modifier = Modifier.padding(horizontal = 2.dp)
                             )
