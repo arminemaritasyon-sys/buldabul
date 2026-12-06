@@ -106,7 +106,7 @@ fun AccountScreen(onBack: () -> Unit) {
                 AccountSettingRow("Siparişlerim") { showOrders = true }
                 AccountSettingRow("Adreslerim") { showAddresses = true }
                 AccountSettingRow("Bildirim Tercihleri") { showNotifications = true }
-                AppButton(if (busy) "Çıkış yapılıyor…" else "Çıkış Yap", modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+                AppButton(if (busy) "Çıkış yapılıyor…" else "Çıkış Yap", modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
                     busy = true
                     scope.launch {
                         withContext(Dispatchers.IO) { NeonAuthRepository.signOut(context) }
