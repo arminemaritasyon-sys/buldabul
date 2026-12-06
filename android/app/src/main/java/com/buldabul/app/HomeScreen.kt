@@ -37,21 +37,6 @@ import java.util.Locale
 private val Orange = Color(0xFFF27A1A)
 private val Ink = Color(0xFF252525)
 private val categories = listOf("Kadın","Erkek","Anne & Çocuk","Ev & Yaşam","Süpermarket","Kozmetik","Ayakkabı & Çanta","Elektronik","Spor & Outdoor","Saat & Aksesuar")
-private val categoryStripNames = listOf("Kadın","Erkek","Çocuk","Ev","Elektronik","Kozmetik","Spor","Aksesuar","Süpermarket","Yeni Gelenler","Çok Satanlar","İndirimdekiler")
-private val categoryImages = listOf(
-    "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=160",
-    "https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=160",
-    "https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=160",
-    "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=160",
-    "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=160",
-    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=160",
-    "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=160",
-    "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=160",
-    "https://images.unsplash.com/photo-1542838132-92c53300491e?w=160",
-    "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=160",
-    "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=160",
-    "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=160"
-)
 
 
 @Composable
@@ -144,8 +129,7 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
     }
 
     val deals = remember(liveProducts) { liveProducts.filter { (it.oldPriceKurus ?: 0) > it.priceKurus } }
-    val bestSellers = remember(liveProducts) { liveProducts }
-    val newest = remember(liveProducts) { liveProducts }
+    val categoryStripNames = remember(liveProducts) { liveProducts.flatMap { it.categoryNames }.filter { it.isNotBlank() }.distinct().take(12) }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFF5F5F5))) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -176,23 +160,23 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
             )
 
             SectionHeading("Kategorileri Keşfet", "Tümünü Gör", onMore = { onNavigate("Ara:") })
-            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(15.dp)) {
-                items(categoryStripNames.indices.toList()) { index ->
-                    val label = categoryStripNames[index]
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(68.dp).clickable {
-                        val destination = when (label) {
-                            "Çocuk" -> "Anne & Çocuk"
-                            "Ev" -> "Ev & Yaşam"
-                            "Spor" -> "Spor & Outdoor"
-                            "Aksesuar" -> "Saat & Aksesuar"
-                            "Yeni Gelenler", "Çok Satanlar", "İndirimdekiler" -> "Ara:" + label
-                            else -> label
+            if (categoryStripNames.isNotEmpty()) {
+                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(15.dp)) {
+                    items(categoryStripNames, key = { it }) { label ->
+                        val categoryImage = liveProducts.firstOrNull { it.categoryNames.firstOrNull() == label }?.imageUrl
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(68.dp).clickable {
+                            onNavigate(if (categories.contains(label)) label else "Ara:" + label)
+                        }) {
+                            if (!categoryImage.isNullOrBlank()) {
+                                AsyncImage(model = categoryImage, contentDescription = label, modifier = Modifier.size(62.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                            } else {
+                                Box(Modifier.size(62.dp).clip(CircleShape).background(Color(0xFFEDEDED)), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Category, contentDescription = null, tint = Color.Gray)
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(label, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Ink, maxLines = 1)
                         }
-                        onNavigate(destination)
-                    }) {
-                        AsyncImage(model = categoryImages[index], contentDescription = label, modifier = Modifier.size(62.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                        Spacer(Modifier.height(6.dp))
-                        Text(label, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Ink, maxLines = 1)
                     }
                 }
             }
@@ -233,21 +217,6 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
                     }
                 }, onProduct = onProduct)
 
-                SectionHeading("Çok Satanlar", "Hepsini Gör", onMore = { onNavigate("Ara:Çok Satanlar") })
-                ProductRow(bestSellers, favoriteIds, onFavorite = { p ->
-                    scope.launch {
-                        try { withContext(Dispatchers.IO) { MarketplaceRepository.toggleFavorite(context, p.id) }; favoriteIds = if (favoriteIds.contains(p.id)) favoriteIds - p.id else favoriteIds + p.id }
-                        catch (_: Exception) { onNavigate("Hesabım") }
-                    }
-                }, onProduct = onProduct)
-
-                SectionHeading("Yeni Gelenler", "Hepsini Gör", onMore = { onNavigate("Ara:Yeni Gelenler") })
-                ProductRow(newest, favoriteIds, onFavorite = { p ->
-                    scope.launch {
-                        try { withContext(Dispatchers.IO) { MarketplaceRepository.toggleFavorite(context, p.id) }; favoriteIds = if (favoriteIds.contains(p.id)) favoriteIds - p.id else favoriteIds + p.id }
-                        catch (_: Exception) { onNavigate("Hesabım") }
-                    }
-                }, onProduct = onProduct)
             }
 
             if (liveStores.isNotEmpty()) {
