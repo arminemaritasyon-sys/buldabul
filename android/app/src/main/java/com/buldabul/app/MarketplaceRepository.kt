@@ -20,6 +20,7 @@ data class MarketplaceProduct(
     val sellerAvatar: String?,
     val verified: Boolean,
     val description: String,
+    val categoryNames: List<String>,
     val stock: Int,
     val sizes: List<String>,
     val colors: List<MarketplaceColor>
@@ -91,6 +92,8 @@ object MarketplaceRepository {
             }
             else -> 0
         }
+        val categoryRoot = p.optJSONObject("kategori")?.optJSONArray("yol") ?: JSONArray()
+        val categoryNames = buildList { for (i in 0 until categoryRoot.length()) categoryRoot.optJSONObject(i)?.optString("ad")?.takeIf { it.isNotBlank() }?.let(::add) }
         val sizesJson = p.optJSONArray("bedenler") ?: JSONArray()
         val sizes = buildList { for (i in 0 until sizesJson.length()) sizesJson.optString(i).takeIf(String::isNotBlank)?.let(::add) }
         val colorsJson = p.optJSONArray("renkler") ?: JSONArray()
@@ -113,6 +116,7 @@ object MarketplaceRepository {
             sellerAvatar = store.optString("avatar").takeIf { it.isNotBlank() && it != "null" },
             verified = store.optBoolean("verified") || store.optBoolean("is_verified"),
             description = p.optString("aciklama"),
+            categoryNames = categoryNames,
             stock = stock.coerceAtLeast(0),
             sizes = sizes,
             colors = colors
