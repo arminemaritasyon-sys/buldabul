@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.buldabul.app.ui.components.BuldabulBottomBar
 import com.buldabul.app.ui.components.ProductCard
+import com.buldabul.app.ui.components.ProductSkeletonRow
 import com.buldabul.app.ui.components.SectionHeader
 import com.buldabul.app.ui.components.StoreAvatar
 import com.buldabul.app.ui.theme.buldabulColors
