@@ -35,6 +35,7 @@ fun AccountScreen(onBack: () -> Unit) {
     var otp by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
 
@@ -95,6 +96,7 @@ fun AccountScreen(onBack: () -> Unit) {
                         scope.launch {
                             try {
                                 withContext(Dispatchers.IO) { NeonAuthRepository.verifyEmail(context, pendingEmail, otp) }
+                                withContext(Dispatchers.IO) { NeonAuthRepository.saveProfile(context, name, phone) }
                                 session = withContext(Dispatchers.IO) { NeonAuthRepository.session(context) }
                                 if (session == null) message = "Doğrulama tamamlandı ancak oturum açılamadı. Giriş yap."
                                 else needsOtp = false
@@ -109,6 +111,7 @@ fun AccountScreen(onBack: () -> Unit) {
                     Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF252525))
                     Text(if (registering) "Hesabını oluştur, alışverişine kaldığın yerden devam et." else "Hesabına giriş yaparak sepetine ve favorilerine ulaş.", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
                     if (registering) OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Ad Soyad") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                    if (registering) OutlinedTextField(phone, { phone = it.filter(Char::isDigit).take(15) }, modifier = Modifier.fillMaxWidth(), label = { Text("Telefon (isteğe bağlı)") }, singleLine = true, shape = RoundedCornerShape(12.dp))
                     OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("E-posta") }, singleLine = true, shape = RoundedCornerShape(12.dp))
                     OutlinedTextField(password, { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Şifre") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(12.dp))
                     if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
