@@ -1,7 +1,7 @@
 "use client";
 import {createContext,useCallback,useContext,useEffect,useMemo,useState} from "react";
 import {useMockAuth} from "./AuthContext";
-import {getSharedFavorites,toggleSharedFavorite,customerApi} from "../../../lib/customer-client";
+import {getSharedFavorites,addSharedFavorite,toggleSharedFavorite,customerApi} from "../../../lib/customer-client";
 export type FavoriteSource={type:"discover";videoId:number}|null;
 export type FavoriteRecord={productId:number|string;addedAt:number;savedPrice:number;source:FavoriteSource;notifyWhenInStock:boolean};
 const KEY="buldabul_favorites_v2",OLD="buldabul_favorites";
@@ -18,13 +18,13 @@ export function FavoritesProvider({children}:{children:React.ReactNode}){
   let live=true;
   const local=read();
   setItems(local);
-  if(isLoggedIn)getSharedFavorites().then(({items:rows})=>{if(!live)return;const server=(rows||[]).map((x:any)=>({productId:String(x.id),addedAt:Date.parse(x.createdAt||"")||Date.now(),savedPrice:Number(x.fiyat)||0,source:null,notifyWhenInStock:false}));setItems([...server,...local]);}).catch(()=>{});
+  if(isLoggedIn)getSharedFavorites().then(({items:rows})=>{if(!live)return;const server=(rows||[]).map((x:any)=>({productId:String(x.id),addedAt:Date.parse(x.createdAt||"")||Date.now(),savedPrice:(Number(x.fiyat)||0)/100,source:null,notifyWhenInStock:false}));setItems([...server,...local]);}).catch(()=>{});
   setReady(true);
   return()=>{live=false};
  },[status,isLoggedIn]);
  const commit=useCallback((next:FavoriteRecord[])=>{setItems(next);if(ready)write(next)},[ready]);
  const addFavorite=useCallback((id:number|string,price:number,source:FavoriteSource=null)=>{
-  if(typeof id==="string"){setItems(current=>current.some(x=>x.productId===id)?current:[{productId:id,addedAt:Date.now(),savedPrice:Math.max(0,Math.round(price)),source,notifyWhenInStock:false},...current]);toggleSharedFavorite(id).catch(()=>{});return;}
+  if(typeof id==="string"){setItems(current=>current.some(x=>x.productId===id)?current:[{productId:id,addedAt:Date.now(),savedPrice:Math.max(0,Math.round(price)),source,notifyWhenInStock:false},...current]);addSharedFavorite(id).catch(()=>{});return;}
   setItems(current=>{if(current.some(x=>x.productId===id))return current;const next=[{productId:id,addedAt:Date.now(),savedPrice:Math.max(0,Math.round(price)),source,notifyWhenInStock:false},...current];write(next);return next});
  },[]);
  const toggle=useCallback((id:number|string,price=0,source:FavoriteSource=null)=>{
