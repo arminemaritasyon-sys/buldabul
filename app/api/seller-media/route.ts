@@ -11,6 +11,10 @@ const COOKIE="buldabul_seller_session";
 const db=()=>{if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL_MISSING");return neon(process.env.DATABASE_URL)};
 const bucket=()=>process.env.NEON_MEDIA_BUCKET||"buldabul-video-private";
 const s3=()=>new S3Client({region:process.env.AWS_REGION||"us-east-1",endpoint:process.env.AWS_ENDPOINT_URL_S3,forcePathStyle:true,credentials:{accessKeyId:process.env.AWS_ACCESS_KEY_ID||"",secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY||""}});
+const r2Bucket=()=>process.env.CLOUDFLARE_R2_BUCKET||"buldabul-media";
+const r2=()=>{const account=process.env.CLOUDFLARE_R2_ACCOUNT_ID;const endpoint=process.env.CLOUDFLARE_R2_ENDPOINT||(account?`https://${account}.r2.cloudflarestorage.com`:undefined);if(!endpoint||!process.env.CLOUDFLARE_R2_ACCESS_KEY_ID||!process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY)throw new Error("CLOUDFLARE_R2_NOT_CONFIGURED");return new S3Client({region:"auto",endpoint,forcePathStyle:true,credentials:{accessKeyId:process.env.CLOUDFLARE_R2_ACCESS_KEY_ID,secretAccessKey:process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY}})};
+const mediaClient=(key:string)=>key.startsWith("r2/")?r2():s3();
+const mediaBucket=(key:string)=>key.startsWith("r2/")?r2Bucket():bucket();
 async function userId(){const token=(await cookies()).get(COOKIE)?.value;if(!token)return null;const hash=createHash("sha256").update(token).digest("hex");const sql=db();const rows=await sql`SELECT user_id FROM public.seller_sessions WHERE token_hash=${hash} AND expires_at>now() LIMIT 1`;return rows[0]?.user_id?String(rows[0].user_id):null}
 const publicCache="public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000, immutable";
 export async function POST(req:NextRequest){
@@ -20,11 +24,11 @@ export async function POST(req:NextRequest){
   if(req.headers.get("content-type")?.includes("application/json")){
    const body=await req.json();const size=Number(body.size||0);const mime=String(body.mimeType||"application/octet-stream");const isImage=mime.startsWith("image/");
    if(!Number.isFinite(size)||size<=0||size>25*1024*1024)return NextResponse.json({error:"INVALID_FILE"},{status:400});
-   const id=(isImage?"img-":"vid-")+randomUUID();const extension=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";const key=isImage?"seller/public/images/"+id+"."+extension:"seller/"+uid+"/videos/"+id;
+   const id=(isImage?"img-":"vid-")+randomUUID();const extension=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";const key="r2/"+(isImage?"seller/public/images/"+id+"."+extension:"seller/"+uid+"/videos/"+id);
    await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},${mime},${new Uint8Array()},${key})`;
-   const uploadUrl=await getSignedUrl(s3(),new PutObjectCommand({Bucket:bucket(),Key:key,ContentType:mime,CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
+   const uploadUrl=await getSignedUrl(r2(),new PutObjectCommand({Bucket:r2Bucket(),Key:key,ContentType:mime,CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
    let thumbnailUploadUrl:string|undefined;
-   if(isImage)thumbnailUploadUrl=await getSignedUrl(s3(),new PutObjectCommand({Bucket:bucket(),Key:key+".thumb.webp",ContentType:String(body.thumbnailMimeType||"image/webp"),CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
+   if(isImage)thumbnailUploadUrl=await getSignedUrl(r2(),new PutObjectCommand({Bucket:r2Bucket(),Key:key+".thumb.webp",ContentType:String(body.thumbnailMimeType||"image/webp"),CacheControl:"public, max-age=31536000, immutable"}),{expiresIn:900});
    return NextResponse.json({id,uploadUrl,thumbnailUploadUrl,headers:{"Content-Type":mime}});
   }
   const form=await req.formData();const file=form.get("file");if(!(file instanceof File)||file.size===0)return NextResponse.json({error:"INVALID_FILE"},{status:400});
@@ -40,7 +44,7 @@ export async function HEAD(req:NextRequest){
   const rows=await sql`SELECT mime_type,object_key,is_public FROM public.seller_media WHERE id=${id} AND (is_public=true OR user_id=${uid||""}) LIMIT 1`;
   if(!rows[0])return new NextResponse(null,{status:404});
   const key=String(rows[0].object_key||"");let size=0,mime=String(rows[0].mime_type);
-  if(key){const target=req.nextUrl.searchParams.get("variant")==="thumb"?key+".thumb.webp":key;try{const head=await s3().send(new HeadObjectCommand({Bucket:bucket(),Key:target}));size=Number(head.ContentLength||0);mime=String(head.ContentType||mime)}catch{const head=await s3().send(new HeadObjectCommand({Bucket:bucket(),Key:key}));size=Number(head.ContentLength||0);mime=String(head.ContentType||mime)}}
+  if(key){const target=req.nextUrl.searchParams.get("variant")==="thumb"?key+".thumb.webp":key;try{const head=await mediaClient(key).send(new HeadObjectCommand({Bucket:mediaBucket(key),Key:target}));size=Number(head.ContentLength||0);mime=String(head.ContentType||mime)}catch{const head=await mediaClient(key).send(new HeadObjectCommand({Bucket:mediaBucket(key),Key:key}));size=Number(head.ContentLength||0);mime=String(head.ContentType||mime)}}
   else{const meta=await sql`SELECT octet_length(data)::int AS size FROM public.seller_media WHERE id=${id} LIMIT 1`;size=Number(meta[0]?.size||0)}
   return new NextResponse(null,{status:200,headers:{"Content-Type":mime,"Content-Length":String(size),"Accept-Ranges":"bytes","Cache-Control":rows[0].is_public?publicCache:"private, no-store"}});
  }catch(e){console.error("seller-media HEAD",e);return new NextResponse(null,{status:404})}
@@ -56,7 +60,7 @@ export async function GET(req:NextRequest){
   if(rows[0].is_public&&mime.startsWith("image/")&&mime!=="image/webp"){
    let source:Buffer;
    if(objectKey){
-    const oldObject=await s3().send(new GetObjectCommand({Bucket:bucket(),Key:objectKey}));
+    const oldObject=await mediaClient(objectKey).send(new GetObjectCommand({Bucket:mediaBucket(objectKey),Key:objectKey}));
     source=Buffer.from(await (oldObject.Body?.transformToByteArray()||Promise.resolve(new Uint8Array())));
    }else{
     const legacy=await sql`SELECT data FROM public.seller_media WHERE id=${id} LIMIT 1`;
@@ -65,10 +69,10 @@ export async function GET(req:NextRequest){
    if(source.length){
     const main=await sharp(source,{limitInputPixels:40000000}).rotate().resize({width:1600,height:1600,fit:"inside",withoutEnlargement:true}).webp({quality:82,effort:4}).toBuffer();
     const thumb=await sharp(main).resize({width:480,height:600,fit:"cover",position:"attention"}).webp({quality:74,effort:4}).toBuffer();
-    objectKey="seller/public/images/"+id+".webp";
+    objectKey="r2/seller/public/images/"+id+".webp";
     await Promise.all([
-     s3().send(new PutObjectCommand({Bucket:bucket(),Key:objectKey,Body:main,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"})),
-     s3().send(new PutObjectCommand({Bucket:bucket(),Key:objectKey+".thumb.webp",Body:thumb,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"}))
+     r2().send(new PutObjectCommand({Bucket:r2Bucket(),Key:objectKey,Body:main,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"})),
+     r2().send(new PutObjectCommand({Bucket:r2Bucket(),Key:objectKey+".thumb.webp",Body:thumb,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"}))
     ]);
     await sql`UPDATE public.seller_media SET object_key=${objectKey},mime_type='image/webp' WHERE id=${id}`;
     mime="image/webp";
@@ -79,8 +83,8 @@ export async function GET(req:NextRequest){
    const thumb=req.nextUrl.searchParams.get("variant")==="thumb";
    const key=thumb?objectKey+".thumb.webp":objectKey;
    let result;
-   try{result=await s3().send(new GetObjectCommand({Bucket:bucket(),Key:key,Range:req.headers.get("range")||undefined}))}
-   catch(e){if(!thumb)throw e;result=await s3().send(new GetObjectCommand({Bucket:bucket(),Key:objectKey,Range:req.headers.get("range")||undefined}))}
+   try{result=await mediaClient(objectKey).send(new GetObjectCommand({Bucket:mediaBucket(objectKey),Key:key,Range:req.headers.get("range")||undefined}))}
+   catch(e){if(!thumb)throw e;result=await mediaClient(objectKey).send(new GetObjectCommand({Bucket:mediaBucket(objectKey),Key:objectKey,Range:req.headers.get("range")||undefined}))}
    const headers=new Headers({"Content-Type":String(result.ContentType||mime),"Cache-Control":cache,"Accept-Ranges":"bytes"});
    if(result.ContentLength!==undefined)headers.set("Content-Length",String(result.ContentLength));
    if(result.ContentRange)headers.set("Content-Range",result.ContentRange);
@@ -94,6 +98,6 @@ export async function GET(req:NextRequest){
  }catch(e){console.error("seller-media GET",e);return NextResponse.json({error:"READ_FAILED"},{status:500})}
 }
 export async function DELETE(req:NextRequest){
- try{const uid=await userId();if(!uid)return NextResponse.json({error:"UNAUTHENTICATED"},{status:401});const id=req.nextUrl.searchParams.get("id");if(!id)return NextResponse.json({error:"MISSING_ID"},{status:400});const sql=db();const rows=await sql`SELECT object_key FROM public.seller_media WHERE id=${id} AND user_id=${uid} LIMIT 1`;if(rows[0]?.object_key){const key=String(rows[0].object_key);await Promise.all([s3().send(new DeleteObjectCommand({Bucket:bucket(),Key:key})),s3().send(new DeleteObjectCommand({Bucket:bucket(),Key:key+".thumb.webp"}))])}await sql`DELETE FROM public.seller_media WHERE id=${id} AND user_id=${uid}`;return NextResponse.json({ok:true})}
+ try{const uid=await userId();if(!uid)return NextResponse.json({error:"UNAUTHENTICATED"},{status:401});const id=req.nextUrl.searchParams.get("id");if(!id)return NextResponse.json({error:"MISSING_ID"},{status:400});const sql=db();const rows=await sql`SELECT object_key FROM public.seller_media WHERE id=${id} AND user_id=${uid} LIMIT 1`;if(rows[0]?.object_key){const key=String(rows[0].object_key);await Promise.all([mediaClient(key).send(new DeleteObjectCommand({Bucket:mediaBucket(key),Key:key})),mediaClient(key).send(new DeleteObjectCommand({Bucket:mediaBucket(key),Key:key+".thumb.webp"}))])}await sql`DELETE FROM public.seller_media WHERE id=${id} AND user_id=${uid}`;return NextResponse.json({ok:true})}
  catch(e){console.error("seller-media DELETE",e);return NextResponse.json({error:"DELETE_FAILED"},{status:500})}
 }
