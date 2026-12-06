@@ -28,22 +28,42 @@ private val Orange = Color(0xFFF27A1A)
 private val Ink = Color(0xFF252525)
 private data class HomeProduct(val title:String,val brand:String,val price:String,val image:String,val tag:String="")
 private val products = listOf(
-    HomeProduct("Kadın oversize blazer ceket","MANGO","₺1.299,99","https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600","ÇOK SATAN"),
-    HomeProduct("Minimal omuz çantası","NOVA","₺849,90","https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600",""),
-    HomeProduct("Günlük sneaker","URBAN","₺1.149,00","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","YENİ"),
-    HomeProduct("Basic pamuklu tişört","BASIC","₺399,90","https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600","")
+    HomeProduct("Günlük Sneaker","NOVA","₺1.249,90","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","İÇERİK ÜRETİCİSİ"),
+    HomeProduct("Minimal Kol Saati","MOMENT","₺899,00","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600","%25 İNDİRİM"),
+    HomeProduct("Oversize Basic Tişört","ELIF STUDIO","₺449,90","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600","KARGO BEDAVA"),
+    HomeProduct("Kadın Günlük Ayakkabı","URBAN","₺1.399,00","https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600","İÇERİK ÜRETİCİSİ"),
+    HomeProduct("Kablosuz Kulaklık","SOUNDUP","₺799,90","https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600","%25 İNDİRİM"),
+    HomeProduct("Kompakt Fotoğraf Makinesi","PIXEL","₺2.499,00","https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600","KARGO BEDAVA"),
+    HomeProduct("Retro Güneş Gözlüğü","VISTA","₺599,00","https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600","İÇERİK ÜRETİCİSİ"),
+    HomeProduct("Şık Omuz Çantası","MIRA","₺1.149,00","https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600","%25 İNDİRİM"),
+    HomeProduct("Deri Görünümlü Çanta","MIRA","₺999,00","https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600","KARGO BEDAVA"),
+    HomeProduct("Anında Baskı Kamera","PIXEL","₺2.899,00","https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600","İÇERİK ÜRETİCİSİ"),
+    HomeProduct("Sportif Sneaker","NOVA","₺1.199,00","https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","%25 İNDİRİM"),
+    HomeProduct("Klasik Saat","MOMENT","₺1.049,00","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600","KARGO BEDAVA")
 )
-private val categories = listOf("Kadın","Erkek","Ayakkabı","Çanta","Aksesuar","Kozmetik","Ev & Yaşam","Spor")
-private val creators = listOf("aylinstyle","modaelif","berkay.co","denizwear","melisg")
+private val categories = listOf("Kadın","Erkek","Anne & Çocuk","Ev & Yaşam","Süpermarket","Kozmetik","Ayakkabı & Çanta","Elektronik","Spor & Outdoor","Saat & Aksesuar")
+private val creators = listOf("Elif Yılmaz","Mert Kaya","Ayşe Demir","Deniz Aksoy","Selin Aras","Kaan Yıldız","Melis Can","Berkay Şen")
+private val creatorImages = listOf(
+    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200",
+    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200",
+    "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200",
+    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200",
+    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200",
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200",
+    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200",
+    "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200"
+)
 private val categoryImages = listOf(
     "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=200",
-    "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=200",
-    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200",
-    "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=200",
-    "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=200",
-    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200",
+    "https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=200",
+    "https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=200",
     "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=200",
-    "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=200"
+    "https://images.unsplash.com/photo-1542838132-92c53300491e?w=200",
+    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200",
+    "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=200",
+    "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=200",
+    "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=200",
+    "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=200"
 )
 
 @Composable
@@ -95,7 +115,7 @@ fun HomeScreen() {
                 items(creators) { name ->
                     Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.width(68.dp)) {
                         Box(Modifier.size(62.dp).background(Brush.linearGradient(listOf(Orange,Color(0xFFE83276))),CircleShape).padding(3.dp).background(Color.White,CircleShape).padding(2.dp)) {
-                            AsyncImage(model="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200",contentDescription=name,modifier=Modifier.fillMaxSize().clip(CircleShape))
+                            AsyncImage(model=creatorImages[creators.indexOf(name)],contentDescription=name,modifier=Modifier.fillMaxSize().clip(CircleShape))
                         }
                         Text(name,modifier=Modifier.padding(top=5.dp),fontSize=9.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                     }
