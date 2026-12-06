@@ -1,11 +1,12 @@
 # Buldabul Android
 
-Native Android application built with Kotlin and Jetpack Compose. This project does not use WebView.
+Native Android application built with Kotlin and Jetpack Compose. This project does not use WebView, React Native or Expo.
 
 ## Requirements
+
 - JDK 17
 - Android SDK 35
-- Gradle 8.9 (the GitHub Actions workflow provisions this automatically)
+- Gradle 8.9 (the checked-in Gradle wrapper downloads the matching distribution)
 
 ## Build a debug APK locally
 
@@ -13,35 +14,58 @@ From the repository root:
 
 ```bash
 cd android
-gradle --no-daemon :app:assembleDebug
+./gradlew assembleDebug
 ```
 
 APK output:
 
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
-With Android Studio, open the `android/` folder and choose **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+On Windows:
 
-## Remote APK build (no local computer needed)
+```bat
+cd android
+gradlew.bat assembleDebug
+```
 
-1. Open the repository's Actions tab.
-2. Select **Buldabul Native Android**.
-3. Run the workflow or push a change to `android/native-phase1`.
-4. When the run succeeds, download the `buldabul-native-phase1-apk` artifact.
-5. Extract the ZIP; `app-debug.apk` is the installable debug APK.
+## Android Studio
 
-Workflow: `.github/workflows/android-native.yml`
+1. Open Android Studio.
+2. Choose **Open** and select the repository's `android/` directory.
+3. Wait for Gradle sync to finish.
+4. Select **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+5. Android Studio shows the generated APK location when the build completes.
 
-## Current implementation status
+## GitHub Actions APK
 
-- Compose home screen, product/category rails.
-- Native vertical video feed using AndroidX Media3 / ExoPlayer.
-- Native cart UI with price, coupon and shipping calculation ported from `data/cartMath.ts`.
-- Native product gallery, image zoom, variant selectors and add-to-cart.
-- Category/search grid, filter and sort sheets.
-- Favorites grid.
-- Splash screen, launcher icon and HTTPS App Links.
+The `.github/workflows/android.yml` workflow builds on pushes that change `android/**` and can also be started manually from the Actions tab. It uses JDK 17 and runs `./gradlew assembleDebug`. Download the `buldabul-android-debug-apk` artifact from a successful run.
 
-## Important integration gaps before production release
+## Design system
 
-The existing customer website uses local mock data for customer authentication, cart, favorites, account and catalog in several flows. The Android app currently uses local sample data for some of those screens. A production-ready release still requires real customer APIs and server-side OTP delivery/verification, complete seller/store/order integration, full screen parity against the supplied design references, automated UI tests, and testing on physical Android devices. The debug APK is not a Play Store release build.
+The visual foundation lives in:
+
+- `app/src/main/java/com/buldabul/app/ui/theme/Color.kt`
+- `app/src/main/java/com/buldabul/app/ui/theme/Type.kt`
+- `app/src/main/java/com/buldabul/app/ui/theme/Shape.kt`
+- `app/src/main/java/com/buldabul/app/ui/theme/Spacing.kt`
+- `app/src/main/java/com/buldabul/app/ui/theme/Theme.kt`
+- `app/src/main/java/com/buldabul/app/ui/components/Components.kt`
+
+### Inter font files
+
+To bundle Inter for offline use, place the official static TTF files at:
+
+- `app/src/main/res/font/inter_regular.ttf`
+- `app/src/main/res/font/inter_medium.ttf`
+- `app/src/main/res/font/inter_semibold.ttf`
+- `app/src/main/res/font/inter_bold.ttf`
+
+The current theme uses Android's bundled sans-serif fallback until those four font files are added. No runtime font download is required.
+
+## Backend and data
+
+The existing `MarketplaceRepository`, `CustomerAccountRepository`, and `NeonAuthRepository` remain the data/auth integration points. The public product/video/store feeds continue to use the existing production endpoints; customer cart, favorites and interactions continue to use the existing authenticated endpoints. No API contract was intentionally changed by the visual redesign.
+
+## Build status and release notes
+
+The workflow creates a debug APK, not a Play Store-signed release. Emulator and physical-device testing are not part of this workflow.
