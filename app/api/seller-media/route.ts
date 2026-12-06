@@ -21,6 +21,7 @@ const mediaBucket=(key:string)=>key.startsWith("r2/")?r2Bucket():bucket();
 async function userId(){const token=(await cookies()).get(COOKIE)?.value;if(!token)return null;const hash=createHash("sha256").update(token).digest("hex");const sql=db();const rows=await sql`SELECT user_id FROM public.seller_sessions WHERE token_hash=${hash} AND expires_at>now() LIMIT 1`;return rows[0]?.user_id?String(rows[0].user_id):null}
 const publicCache="public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000, immutable";
 export async function POST(req:NextRequest){
+ const requestId=randomUUID();let stage="AUTHENTICATION";
  try{
   const uid=await userId();if(!uid)return NextResponse.json({error:"UNAUTHENTICATED"},{status:401});
   const sql=db();
@@ -35,16 +36,20 @@ export async function POST(req:NextRequest){
    await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},${mime},${new Uint8Array()},${key})`;
    return NextResponse.json({id,uploadUrl,thumbnailUploadUrl,headers:{"Content-Type":mime}});
   }
+  stage="READ_MULTIPART_FORM";
   const form=await req.formData();const file=form.get("file");if(!(file instanceof File)||file.size===0)return NextResponse.json({error:"INVALID_FILE"},{status:400});
   const formMime=String(form.get("mimeType")||"");const mime=file.type||formMime||"application/octet-stream";
   if(mime.startsWith("image/")){
+   stage="IMAGE_VALIDATE";
    if(file.size>25*1024*1024)return NextResponse.json({error:"INVALID_FILE"},{status:400});
    try{
-    await ensureR2();
+    stage="R2_BUCKET_CHECK";await ensureR2();
+    stage="IMAGE_DECODE_AND_RESIZE";
     const id="img-"+randomUUID();const source=Buffer.from(await file.arrayBuffer());
     const main=await sharp(source,{limitInputPixels:40000000}).rotate().resize({width:2000,height:2000,fit:"inside",withoutEnlargement:true}).webp({quality:84,effort:4}).toBuffer();
     const thumb=await sharp(main).resize({width:480,height:600,fit:"cover",position:"attention"}).webp({quality:76,effort:4}).toBuffer();
     const key="r2/seller/public/images/"+id+".webp";
+    stage="R2_WRITE_ORIGINAL_AND_THUMBNAIL";
     await Promise.all([
      r2().send(new PutObjectCommand({Bucket:r2Bucket(),Key:key,Body:main,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"})),
      r2().send(new PutObjectCommand({Bucket:r2Bucket(),Key:key+".thumb.webp",Body:thumb,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"}))
@@ -52,7 +57,7 @@ export async function POST(req:NextRequest){
     try{await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},'image/webp',${new Uint8Array()},${key})`}
     catch(e){await Promise.allSettled([r2().send(new DeleteObjectCommand({Bucket:r2Bucket(),Key:key})),r2().send(new DeleteObjectCommand({Bucket:r2Bucket(),Key:key+".thumb.webp"}))]);throw e}
     return NextResponse.json({id});
-   }catch(e){console.error("seller-media image upload failed",{code:(e as {code?:string;name?:string})?.code||"UNKNOWN"});return NextResponse.json({error:"R2_STORAGE_UNAVAILABLE"},{status:503})}
+   }catch(e){const err=e as any;console.error("seller-media image upload failed",{requestId,stage,code:err?.code||"UNKNOWN",name:err?.name||"Error",message:err?.message||String(e)});return NextResponse.json({error:stage==="R2_BUCKET_CHECK"?"R2_STORAGE_UNAVAILABLE":"IMAGE_PROCESS_OR_STORAGE_FAILED",stage,requestId,detail:err?.message||String(e),errorName:err?.name||"Error",errorCode:err?.code||null},{status:stage==="R2_BUCKET_CHECK"?503:500})}
   }
   const isVideo=mime.startsWith("video/")||/\.(mp4|mov|m4v|webm)$/i.test(file.name||"");
   if(isVideo){
