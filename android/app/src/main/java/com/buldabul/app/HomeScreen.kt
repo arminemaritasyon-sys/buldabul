@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -65,7 +68,7 @@ fun HomeScreen() {
                 "Favoriler" -> FavoritesScreen(onBack={selected="Ana Sayfa"},onProduct={selectedProduct=it;selected="Ürün"},onLogin={selected="Hesabım"})
                 "Hesabım" -> AccountScreen(onBack={selected="Ana Sayfa"})
                 "Ürün" -> selectedProduct?.let { ProductDetailScreen(product=it,onBack={selected="Ana Sayfa"},onCart={selected="Sepet"},onLogin={selected="Hesabım"}) } ?: SimpleDestination("Ürün","Ürün bilgisi yüklenemedi.",onBack={selected="Ana Sayfa"})
-                else -> if(categories.contains(selected)) CatalogScreen(selected,onBack={selected="Ana Sayfa"},onProduct={selectedProduct=it;selected="Ürün"}) else HomeMainContent(onNavigate={selected=it},onProduct={selectedProduct=it;selected="Ürün"})
+                else -> if(selected.startsWith("Ara:")) CatalogScreen("",onBack={selected="Ana Sayfa"},onProduct={selectedProduct=it;selected="Ürün"},initialQuery=selected.removePrefix("Ara:")) else if(categories.contains(selected)) CatalogScreen(selected,onBack={selected="Ana Sayfa"},onProduct={selectedProduct=it;selected="Ürün"}) else HomeMainContent(onNavigate={selected=it},onProduct={selectedProduct=it;selected="Ürün"})
             }
         }
         NavigationBar(containerColor=Color.White, tonalElevation=6.dp) {
@@ -105,7 +108,7 @@ fun HomeScreen() {
                     IconButton(onClick={ onNavigate("Sepet") }) { Icon(Icons.Default.ShoppingCart, contentDescription="Sepet", tint=Ink) }
                 }
             }
-            OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth().background(Color.White).padding(horizontal=14.dp, vertical=8.dp),placeholder={Text("Ürün, marka veya içerik üreticisi ara",fontSize=12.sp)},leadingIcon={Icon(Icons.Default.Search,null)},singleLine=true,shape=RoundedCornerShape(28.dp),colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=Color(0xFFE8E8E8),focusedBorderColor=Orange,unfocusedContainerColor=Color(0xFFFAFAFA),focusedContainerColor=Color.White))
+            OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth().background(Color.White).padding(horizontal=14.dp, vertical=8.dp),placeholder={Text("Ürün, marka veya içerik üreticisi ara",fontSize=12.sp)},leadingIcon={Icon(Icons.Default.Search,null)},trailingIcon={IconButton(onClick={if(query.isNotBlank())onNavigate("Ara:"+query.trim())}){Icon(Icons.Default.Search,null,tint=Orange)}},singleLine=true,shape=RoundedCornerShape(28.dp),keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={if(query.isNotBlank())onNavigate("Ara:"+query.trim())}),colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=Color(0xFFE8E8E8),focusedBorderColor=Orange,unfocusedContainerColor=Color(0xFFFAFAFA),focusedContainerColor=Color.White))
             LazyRow(Modifier.fillMaxWidth().background(Color.White).padding(start=12.dp,bottom=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 items(categories) { c -> Surface(shape=RoundedCornerShape(18.dp),color=Color(0xFFF4F4F4),modifier=Modifier.clickable { onNavigate(c) }) { Text(c,Modifier.padding(horizontal=13.dp,vertical=9.dp),fontSize=11.sp,fontWeight=FontWeight.SemiBold,color=Ink) } }
             }
