@@ -148,7 +148,7 @@ fun ProductCard(
                 Text("%$discount", Modifier.align(Alignment.TopStart).padding(8.dp).clip(CircleShape).background(colors.brandSoft).padding(horizontal = 9.dp, vertical = 5.dp), color = colors.brandInk, style = MaterialTheme.typography.labelSmall)
             }
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .92f)).clickable(onClick = onFavorite), contentAlignment = Alignment.Center) {
-                Icon(if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "Favorilere ekle", tint = if (isFavorite) colors.brand else colors.ink, modifier = Modifier.size(18.dp))
+                Icon(if (isFavorite) FavoriteFilled else FavoriteOutlined, contentDescription = "Favorilere ekle", tint = if (isFavorite) colors.brand else colors.ink, modifier = Modifier.size(18.dp))
             }
             Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(36.dp).clip(CircleShape).background(colors.brand).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, contentDescription = "Sepete ekle", tint = Color.White, modifier = Modifier.size(22.dp))
@@ -170,7 +170,7 @@ fun ProductCard(
 fun BuldabulBottomBar(selected: String, cartCount: Int, isDiscover: Boolean, onSelect: (String) -> Unit) {
     val colors = MaterialTheme.buldabulColors
     val tabs = listOf(
-        Triple("Ana Sayfa", Icons.Outlined.Home, Icons.Filled.Home),
+        Triple("Ana Sayfa", HomeOutlined, HomeFilled),
         Triple("Keşfet", ExploreOutlined, ExploreFilled),
         Triple("Favoriler", FavoriteOutlined, FavoriteFilled),
         Triple("Sepet", ShoppingBagOutlined, ShoppingBagFilled),
