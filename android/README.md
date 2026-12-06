@@ -40,6 +40,10 @@ gradlew.bat assembleDebug
 
 The `.github/workflows/android.yml` workflow builds on pushes that change `android/**` and can also be started manually from the Actions tab. It uses JDK 17 and runs `./gradlew assembleDebug`. Download the `buldabul-android-debug-apk` artifact from a successful run.
 
+## Dependency versions
+
+The Preferences DataStore dependency is versioned in `gradle/libs.versions.toml` as `datastore-preferences = 1.1.1`.
+
 ## Design system
 
 The visual foundation lives in:
