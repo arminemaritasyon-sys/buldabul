@@ -108,8 +108,8 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
             if (items.isNotEmpty()) Surface(color = Color.White, shadowElevation = 12.dp) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Toplam (${totals.count} ürün)", style = MaterialTheme.typography.labelMedium, color = Color.Gray)
-                        Text(cartMoney(totals.total), fontWeight = FontWeight.Bold, color = Color(0xFFF27A1A), style = MaterialTheme.typography.titleLarge)
+                        Text("Toplam (${totals.count} ürün)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.buldabulColors.inkTertiary)
+                        Text(cartMoney(totals.total), fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.brand, style = MaterialTheme.typography.titleLarge)
                     }
                     AppButton("Sipariş Özeti", onClick = { summaryOpen = true }, modifier = Modifier.weight(1f))
                 }
@@ -123,7 +123,7 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                 EmptyState("Sepetini görmek için giriş yap", "Giriş yaptıktan sonra sepetindeki ürünlere ulaşabilirsin.", "Giriş Yap", onLogin)
             }
         } else if (loadMessage.isNotBlank()) {
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text(loadMessage, color = Color.Gray) }
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text(loadMessage, color = MaterialTheme.buldabulColors.inkTertiary) }
         } else if (items.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center) {
                 EmptyState("Sepetin henüz boş", "Buldabul'da keşfettiğin ürünleri burada görebilirsin.", "Alışverişe dön", onBack)
@@ -133,7 +133,7 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                 Surface(shape = RoundedCornerShape(12.dp), color = Color.White, modifier = Modifier.fillMaxWidth().clickable { couponOpen = true }) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("Kupon kodu", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                        Text(coupon ?: "Kupon seç", color = Color(0xFFF27A1A))
+                        Text(coupon ?: "Kupon seç", color = MaterialTheme.buldabulColors.brand)
                     }
                 }
             }
@@ -141,19 +141,19 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                 val index = items.indexOf(item)
                 Surface(shape = MaterialTheme.buldabulShapes.large, color = MaterialTheme.buldabulColors.surface) {
                     Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(selected.getOrElse(index) { true }, { value -> selected = selected.toMutableList().also { while (it.size < items.size) it.add(true); it[index] = value } }, colors = CheckboxDefaults.colors(checkedColor = Color(0xFFF27A1A)))
+                        Checkbox(selected.getOrElse(index) { true }, { value -> selected = selected.toMutableList().also { while (it.size < items.size) it.add(true); it[index] = value } }, colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.buldabulColors.brand))
                         AsyncImage(model = item.image, contentDescription = item.name, modifier = Modifier.size(88.dp).clip(MaterialTheme.buldabulShapes.medium), contentScale = ContentScale.Crop)
                         Column(Modifier.weight(1f).padding(start = 9.dp)) {
                             Text(item.sellerName, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             Text(item.name, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
-                            if (item.size != null || item.color != null) Text(listOfNotNull(item.color, item.size).joinToString(" · "), color = Color.Gray, style = MaterialTheme.typography.labelSmall)
-                            Text(cartMoney(item.priceKurus), color = Color(0xFFF27A1A), fontWeight = FontWeight.Bold)
+                            if (item.size != null || item.color != null) Text(listOfNotNull(item.color, item.size).joinToString(" · "), color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.labelSmall)
+                            Text(cartMoney(item.priceKurus), color = MaterialTheme.buldabulColors.brand, fontWeight = FontWeight.Bold)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = { scope.launch { busyId=item.id; try { val next=(item.qty-1).coerceAtLeast(1); withContext(Dispatchers.IO) { MarketplaceRepository.updateCartQuantity(context,item.productId,item.color,item.size,next) }; val i=items.indexOf(item); if(i>=0) items[i]=item.copy(qty=next) } catch (_:Exception) { loadMessage="Sepet güncellenemedi." } finally { busyId=null } } }, modifier = Modifier.size(32.dp), enabled=busyId!=item.id) { Icon(Icons.Default.Remove, null) }
                                 Text(item.qty.toString(), fontWeight = FontWeight.Bold)
                                 IconButton(onClick = { scope.launch { busyId=item.id; try { val next=(item.qty+1).coerceAtMost(item.stock); withContext(Dispatchers.IO) { MarketplaceRepository.updateCartQuantity(context,item.productId,item.color,item.size,next) }; val i=items.indexOf(item); if(i>=0) items[i]=item.copy(qty=next) } catch (_:Exception) { loadMessage="Sepet güncellenemedi." } finally { busyId=null } } }, modifier = Modifier.size(32.dp), enabled = item.qty < item.stock && busyId!=item.id) { Icon(Icons.Default.Add, null) }
                                 Spacer(Modifier.weight(1f))
-                                IconButton(onClick = { scope.launch { busyId=item.id; try { withContext(Dispatchers.IO) { MarketplaceRepository.removeCartItem(context,item.productId,item.color,item.size) }; items.remove(item); selected=items.map { true } } catch (_:Exception) { loadMessage="Ürün sepetten kaldırılamadı." } finally { busyId=null } } }, enabled=busyId!=item.id) { Icon(Icons.Default.DeleteOutline, null, tint = Color.Gray) }
+                                IconButton(onClick = { scope.launch { busyId=item.id; try { withContext(Dispatchers.IO) { MarketplaceRepository.removeCartItem(context,item.productId,item.color,item.size) }; items.remove(item); selected=items.map { true } } catch (_:Exception) { loadMessage="Ürün sepetten kaldırılamadı." } finally { busyId=null } } }, enabled=busyId!=item.id) { Icon(Icons.Default.DeleteOutline, null, tint = MaterialTheme.buldabulColors.inkTertiary) }
                             }
                         }
                     }
@@ -167,7 +167,7 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                         Text("Ürün indirimi: -${cartMoney(totals.productDiscount)}")
                         Text("Kupon indirimi: -${cartMoney(totals.couponDiscount)}")
                         Text("Kargo: ${if (totals.shipping == 0) "Ücretsiz" else cartMoney(totals.shipping)}")
-                        Text("500 TL ve üzeri sepetlerde ücretsiz kargo", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                        Text("500 TL ve üzeri sepetlerde ücretsiz kargo", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.buldabulColors.inkTertiary)
                     }
                 }
             }
@@ -184,12 +184,12 @@ fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
     if (summaryOpen) ModalBottomSheet(onDismissRequest = { summaryOpen = false }, containerColor = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.sheet, scrimColor = Color.Black.copy(alpha = .4f), dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 8.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD9D9E0))) }) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Ödenecek tutar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(cartMoney(totals.total), style = MaterialTheme.typography.headlineMedium, color = Color(0xFFF27A1A), fontWeight = FontWeight.Bold)
+            Text(cartMoney(totals.total), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.buldabulColors.brand, fontWeight = FontWeight.Bold)
             Text("Ürün: ${cartMoney(totals.subtotal)}")
             Text("İndirim: -${cartMoney(totals.productDiscount + totals.couponDiscount)}")
             Text("Kargo: ${if (totals.shipping == 0) "Ücretsiz" else cartMoney(totals.shipping)}")
-            Text("Ödeme ve sipariş oluşturma henüz ortak müşteri ödeme altyapısına bağlanmadı.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
-            Button(onClick = { summaryOpen = false }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) { Text("Kapat") }
+            Text("Ödeme ve sipariş oluşturma henüz ortak müşteri ödeme altyapısına bağlanmadı.", color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodySmall)
+            Button(onClick = { summaryOpen = false }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand)) { Text("Kapat") }
         }
     }
 }
