@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,17 +38,17 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: (CustomerProfile) -> Unit, on
         finally { loading = false }
     }
     Scaffold(
-        containerColor = Color(0xFFF5F5F5),
+        containerColor = MaterialTheme.buldabulColors.bg,
         topBar = { TopAppBar(title = { Text("Kişisel Bilgiler", fontWeight = FontWeight.SemiBold) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)) }
     ) { pad ->
-        if (loading) Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
+        if (loading) Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.buldabulColors.brand) }
         else Column(Modifier.fillMaxSize().padding(pad).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Surface(color = Color.White, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(name, { name = it.take(120) }, modifier = Modifier.fillMaxWidth(), label = { Text("Ad Soyad") }, singleLine = true)
                     OutlinedTextField(profile?.email.orEmpty(), {}, modifier = Modifier.fillMaxWidth(), label = { Text("E-posta") }, singleLine = true, readOnly = true)
                     OutlinedTextField(phone, { phone = it.filter(Char::isDigit).take(15) }, modifier = Modifier.fillMaxWidth(), label = { Text("Telefon") }, singleLine = true)
-                    Text("Telefon numarası sipariş iletişimi için kullanılır.", fontSize = 10.sp, color = Color.Gray)
+                    Text("Telefon numarası sipariş iletişimi için kullanılır.", fontSize = 10.sp, color = MaterialTheme.buldabulColors.inkTertiary)
                 }
             }
             if (error.isNotBlank()) Text(error, color = Color(0xFFB42318), fontSize = 11.sp)
@@ -61,7 +62,7 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: (CustomerProfile) -> Unit, on
                     } catch (e: Exception) { error = when (e.message) { "PHONE_EXISTS" -> "Bu telefon numarası başka bir hesapta kayıtlı."; "INVALID_PHONE" -> "Telefon numarasını kontrol et."; else -> "Bilgiler kaydedilemedi." } }
                     finally { saving = false }
                 }
-            }, enabled = !saving && name.isNotBlank() && (phone.isBlank() || phone.length >= 10), modifier = Modifier.fillMaxWidth().height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) {
+            }, enabled = !saving && name.isNotBlank() && (phone.isBlank() || phone.length >= 10), modifier = Modifier.fillMaxWidth().height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand)) {
                 Text(if (saving) "Kaydediliyor…" else "Değişiklikleri Kaydet", fontWeight = FontWeight.Bold)
             }
         }
