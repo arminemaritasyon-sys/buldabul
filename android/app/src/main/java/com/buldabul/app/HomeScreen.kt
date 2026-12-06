@@ -177,7 +177,10 @@ fun HomeScreen() {
             }
             Spacer(Modifier.height(26.dp))
         }
-    }\n}\n\n@Composable private fun SectionHeading(title:String,more:String) {
+    }
+}
+
+@Composable private fun SectionHeading(title:String,more:String) {
     Row(Modifier.fillMaxWidth().padding(horizontal=14.dp).padding(top=22.dp,bottom=11.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(title,Modifier.weight(1f),fontSize=16.sp,fontWeight=FontWeight.ExtraBold,color=Ink)
         Text(more,color=Orange,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable { })
