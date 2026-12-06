@@ -263,7 +263,7 @@ fun ProductDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(product.name, color = colors.ink, style = MaterialTheme.typography.headlineMedium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(productMoney(product.priceKurus), color = colors.brand, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                        Text(productMoney(product.priceKurus), color = colors.brand, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold)
                         if (discount != null) {
                             Text(productMoney(product.oldPriceKurus ?: 0), color = colors.inkTertiary, style = MaterialTheme.typography.bodyMedium, textDecoration = TextDecoration.LineThrough)
                             Text("%$discount", Modifier.clip(CircleShape).background(colors.successSoft).padding(horizontal = 8.dp, vertical = 5.dp), color = colors.success, style = MaterialTheme.typography.labelSmall)
