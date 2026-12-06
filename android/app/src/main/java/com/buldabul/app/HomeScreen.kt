@@ -73,6 +73,7 @@ fun HomeScreen() {
                 "Ürün" -> selectedProduct?.let { ProductDetailScreen(product = it, onBack = { selected = "Ana Sayfa" }, onCart = { selected = "Sepet" }, onLogin = { selected = "Hesabım" }, onStore = { selectedStoreHandle = it.sellerHandle; selected = "Mağaza" }) }
                     ?: SimpleDestination("Ürün", "Ürün bilgisi yüklenemedi.", onBack = { selected = "Ana Sayfa" })
                 else -> when {
+                    selected.startsWith("Mağaza:") -> { selectedStoreHandle = selected.removePrefix("Mağaza:"); StoreScreen(handle = selectedStoreHandle, onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }) }
                     selected.startsWith("Ara:") -> CatalogScreen("", onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }, initialQuery = selected.removePrefix("Ara:"))
                     categories.contains(selected) -> CatalogScreen(selected, onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" })
                     else -> HomeMainContent(
