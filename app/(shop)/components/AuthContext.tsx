@@ -1,34 +1,152 @@
 "use client";
-import {createContext,useContext,useEffect,useMemo,useState} from "react";
-import {mockLogin,mockLogout,mockResetPassword,mockSocialLogin,mockStartRegister,mockVerifyOtp,readMockSession,type AuthUser,type RegisterData} from "./authMock";
-export type DrawerUser={name:string;ad?:string;avatar:string;soyad?:string;email?:string;telefon?:string;id?:string};
-export type AccountUser=AuthUser&DrawerUser&{dogumTarihi?:string|null;cinsiyet?:"kadin"|"erkek"|null;marketingEmail?:boolean;marketingSms?:boolean};
-type ContactType="email"|"phone";
-type AuthStatus="loading"|"authenticated"|"guest";
-type AuthValue={status:AuthStatus;isLoggedIn:boolean;user:AccountUser|null;setMockUser:(user:DrawerUser|null)=>void;login:(identifier:string,password:string)=>Promise<AuthUser>;startRegister:(data:RegisterData)=>Promise<void>;verifyOtp:(code:string)=>Promise<AuthUser>;resetPassword:(identifier:string,newPassword?:string)=>Promise<void>;socialLogin:(provider:"google"|"apple")=>Promise<AuthUser>;logout:()=>Promise<void>;updateProfile:(partial:Partial<Pick<AccountUser,"ad"|"soyad"|"dogumTarihi"|"cinsiyet">>&{avatar?:string|null})=>Promise<void>;requestContactChange:(input:{type:ContactType;value:string})=>Promise<void>;confirmContactChange:(code:string)=>Promise<void>;changePassword:(current:string,next:string)=>Promise<void>;deleteAccount:(password:string)=>Promise<void>};
-const wait=()=>new Promise(r=>setTimeout(r,600+Math.floor(Math.random()*301)));
-const fail=(code:string)=>Object.assign(new Error(code),{code});
-const C=createContext<AuthValue>({status:"loading",isLoggedIn:false,user:null,setMockUser:()=>{},login:async()=>{throw fail("NETWORK")},startRegister:async()=>{},verifyOtp:async()=>{throw fail("NETWORK")},resetPassword:async()=>{},socialLogin:async()=>{throw fail("NETWORK")},logout:async()=>{},updateProfile:async()=>{},requestContactChange:async()=>{},confirmContactChange:async()=>{},changePassword:async()=>{},deleteAccount:async()=>{}});
-function saveUser(u:AccountUser){try{localStorage.setItem("buldabul_auth",JSON.stringify(u))}catch{}}
-export function AuthProvider({children}:{children:React.ReactNode}){
- const [status,setStatus]=useState<AuthStatus>("loading"),[user,setUser]=useState<AccountUser|null>(null);
- useEffect(()=>{const saved=readMockSession() as AccountUser|null;setUser(saved);setStatus(saved?"authenticated":"guest")},[]);
- const apply=(u:AccountUser|null)=>{setUser(u);setStatus(u?"authenticated":"guest");try{if(u)saveUser(u);else localStorage.removeItem("buldabul_auth")}catch{}};
- const setMockUser=(value:DrawerUser|null)=>{const next=value?{id:value.id||"mock-user",ad:value.ad||value.name.split(" ")[0],soyad:value.soyad||value.name.split(" ").slice(1).join(" "),name:value.name,email:value.email||"",telefon:value.telefon||"",avatar:value.avatar,dogumTarihi:null,cinsiyet:null}:null;apply(next as AccountUser|null)};
- const value=useMemo<AuthValue>(()=>({
- status,isLoggedIn:status==="authenticated",user:user?{...user,name:user.name||[user.ad,user.soyad].filter(Boolean).join(" "),ad:user.ad,avatar:user.avatar}:null,setMockUser,
- login:async(i,p)=>{const u=await mockLogin(i,p);apply(u as AccountUser);return u},
- startRegister:mockStartRegister,
- verifyOtp:async(c)=>{const u=await mockVerifyOtp(c);apply(u as AccountUser);return u},
- resetPassword:mockResetPassword,
- socialLogin:async(p)=>{const u=await mockSocialLogin(p);apply(u as AccountUser);return u},
- logout:async()=>{await mockLogout();apply(null)},
- updateProfile:async(partial)=>{await wait();if(!user)throw fail("NETWORK");const next={...user,...partial,avatar:partial.avatar===null?"":partial.avatar??user.avatar};if(partial.ad!==undefined||partial.soyad!==undefined)next.name=[next.ad,next.soyad].filter(Boolean).join(" ");apply(next)},
- requestContactChange:async({type,value})=>{await wait();if(!user)throw fail("NETWORK");const clean=type==="email"?value.trim().toLowerCase():value.replace(/\D/g,"");const existing=(()=>{try{return JSON.parse(localStorage.getItem("buldabul_users")||"[]") as AccountUser[]}catch{return[]}})();if(existing.some(x=>x.id!==user.id&&(type==="email"?x.email.toLowerCase()===clean:x.telefon.replace(/\D/g,"")===clean)))throw fail(type==="email"?"EMAIL_EXISTS":"PHONE_EXISTS");if(type==="email"&&clean===user.email.toLowerCase()||type==="phone"&&clean===user.telefon.replace(/\D/g,""))throw fail(type==="email"?"EMAIL_EXISTS":"PHONE_EXISTS");try{sessionStorage.setItem("buldabul_contact_pending",JSON.stringify({type,value:clean,userId:user.id}))}catch{}},
- confirmContactChange:async(code)=>{await wait();if(code!=="123456")throw fail("OTP_INVALID");if(!user)throw fail("NETWORK");let p:{type:ContactType;value:string;userId:string}|null=null;try{p=JSON.parse(sessionStorage.getItem("buldabul_contact_pending")||"null")}catch{}if(!p||p.userId!==user.id)throw fail("NETWORK");const next={...user,...(p.type==="email"?{email:p.value}:{telefon:p.value})};apply(next);try{const users=JSON.parse(localStorage.getItem("buldabul_users")||"[]") as AccountUser[];localStorage.setItem("buldabul_users",JSON.stringify(users.map(x=>x.id===user.id?next:x)));sessionStorage.removeItem("buldabul_contact_pending")}catch{}},
- changePassword:async(current,next)=>{await wait();if(!user)throw fail("NETWORK");const lock="buldabul_login_lock",attempt="buldabul_login_attempts";if(Number(sessionStorage.getItem(lock)||0)>Date.now())throw fail("TOO_MANY_ATTEMPTS");const test=user.email.toLowerCase()==="test@buldabul.com";if((test&&current!=="Test1234")||(!test&&current.length<8)){const n=Number(sessionStorage.getItem(attempt)||0)+1;if(n>=5){sessionStorage.setItem(lock,String(Date.now()+30000));sessionStorage.removeItem(attempt);throw fail("TOO_MANY_ATTEMPTS")}sessionStorage.setItem(attempt,String(n));throw fail("WRONG_PASSWORD")}if(current===next)throw fail("SAME_PASSWORD");if(next.length<8||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(next)||!/[0-9]/.test(next))throw fail("NETWORK");sessionStorage.removeItem(attempt);sessionStorage.removeItem(lock);/* Gerçek backend'de şifre sunucuda hash'lenir. */},
- deleteAccount:async(password)=>{await wait();if(!user)throw fail("NETWORK");const lock="buldabul_login_lock",attempt="buldabul_login_attempts";if(Number(sessionStorage.getItem(lock)||0)>Date.now())throw fail("TOO_MANY_ATTEMPTS");const test=user.email.toLowerCase()==="test@buldabul.com";if((test&&password!=="Test1234")||(!test&&password.length<8)){const n=Number(sessionStorage.getItem(attempt)||0)+1;if(n>=5){sessionStorage.setItem(lock,String(Date.now()+30000));sessionStorage.removeItem(attempt);throw fail("TOO_MANY_ATTEMPTS")}sessionStorage.setItem(attempt,String(n));throw fail("WRONG_PASSWORD")}try{const users=JSON.parse(localStorage.getItem("buldabul_users")||"[]") as AccountUser[];localStorage.setItem("buldabul_users",JSON.stringify(users.filter(x=>x.id!==user.id)));localStorage.removeItem("buldabul_addresses_"+user.id);localStorage.removeItem("buldabul_prefs_"+user.id)}catch{}await mockLogout();apply(null)}
- }),[status,user]);
- return <C.Provider value={value}>{children}</C.Provider>;
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { authClient } from "../../../lib/auth-client";
+import type { AuthUser, RegisterData } from "./authMock";
+
+export type DrawerUser = { name: string; ad?: string; avatar: string; soyad?: string; email?: string; telefon?: string; id?: string };
+export type AccountUser = AuthUser & DrawerUser & { dogumTarihi?: string | null; cinsiyet?: "kadin" | "erkek" | null };
+type ContactType = "email" | "phone";
+type AuthStatus = "loading" | "authenticated" | "guest";
+type AuthValue = {
+  status: AuthStatus; isLoggedIn: boolean; user: AccountUser | null;
+  setMockUser: (user: DrawerUser | null) => void;
+  login: (identifier: string, password: string) => Promise<AuthUser>;
+  startRegister: (data: RegisterData) => Promise<void>;
+  verifyOtp: (code: string) => Promise<AuthUser>;
+  resetPassword: (identifier: string, newPassword?: string) => Promise<void>;
+  socialLogin: (provider: "google" | "apple") => Promise<AuthUser>;
+  logout: () => Promise<void>;
+  updateProfile: (partial: Partial<Pick<AccountUser, "ad" | "soyad" | "dogumTarihi" | "cinsiyet">> & { avatar?: string | null }) => Promise<void>;
+  requestContactChange: (input: { type: ContactType; value: string }) => Promise<void>;
+  confirmContactChange: (code: string) => Promise<void>;
+  changePassword: (current: string, next: string) => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
+};
+const fail = (code: string) => Object.assign(new Error(code), { code });
+const C = createContext<AuthValue>({
+  status: "loading", isLoggedIn: false, user: null, setMockUser: () => {},
+  login: async () => { throw fail("NETWORK"); }, startRegister: async () => {}, verifyOtp: async () => { throw fail("NETWORK"); },
+  resetPassword: async () => {}, socialLogin: async () => { throw fail("NETWORK"); }, logout: async () => {},
+  updateProfile: async () => {}, requestContactChange: async () => {}, confirmContactChange: async () => {},
+  changePassword: async () => {}, deleteAccount: async () => {}
+});
+
+type NeonUser = { id: string; name?: string; email?: string; image?: string | null };
+type CustomerProfile = { name?: string; phone?: string; avatar?: string };
+async function token() {
+  const result: any = await authClient.token();
+  const value = result?.data?.token;
+  if (!value) throw fail("UNAUTHENTICATED");
+  return String(value);
 }
-export const useMockAuth=()=>useContext(C);
+async function profileRequest(body?: Record<string, unknown>): Promise<CustomerProfile> {
+  const jwt = await token();
+  const response = await fetch("/api/customer/profile", {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: "Bearer " + jwt, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store"
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail(result.error || "NETWORK");
+  return result.profile || {};
+}
+function mapUser(user: NeonUser, profile: CustomerProfile = {}): AccountUser {
+  const name = String(profile.name || user.name || "").trim();
+  const parts = name.split(/\s+/).filter(Boolean);
+  return {
+    id: user.id, ad: parts[0] || "", soyad: parts.slice(1).join(" "), name,
+    email: user.email || "", telefon: profile.phone || "", avatar: profile.avatar || user.image || "",
+    marketingEmail: false, marketingSms: false, dogumTarihi: null, cinsiyet: null
+  };
+}
+function errorFrom(result: any): never {
+  const message = String(result?.error?.message || result?.error?.code || "NETWORK").toUpperCase();
+  if (message.includes("EMAIL") && (message.includes("EXISTS") || message.includes("TAKEN"))) throw fail("EMAIL_EXISTS");
+  if (message.includes("INVALID") || message.includes("CREDENTIAL")) throw fail("INVALID_CREDENTIALS");
+  if (message.includes("OTP") || message.includes("VERIFICATION")) throw fail("OTP_INVALID");
+  throw fail("NETWORK");
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const sessionState = authClient.useSession();
+  const neonUser = sessionState.data?.user as NeonUser | undefined;
+  const [profile, setProfile] = useState<CustomerProfile>({});
+  useEffect(() => {
+    let live = true;
+    if (!neonUser?.id) { setProfile({}); return; }
+    profileRequest().then(value => { if (live) setProfile(value); }).catch(() => { if (live) setProfile({}); });
+    return () => { live = false; };
+  }, [neonUser?.id]);
+  const user = neonUser ? mapUser(neonUser, profile) : null;
+  const status: AuthStatus = sessionState.isPending ? "loading" : user ? "authenticated" : "guest";
+
+  const value = useMemo<AuthValue>(() => ({
+    status, isLoggedIn: status === "authenticated", user,
+    setMockUser: () => {},
+    login: async (identifier, password) => {
+      const email = identifier.trim().toLowerCase();
+      if (!email.includes("@")) throw fail("INVALID_CREDENTIALS");
+      const result: any = await authClient.signIn.email({ email, password });
+      if (result?.error) errorFrom(result);
+      const session = await authClient.getSession();
+      const signedIn = session.data?.user as NeonUser | undefined;
+      if (!signedIn) throw fail("INVALID_CREDENTIALS");
+      let p: CustomerProfile = {};
+      try { p = await profileRequest(); } catch {}
+      return mapUser(signedIn, p);
+    },
+    startRegister: async (data) => {
+      const name = data.adSoyad.trim();
+      const result: any = await authClient.signUp.email({ name, email: data.email.trim().toLowerCase(), password: data.password });
+      if (result?.error) errorFrom(result);
+      try { sessionStorage.setItem("buldabul_neon_pending_profile", JSON.stringify({ name, phone: data.telefon, marketing: data.marketing })); } catch {}
+    },
+    verifyOtp: async (code) => {
+      let pending: { name: string; phone: string; marketing: boolean } | null = null;
+      try { pending = JSON.parse(sessionStorage.getItem("buldabul_neon_pending_profile") || "null"); } catch {}
+      const currentEmail = String((sessionState.data?.user as NeonUser | undefined)?.email || "");
+      let email = currentEmail;
+      if (!email) {
+        try { email = String(JSON.parse(sessionStorage.getItem("buldabul_neon_pending_profile") || "{}").email || ""); } catch {}
+      }
+      if (!email) throw fail("NETWORK");
+      const result: any = await authClient.emailOtp.verifyEmail({ email, otp: code });
+      if (result?.error) errorFrom(result);
+      const session = await authClient.getSession();
+      const signedIn = session.data?.user as NeonUser | undefined;
+      if (!signedIn) throw fail("NETWORK");
+      const p = await profileRequest({ name: pending?.name || signedIn.name || "", phone: pending?.phone || "" });
+      try { sessionStorage.removeItem("buldabul_neon_pending_profile"); } catch {}
+      return mapUser(signedIn, p);
+    },
+    resetPassword: async (identifier, newPassword) => {
+      if (newPassword) throw fail("NETWORK");
+      const result: any = await authClient.requestPasswordReset({ email: identifier.trim().toLowerCase(), redirectTo: window.location.origin + "/sifre-sifirla" });
+      if (result?.error) errorFrom(result);
+    },
+    socialLogin: async (provider) => {
+      const result: any = await authClient.signIn.social({ provider, callbackURL: window.location.origin });
+      if (result?.error) errorFrom(result);
+      throw fail("NETWORK");
+    },
+    logout: async () => { const result: any = await authClient.signOut(); if (result?.error) errorFrom(result); setProfile({}); },
+    updateProfile: async (partial) => {
+      const nextName = [partial.ad ?? user?.ad, partial.soyad ?? user?.soyad].filter(Boolean).join(" ").trim();
+      await profileRequest({ name: nextName || user?.name || "", phone: user?.telefon || "", avatar: partial.avatar === undefined ? user?.avatar || "" : partial.avatar });
+    },
+    requestContactChange: async ({ type, value }) => {
+      if (type === "phone") await profileRequest({ name: user?.name || "", phone: value.replace(/\D/g, ""), avatar: user?.avatar || "" });
+      else throw fail("NETWORK");
+    },
+    confirmContactChange: async () => { throw fail("NETWORK"); },
+    changePassword: async (current, next) => {
+      const result: any = await authClient.changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: true });
+      if (result?.error) errorFrom(result);
+    },
+    deleteAccount: async () => { throw fail("NETWORK"); }
+  }), [status, user]);
+
+  return <C.Provider value={value}>{children}</C.Provider>;
+}
+export const useMockAuth = () => useContext(C);
