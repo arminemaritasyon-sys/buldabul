@@ -16,9 +16,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -61,8 +65,27 @@ object NativeCartStore {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CartScreen(onBack: () -> Unit) {
+fun CartScreen(onBack: () -> Unit, onLogin: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val items = NativeCartStore.items
+    var loading by remember { mutableStateOf(true) }
+    var signedOut by remember { mutableStateOf(false) }
+    var busyId by remember { mutableStateOf<String?>(null) }
+    var loadMessage by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        try {
+            val result = withContext(Dispatchers.IO) { MarketplaceRepository.cart(context) }
+            items.clear()
+            result.forEach { row ->
+                val p = row.product
+                items.add(CartLine(id = p.id + (row.colorId ?: "") + (row.size ?: ""), productId = p.id, brand = p.brand, name = p.name, image = p.imageUrl, priceKurus = p.priceKurus, oldPriceKurus = p.oldPriceKurus ?: p.priceKurus, stock = p.stock, qty = row.quantity, sellerName = p.sellerName, sellerHandle = p.sellerHandle, color = row.colorId, size = row.size))
+            }
+        } catch (e: Exception) {
+            signedOut = e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED"
+            if (!signedOut) loadMessage = "Sepet şu anda yüklenemiyor."
+        } finally { loading = false }
+    }
     var selected by remember { mutableStateOf(emptyList<Boolean>()) }
     var coupon by remember { mutableStateOf<String?>(null) }
     var couponOpen by remember { mutableStateOf(false) }
@@ -87,7 +110,16 @@ fun CartScreen(onBack: () -> Unit) {
             }
         }
     ) { pad ->
-        if (items.isEmpty()) {
+        if (loading) {
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
+        } else if (signedOut) {
+            Column(Modifier.fillMaxSize().padding(pad).padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Sepetini görmek için giriş yap.", color = Color.Gray)
+                Button(onClick = onLogin, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) { Text("Giriş Yap") }
+            }
+        } else if (loadMessage.isNotBlank()) {
+            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text(loadMessage, color = Color.Gray) }
+        } else if (items.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(pad).padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Sepetin henüz boş", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("Buldabul'da keşfettiğin ürünleri burada görebilirsin.", Modifier.padding(top = 8.dp), color = Color.Gray)
@@ -113,11 +145,11 @@ fun CartScreen(onBack: () -> Unit) {
                             if (item.size != null || item.color != null) Text(listOfNotNull(item.color, item.size).joinToString(" · "), color = Color.Gray, style = MaterialTheme.typography.labelSmall)
                             Text(cartMoney(item.priceKurus), color = Color(0xFFF27A1A), fontWeight = FontWeight.Bold)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { val i = items.indexOf(item); if (i >= 0) items[i] = item.copy(qty = (item.qty - 1).coerceAtLeast(1)) }, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.Remove, null) }
+                                IconButton(onClick = { scope.launch { busyId=item.id; try { val next=(item.qty-1).coerceAtLeast(1); withContext(Dispatchers.IO) { MarketplaceRepository.updateCartQuantity(context,item.productId,item.color,item.size,next) }; val i=items.indexOf(item); if(i>=0) items[i]=item.copy(qty=next) } catch (_:Exception) { loadMessage="Sepet güncellenemedi." } finally { busyId=null } } }, modifier = Modifier.size(32.dp), enabled=busyId!=item.id) { Icon(Icons.Default.Remove, null) }
                                 Text(item.qty.toString(), fontWeight = FontWeight.Bold)
-                                IconButton(onClick = { val i = items.indexOf(item); if (i >= 0) items[i] = item.copy(qty = (item.qty + 1).coerceAtMost(item.stock)) }, modifier = Modifier.size(32.dp), enabled = item.qty < item.stock) { Icon(Icons.Default.Add, null) }
+                                IconButton(onClick = { scope.launch { busyId=item.id; try { val next=(item.qty+1).coerceAtMost(item.stock); withContext(Dispatchers.IO) { MarketplaceRepository.updateCartQuantity(context,item.productId,item.color,item.size,next) }; val i=items.indexOf(item); if(i>=0) items[i]=item.copy(qty=next) } catch (_:Exception) { loadMessage="Sepet güncellenemedi." } finally { busyId=null } } }, modifier = Modifier.size(32.dp), enabled = item.qty < item.stock && busyId!=item.id) { Icon(Icons.Default.Add, null) }
                                 Spacer(Modifier.weight(1f))
-                                IconButton(onClick = { items.remove(item); selected = items.map { true } }) { Icon(Icons.Default.DeleteOutline, null, tint = Color.Gray) }
+                                IconButton(onClick = { scope.launch { busyId=item.id; try { withContext(Dispatchers.IO) { MarketplaceRepository.removeCartItem(context,item.productId,item.color,item.size) }; items.remove(item); selected=items.map { true } } catch (_:Exception) { loadMessage="Ürün sepetten kaldırılamadı." } finally { busyId=null } } }, enabled=busyId!=item.id) { Icon(Icons.Default.DeleteOutline, null, tint = Color.Gray) }
                             }
                         }
                     }
