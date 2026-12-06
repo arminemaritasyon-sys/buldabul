@@ -22,11 +22,15 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
+import com.buldabul.app.ui.components.StoreAvatar
+import com.buldabul.app.ui.theme.buldabulColors
+import com.buldabul.app.ui.theme.buldabulShapes
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -233,27 +237,27 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
 
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 88.dp, bottom = 28.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("@${item.handle}", color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(com.buldabul.app.util.displayStoreName(item.creatorName), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
                             Spacer(Modifier.width(7.dp))
-                            Text(item.creatorName, color = Color.White.copy(alpha = .85f), style = MaterialTheme.typography.labelSmall)
+                            com.buldabul.app.util.displayHandle(item.handle)?.let { Text(it, color = Color.White.copy(alpha = .75f), style = MaterialTheme.typography.labelSmall) }
                         }
                         if (item.caption.isNotBlank()) Text(item.caption, color = Color.White, modifier = Modifier.padding(top = 7.dp), maxLines = 3)
                         item.product?.let { product ->
-                            Surface(color = Color.White, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                            Surface(color = Color(0x99101014), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(top = 12.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .12f))) {
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
                                     AsyncImage(model = product.imageUrl, contentDescription = null, modifier = Modifier.size(54.dp).clip(RoundedCornerShape(7.dp)))
                                     Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
-                                        Text(product.name, maxLines = 1, style = MaterialTheme.typography.bodySmall)
-                                        Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(product.priceKurus / 100.0), color = DiscoverOrange, style = MaterialTheme.typography.labelLarge)
+                                        Text(product.name, maxLines = 1, style = MaterialTheme.typography.bodySmall, color = Color.White)
+                                        Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(product.priceKurus / 100.0), color = Color.White, style = MaterialTheme.typography.labelLarge)
                                     }
-                                    TextButton(onClick = { onProduct(product) }) { Text("Ürünü Gör", color = DiscoverOrange) }
+                                    Button(onClick = { onProduct(product) }, colors = ButtonDefaults.buttonColors(containerColor = DiscoverOrange), shape = CircleShape, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)) { Text("Sepete Ekle", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
                                 }
                             }
                         }
                     }
 
                     Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        IconButton(onClick = { toggleLike(item) }, modifier = Modifier.size(46.dp).background(Color.Black.copy(alpha = .28f), CircleShape)) {
+                        IconButton(onClick = { toggleLike(item) }, modifier = Modifier.size(48.dp)) {
                             Icon(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (liked) Color(0xFFFF4B65) else Color.White)
                         }
                         Text((stats?.optInt("likeCount") ?: 0).toString(), color = Color.White, fontSize = 10.sp)
@@ -273,14 +277,14 @@ fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit, onLogin: () -> Unit 
                     }
 
                     if (page == pager.currentPage) {
-                        Slider(
-                            value = progress,
-                            onValueChange = { progress = it; if (duration > 1f) player.seekTo((it * duration).toLong()) },
-                            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 2.dp).height(22.dp),
-                            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = .3f))
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp),
+                            color = Color.White,
+                            trackColor = Color.White.copy(alpha = .24f)
                         )
                     }
-                    Text("${page + 1} / ${feed.size}", Modifier.align(Alignment.TopEnd).padding(18.dp), color = Color.White)
+                    
                 }
             }
         }
