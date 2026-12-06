@@ -43,3 +43,8 @@ export const deleteSharedAddress = (id: string) =>
 
 export type SharedOrder = { id: string; order_number: number; status: string; payment_status: string; subtotal: number; shipping_total: number; discount_total: number; grand_total: number; currency: string; customer_note?: string | null; created_at: string; address: Record<string, string | null>; items: Array<{ id: string; product_title: string; variant_title?: string | null; unit_price: number; quantity: number; line_total: number }> };
 export const getSharedOrders = () => customerApi<{ items: SharedOrder[] }>("/api/customer/orders");
+
+export type SharedNotificationPrefs = { priceDrop: boolean; backInStock: boolean; newVideo: boolean; marketingEmail: boolean; marketingSms: boolean; marketingUpdatedAt: string | null };
+export const getSharedNotificationPrefs = () => customerApi<{ prefs: SharedNotificationPrefs }>("/api/customer/notification-preferences");
+export const updateSharedNotificationPrefs = (prefs: Partial<SharedNotificationPrefs>) =>
+  customerApi<{ prefs: SharedNotificationPrefs }>("/api/customer/notification-preferences", { method: "PUT", body: JSON.stringify(prefs) });
