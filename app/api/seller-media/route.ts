@@ -54,7 +54,7 @@ export async function POST(req:NextRequest){
      r2().send(new PutObjectCommand({Bucket:r2Bucket(),Key:key,Body:main,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"})),
      r2().send(new PutObjectCommand({Bucket:r2Bucket(),Key:key+".thumb.webp",Body:thumb,ContentType:"image/webp",CacheControl:"public, max-age=31536000, immutable"}))
     ]);
-    try{await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},'image/webp',${new Uint8Array()},${key})`}
+    try{stage="DATABASE_INSERT";await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},'image/webp',${new Uint8Array()},${key})`}
     catch(e){await Promise.allSettled([r2().send(new DeleteObjectCommand({Bucket:r2Bucket(),Key:key})),r2().send(new DeleteObjectCommand({Bucket:r2Bucket(),Key:key+".thumb.webp"}))]);throw e}
     return NextResponse.json({id});
    }catch(e){const err=e as any;console.error("seller-media image upload failed",{requestId,stage,code:err?.code||"UNKNOWN",name:err?.name||"Error",message:err?.message||String(e)});return NextResponse.json({error:stage==="R2_BUCKET_CHECK"?"R2_STORAGE_UNAVAILABLE":"IMAGE_PROCESS_OR_STORAGE_FAILED",stage,requestId,detail:err?.message||String(e),errorName:err?.name||"Error",errorCode:err?.code||null},{status:stage==="R2_BUCKET_CHECK"?503:500})}
@@ -77,7 +77,7 @@ export async function POST(req:NextRequest){
   const id="media-"+randomUUID();const bytes=Buffer.from(await file.arrayBuffer());
   await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data) VALUES (${id},${uid},${mime},${bytes})`;
   return NextResponse.json({id});
- }catch(e){console.error("seller-media POST",e);return NextResponse.json({error:"UPLOAD_FAILED"},{status:500})}
+ }catch(e){const err=e as any;console.error("seller-media POST failed",{requestId,stage,code:err?.code||"UNKNOWN",name:err?.name||"Error",message:err?.message||String(e)});return NextResponse.json({error:"UPLOAD_FAILED",stage,requestId,detail:err?.message||String(e),errorName:err?.name||"Error",errorCode:err?.code||null},{status:500})}
 }
 export async function HEAD(req:NextRequest){
  try{
