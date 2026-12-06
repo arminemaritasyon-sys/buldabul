@@ -83,17 +83,23 @@ fun HomeScreen() {
                 }
             }
         }
-        NavigationBar(containerColor = Color.White, tonalElevation = 6.dp) {
-            val tabs = listOf("Ana Sayfa", "Keşfet", "Favoriler", "Sepet", "Hesabım")
-            val icons = listOf(Icons.Default.Home, Icons.Default.Explore, Icons.Default.FavoriteBorder, Icons.Default.ShoppingCart, Icons.Default.PersonOutline)
-            tabs.forEachIndexed { i, tab ->
-                NavigationBarItem(
-                    selected = selected == tab,
-                    onClick = { selected = tab },
-                    icon = { Icon(icons[i], null) },
-                    label = { Text(tab, fontSize = 9.sp) },
-                    colors = NavigationBarItemDefaults.colors(selectedIconColor = Orange, selectedTextColor = Orange, indicatorColor = Color(0xFFFFF0E5))
-                )
+        Box(Modifier.fillMaxWidth().background(Color(0xFFF5F5F5)).padding(horizontal = 18.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Surface(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = Color.White.copy(alpha = .96f), shadowElevation = 12.dp) {
+                Row(Modifier.padding(5.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    val tabs = listOf("Ana Sayfa", "Keşfet", "Favoriler", "Sepet", "Hesabım")
+                    val icons = listOf(Icons.Default.Home, Icons.Default.Explore, Icons.Default.FavoriteBorder, Icons.Default.ShoppingCart, Icons.Default.PersonOutline)
+                    tabs.forEachIndexed { i, tab ->
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                                .background(if (selected == tab) Color(0xFFF1F1F1) else Color.Transparent)
+                                .clickable { selected = tab }.padding(vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(icons[i], contentDescription = tab, tint = if (selected == tab) Orange else Ink, modifier = Modifier.size(21.dp))
+                            Text(tab, fontSize = 8.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold, color = if (selected == tab) Orange else Ink)
+                        }
+                    }
+                }
             }
         }
     }
@@ -275,6 +281,16 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
                     }
                 }
             }
+            Column(Modifier.padding(horizontal = 12.dp).padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TrustItem(Icons.Default.LocalShipping, "Hızlı Teslimat", "Siparişin hızla kapında", Modifier.weight(1f))
+                    TrustItem(Icons.Default.Security, "Güvenli Ödeme", "Güvenli alışveriş deneyimi", Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TrustItem(Icons.Default.Refresh, "Kolay İade", "Kolay ve hızlı iade", Modifier.weight(1f))
+                    TrustItem(Icons.Default.HeadsetMic, "7/24 Destek", "Her zaman yanındayız", Modifier.weight(1f))
+                }
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -319,5 +335,20 @@ private fun SectionHeading(title: String, more: String, onMore: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 22.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
         Text(more, color = Orange, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onMore() })
+    }
+}
+
+@Composable
+private fun TrustItem(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier, color = Color.White, shape = RoundedCornerShape(10.dp)) {
+        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFFFF1E6)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Orange, modifier = Modifier.size(18.dp))
+            }
+            Column(Modifier.padding(start = 8.dp)) {
+                Text(title, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text(subtitle, fontSize = 8.sp, color = Color.Gray, maxLines = 1)
+            }
+        }
     }
 }
