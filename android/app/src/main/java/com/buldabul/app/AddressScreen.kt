@@ -25,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val AddressOrange = MaterialTheme.buldabulColors.brand
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,21 +57,21 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
             }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White))
         },
         floatingActionButton = {
-            if (!signedOut) FloatingActionButton(onClick = { editing = null; editorOpen = true }, containerColor = AddressOrange, contentColor = Color.White) {
+            if (!signedOut) FloatingActionButton(onClick = { editing = null; editorOpen = true }, containerColor = MaterialTheme.buldabulColors.brand, contentColor = Color.White) {
                 Icon(Icons.Default.Add, contentDescription = "Adres ekle")
             }
         }
     ) { pad ->
         when {
-            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = AddressOrange) }
+            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.buldabulColors.brand) }
             signedOut -> Column(Modifier.fillMaxSize().padding(pad).padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Adreslerini görmek için giriş yap.", color = MaterialTheme.buldabulColors.inkTertiary)
-                Button(onClick = onLogin, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = AddressOrange)) { Text("Giriş Yap") }
+                Button(onClick = onLogin, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand)) { Text("Giriş Yap") }
             }
             addresses.isEmpty() -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Henüz kayıtlı adresin yok.", color = MaterialTheme.buldabulColors.inkTertiary)
-                    TextButton(onClick = { editing = null; editorOpen = true }) { Text("İlk adresini ekle", color = AddressOrange) }
+                    TextButton(onClick = { editing = null; editorOpen = true }) { Text("İlk adresini ekle", color = MaterialTheme.buldabulColors.brand) }
                 }
             }
             else -> LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -82,7 +81,7 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(address.title+" · "+address.recipientName, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.ink)
-                                if (address.isDefault) Text("VARSAYILAN", color = AddressOrange, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                if (address.isDefault) Text("VARSAYILAN", color = MaterialTheme.buldabulColors.brand, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(address.phone, fontSize = 12.sp, color = MaterialTheme.buldabulColors.inkTertiary)
                             Text(listOf(address.neighborhood, address.district, address.city).filter { it.isNotBlank() }.joinToString(" / "), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -148,13 +147,13 @@ private fun AddressEditor(initial: CustomerAddress?, busy: Boolean, onCancel: ()
         OutlinedTextField(postal, { postal = it.take(10) }, modifier = Modifier.fillMaxWidth(), label = { Text("Posta Kodu (isteğe bağlı)") }, singleLine = true)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Varsayılan adresim", modifier = Modifier.weight(1f), fontSize = 13.sp)
-            Checkbox(isDefault, { isDefault = it }, colors = CheckboxDefaults.colors(checkedColor = AddressOrange))
+            Checkbox(isDefault, { isDefault = it }, colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.buldabulColors.brand))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f), enabled = !busy) { Text("Vazgeç") }
             Button(onClick = {
                 onSave(CustomerAddress(initial?.id ?: "", title.trim().ifBlank { "Ev" }, name.trim(), phone, city.trim(), district.trim(), neighborhood.trim(), line.trim(), postal.trim(), isDefault))
-            }, modifier = Modifier.weight(1f), enabled = !busy && name.isNotBlank() && phone.length >= 10 && city.isNotBlank() && district.isNotBlank() && line.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = AddressOrange)) {
+            }, modifier = Modifier.weight(1f), enabled = !busy && name.isNotBlank() && phone.length >= 10 && city.isNotBlank() && district.isNotBlank() && line.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand)) {
                 Text(if (busy) "Kaydediliyor…" else "Kaydet")
             }
         }
