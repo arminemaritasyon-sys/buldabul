@@ -122,23 +122,26 @@ fun AccountScreen(onBack: () -> Unit) {
                 if (needsOtp) {
                     Text("E-posta doğrulaması", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.ink)
                     Text("\${pendingEmail} adresine gönderilen 6 haneli kodu gir.", color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodyMedium)
-                    OutlinedTextField(otp, { otp = it.filter(Char::isDigit).take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("Doğrulama kodu") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                    AppInput(otp, { otp = it.filter(Char::isDigit).take(6) }, "6 haneli kod")
                     if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = {
-                        busy = true
-                        scope.launch {
-                            try {
-                                withContext(Dispatchers.IO) { NeonAuthRepository.verifyEmail(context, pendingEmail, otp) }
-                                withContext(Dispatchers.IO) { NeonAuthRepository.saveProfile(context, name, phone) }
-                                session = withContext(Dispatchers.IO) { NeonAuthRepository.session(context) }
-                                if (session == null) message = "Doğrulama tamamlandı ancak oturum açılamadı. Giriş yap."
-                                else needsOtp = false
-                            } catch (_: Exception) { message = "Kod hatalı veya süresi dolmuş. Tekrar kontrol et." }
-                            finally { busy = false }
+                    AppButton(
+                        if (busy) "Doğrulanıyor…" else "E-postayı Doğrula",
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !busy && otp.length == 6,
+                        onClick = {
+                            busy = true
+                            scope.launch {
+                                try {
+                                    withContext(Dispatchers.IO) { NeonAuthRepository.verifyEmail(context, pendingEmail, otp) }
+                                    withContext(Dispatchers.IO) { NeonAuthRepository.saveProfile(context, name, phone) }
+                                    session = withContext(Dispatchers.IO) { NeonAuthRepository.session(context) }
+                                    if (session == null) message = "Doğrulama tamamlandı ancak oturum açılamadı. Giriş yap."
+                                    else needsOtp = false
+                                } catch (_: Exception) { message = "Kod hatalı veya süresi dolmuş. Tekrar kontrol et." }
+                                finally { busy = false }
+                            }
                         }
-                    }, enabled = !busy && otp.length == 6, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand), shape = RoundedCornerShape(12.dp)) {
-                        Text(if (busy) "Doğrulanıyor…" else "E-postayı Doğrula")
-                    }
+                    )
                     TextButton(onClick = { needsOtp = false; registering = true; message = ""; otp = "" }, modifier = Modifier.fillMaxWidth()) { Text("Geri dön", color = MaterialTheme.buldabulColors.brand) }
                 } else {
                     Text(if (registering) "Buldabul'a Katıl" else "Tekrar Hoş Geldin", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.ink)
@@ -148,7 +151,10 @@ fun AccountScreen(onBack: () -> Unit) {
                     AppInput(email, { email = it }, "E-posta")
                     AppInput(password, { password = it }, "Şifre", password = true)
                     if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), style = MaterialTheme.typography.bodySmall)
-                    Button(
+                    AppButton(
+                        if (busy) "Lütfen bekle…" else if (registering) "Hesap Oluştur" else "Giriş Yap",
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !busy && email.contains("@") && password.length >= 8 && (!registering || name.isNotBlank()),
                         onClick = {
                             busy = true
                             message = ""
@@ -166,12 +172,8 @@ fun AccountScreen(onBack: () -> Unit) {
                                     message = if (registering) "Kayıt oluşturulamadı. E-posta adresini kontrol et." else "E-posta veya şifre hatalı."
                                 } finally { busy = false }
                             }
-                        },
-                        enabled = !busy && email.contains("@") && password.length >= 8 && (!registering || name.isNotBlank()),
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand),
-                        shape = RoundedCornerShape(12.dp)
-                    ) { Text(if (busy) "Lütfen bekle…" else if (registering) "Hesap Oluştur" else "Giriş Yap") }
+                        }
+                    )
                     TextButton(onClick = { registering = !registering; message = "" }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (registering) "Zaten hesabın var mı? Giriş Yap" else "Hesabın yok mu? Kayıt Ol", color = MaterialTheme.buldabulColors.brand)
                     }
