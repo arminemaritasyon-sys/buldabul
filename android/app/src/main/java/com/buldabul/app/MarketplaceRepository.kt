@@ -30,7 +30,7 @@ data class MarketplaceProduct(
 data class MarketplaceColor(val id: String, val name: String, val hex: String)
 data class MarketplaceVideo(val id: String, val videoUrl: String, val posterUrl: String, val creatorName: String, val handle: String, val caption: String, val product: MarketplaceProduct?)
 data class MarketplaceCartItem(val product: MarketplaceProduct, val quantity: Int, val colorId: String?, val size: String?)
-data class MarketplaceStore(val id: String, val name: String, val handle: String, val bio: String, val avatar: String, val cover: String, val verified: Boolean, val products: List<MarketplaceProduct>)
+data class MarketplaceStore(val id: String, val name: String, val handle: String, val bio: String, val avatar: String, val cover: String, val verified: Boolean, val products: List<MarketplaceProduct>, val productCount: Int = products.size, val videoCount: Int = 0)
 
 object MarketplaceRepository {
     const val BASE_URL = "https://buldabul-production.up.railway.app"
@@ -41,7 +41,22 @@ object MarketplaceRepository {
         val s = json.optJSONObject("store") ?: throw IllegalStateException("STORE_NOT_FOUND")
         val array = json.optJSONArray("products") ?: JSONArray()
         val products = buildList { for (i in 0 until array.length()) array.optJSONObject(i)?.let(::parseProduct)?.let(::add) }
-        MarketplaceStore(s.optString("id"), s.optString("name"), s.optString("handle"), s.optString("bio"), s.optString("avatar"), s.optString("cover"), s.optBoolean("verified"), products)
+        MarketplaceStore(s.optString("id"), s.optString("name"), s.optString("handle"), s.optString("bio"), s.optString("avatar"), s.optString("cover"), s.optBoolean("verified"), products, products.size, 0)
+    }
+
+    suspend fun stores(): List<MarketplaceStore> = withContext(Dispatchers.IO) {
+        val json = request("$BASE_URL/api/seller-content?action=public&kind=stores")
+        val array = json.optJSONArray("items") ?: JSONArray()
+        buildList {
+            for (i in 0 until array.length()) {
+                val s = array.optJSONObject(i) ?: continue
+                add(MarketplaceStore(
+                    s.optString("id"), s.optString("name"), s.optString("handle"), s.optString("bio"),
+                    s.optString("avatar_url"), s.optString("cover_url"), s.optBoolean("is_verified"),
+                    emptyList(), s.optInt("product_count"), s.optInt("video_count")
+                ))
+            }
+        }
     }
 
     suspend fun products(query: String = ""): List<MarketplaceProduct> = withContext(Dispatchers.IO) {
