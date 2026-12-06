@@ -75,6 +75,7 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                 }
             }
             else -> LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (message.isNotBlank()) item { Text(message, color = Color(0xFFB42318), fontSize = 11.sp) }
                 items(addresses, key = { it.id }) { address ->
                     Surface(color = Color.White, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -101,7 +102,9 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
 
     if (editorOpen) {
         ModalBottomSheet(onDismissRequest = { editorOpen = false }, containerColor = Color.White) {
-            AddressEditor(
+            Column {
+                if (message.isNotBlank()) Text(message, Modifier.padding(horizontal = 20.dp, vertical = 6.dp), color = Color(0xFFB42318), fontSize = 11.sp)
+                AddressEditor(
                 initial = editing,
                 busy = busy,
                 onCancel = { editorOpen = false },
@@ -114,6 +117,7 @@ fun AddressScreen(onBack: () -> Unit, onLogin: () -> Unit) {
                     }
                 }
             )
+            }
         }
     }
 }
