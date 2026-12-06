@@ -3,11 +3,11 @@ import {useEffect,useState} from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
-import {LayoutGrid,Clapperboard,Package,UserRound,LogOut,ChevronLeft,Store,Wrench} from "lucide-react";
+import {LayoutGrid,Clapperboard,Package,PackagePlus,UserRound,LogOut,ChevronLeft,Store,Wrench} from "lucide-react";
 import {useSellerAuth} from "./SellerAuthContext";
 import {sellerHref} from "./sellerUrl";
 const DevToolsSheet=dynamic(()=>import("./DevToolsSheet"),{ssr:false});
-const nav=[{label:"Genel",path:"/",Icon:LayoutGrid},{label:"Videolar",path:"/videolar",Icon:Clapperboard},{label:"Ürünler",path:"/urunler",Icon:Package},{label:"Hesap",path:"/hesap",Icon:UserRound}];
+const nav=[{label:"Genel",path:"/",Icon:LayoutGrid},{label:"Videolar",path:"/videolar",Icon:Clapperboard},{label:"Ürünler",path:"/urunler",Icon:Package},{label:"Ürün Ekle",path:"/urunler/yeni",Icon:PackagePlus},{label:"Hesap",path:"/hesap",Icon:UserRound}];
 function Brand(){return <div className="flex items-center gap-2"><span className="brand-wordmark text-[22px]">Buldabul</span><span className="rounded-full bg-[#F0F0F0] px-2 py-1 text-[11px] font-semibold text-[#777]">Satıcı Merkezi</span></div>}
 function Avatar({name,onClick}:{name:string;onClick:()=>void}){return <button onClick={onClick} aria-label="Hesap" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#EAEAEA] text-[13px] font-bold text-[#555]">{name.trim().charAt(0).toLocaleUpperCase("tr-TR")||"S"}</button>}
 export default function SellerShell({children}:{children:React.ReactNode}){
