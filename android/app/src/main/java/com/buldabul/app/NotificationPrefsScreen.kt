@@ -1,9 +1,7 @@
 package com.buldabul.app
 
-import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -15,6 +13,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.buldabul.app.ui.components.AppToggle
+import com.buldabul.app.ui.components.EmptyState
+import com.buldabul.app.ui.theme.buldabulColors
+import com.buldabul.app.ui.theme.buldabulShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,20 +39,27 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
 
     LaunchedEffect(Unit) {
         try {
-            val p = withContext(Dispatchers.IO) { CustomerAccountRepository.notificationPrefs(context) }
-            priceDrop = p.optBoolean("priceDrop", true)
-            backInStock = p.optBoolean("backInStock", true)
-            newVideo = p.optBoolean("newVideo", true)
-            marketingEmail = p.optBoolean("marketingEmail", false)
-            marketingSms = p.optBoolean("marketingSms", false)
-        } catch (e: Exception) { signedOut = e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED"; if (!signedOut) error = "Tercihler yüklenemedi." }
-        finally { loading = false }
+            val prefs = withContext(Dispatchers.IO) { CustomerAccountRepository.notificationPrefs(context) }
+            priceDrop = prefs.optBoolean("priceDrop", true)
+            backInStock = prefs.optBoolean("backInStock", true)
+            newVideo = prefs.optBoolean("newVideo", true)
+            marketingEmail = prefs.optBoolean("marketingEmail", false)
+            marketingSms = prefs.optBoolean("marketingSms", false)
+        } catch (e: Exception) {
+            signedOut = e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED"
+            if (!signedOut) error = "Tercihler yüklenemedi."
+        } finally { loading = false }
     }
 
     fun save(nextPriceDrop: Boolean? = null, nextBackInStock: Boolean? = null, nextNewVideo: Boolean? = null, nextMarketingEmail: Boolean? = null, nextMarketingSms: Boolean? = null) {
         saving = true
         error = ""
-        val values = JSONObject().put("priceDrop", nextPriceDrop ?: priceDrop).put("backInStock", nextBackInStock ?: backInStock).put("newVideo", nextNewVideo ?: newVideo).put("marketingEmail", nextMarketingEmail ?: marketingEmail).put("marketingSms", nextMarketingSms ?: marketingSms)
+        val values = JSONObject()
+            .put("priceDrop", nextPriceDrop ?: priceDrop)
+            .put("backInStock", nextBackInStock ?: backInStock)
+            .put("newVideo", nextNewVideo ?: newVideo)
+            .put("marketingEmail", nextMarketingEmail ?: marketingEmail)
+            .put("marketingSms", nextMarketingSms ?: marketingSms)
         scope.launch {
             try { withContext(Dispatchers.IO) { CustomerAccountRepository.updateNotificationPrefs(context, values) } }
             catch (_: Exception) { error = "Tercihler kaydedilemedi." }
@@ -60,26 +69,33 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
 
     Scaffold(
         containerColor = MaterialTheme.buldabulColors.bg,
-        topBar = { TopAppBar(title = { Text("Bildirim Tercihleri", fontWeight = FontWeight.SemiBold) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Bildirim Tercihleri", style = MaterialTheme.typography.headlineSmall) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Geri") } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.buldabulColors.bg)
+            )
+        }
     ) { pad ->
         when {
-            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.buldabulColors.brand) }
-            signedOut -> Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Bildirim tercihlerini yönetmek için giriş yap.")
-                Button(onClick = onLogin, modifier = Modifier.padding(top = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand)) { Text("Giriş Yap") }
+            loading -> Column(Modifier.fillMaxSize().padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(5) { Surface(color = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.large) { Box(Modifier.fillMaxWidth().height(76.dp).padding(16.dp).background(MaterialTheme.buldabulColors.surfaceMuted, MaterialTheme.buldabulShapes.medium)) } }
             }
-            else -> Column(Modifier.fillMaxSize().padding(pad).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Alışveriş bildirimleri", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
+            signedOut -> Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center) {
+                EmptyState("Bildirim tercihlerini yönetmek için giriş yap", "Ayarların hesabınla birlikte saklanır.", "Giriş Yap", onLogin)
+            }
+            else -> Column(Modifier.fillMaxSize().padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Alışveriş bildirimleri", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.buldabulColors.ink)
                 PreferenceRow("Fiyat düşüşleri", "Favorilerindeki ürünler indirime girdiğinde", priceDrop) { priceDrop = it; save(nextPriceDrop = it) }
                 PreferenceRow("Stok bildirimleri", "Tükenen ürünler yeniden stoklandığında", backInStock) { backInStock = it; save(nextBackInStock = it) }
                 PreferenceRow("Yeni videolar", "Takip ettiğin mağazalar yeni video paylaştığında", newVideo) { newVideo = it; save(nextNewVideo = it) }
                 Spacer(Modifier.height(8.dp))
-                Text("Kampanya ve duyurular", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
+                Text("Kampanya ve duyurular", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.buldabulColors.ink)
                 PreferenceRow("E-posta", "Kampanya ve özel fırsat e-postaları", marketingEmail) { marketingEmail = it; save(nextMarketingEmail = it) }
                 PreferenceRow("SMS", "Kampanya ve özel fırsat SMS'leri", marketingSms) { marketingSms = it; save(nextMarketingSms = it) }
-                if (saving) LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.buldabulColors.brand)
-                if (error.isNotBlank()) Text(error, color = Color(0xFFB42318), fontSize = 11.sp)
-                Text("Tercihler hesabına kaydedilir. Anlık bildirim gönderimi, cihaz bildirim izni ve bildirim servisinin etkin olmasına bağlıdır.", color = MaterialTheme.buldabulColors.inkTertiary, fontSize = 10.sp, lineHeight = 15.sp)
+                if (saving) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp), color = MaterialTheme.buldabulColors.brand, trackColor = MaterialTheme.buldabulColors.line)
+                if (error.isNotBlank()) Text(error, color = MaterialTheme.buldabulColors.danger, style = MaterialTheme.typography.bodySmall)
+                Text("Tercihler hesabına kaydedilir. Anlık bildirimler, cihaz izinleri ve bildirim servisinin etkin olmasına bağlıdır.", color = MaterialTheme.buldabulColors.inkTertiary, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -87,13 +103,13 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
 
 @Composable
 private fun PreferenceRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Surface(color = Color.White, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.buldabulColors.ink)
-                Text(subtitle, fontSize = 10.sp, color = MaterialTheme.buldabulColors.inkTertiary)
+    Surface(color = MaterialTheme.buldabulColors.surface, shape = MaterialTheme.buldabulShapes.large, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.buldabulColors.ink)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.buldabulColors.inkTertiary)
             }
-            Switch(checked, onChange, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MaterialTheme.buldabulColors.brand))
+            AppToggle(checked, onChange)
         }
     }
 }
