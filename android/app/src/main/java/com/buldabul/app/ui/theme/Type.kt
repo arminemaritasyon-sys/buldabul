@@ -5,21 +5,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import com.buldabul.app.R
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 
-private val InterFamily = FontFamily(
-    Font(R.font.inter_variable, weight = FontWeight.Normal),
-    Font(R.font.inter_variable, weight = FontWeight.Medium),
-    Font(R.font.inter_variable, weight = FontWeight.SemiBold),
-    Font(R.font.inter_variable, weight = FontWeight.Bold)
-)
-
 private fun appText(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
-    fontFamily = InterFamily,
+    fontFamily = FontFamily.SansSerif,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = weight,
