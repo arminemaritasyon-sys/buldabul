@@ -1,0 +1,1 @@
+import {SellerAccountSubPage} from "../../../../../../src/seller/SellerAccountPages";export const metadata={title:"Yardım ve Destek",robots:{index:false,follow:false}};export default function Page(){return <SellerAccountSubPage/>}

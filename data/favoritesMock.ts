@@ -1,4 +1,4 @@
-import type {FavoriteRecord} from "../app/components/FavoritesContext";
+import type {FavoriteRecord} from "../app/(shop)/components/FavoritesContext";
 export const favoritesMock:FavoriteRecord[]=[
  {productId:101,addedAt:Date.now()-1000*60*35,savedPrice:59900,source:{type:"discover",videoId:1},notifyWhenInStock:false},
  {productId:102,addedAt:Date.now()-1000*60*90,savedPrice:169900,source:null,notifyWhenInStock:false},

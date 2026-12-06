@@ -1,6 +1,6 @@
 // Backend gelince sadece bu dosyalar değişir.
 export function normalizeStoreUsername(value:string){let v=value;try{v=decodeURIComponent(v)}catch{return ""}return v.replace(/^@/,"").toLocaleLowerCase("en-US")}
-export const validStoreUsername=(v:string)=>/^[a-z0-9._]{2,30}$/.test(v);
+export const validStoreUsername=(v:string)=>/^[a-z0-9._-]{2,50}$/.test(v);
 export function safeSocial(value?:string){return value&&/^[A-Za-z0-9._]{1,30}$/.test(value)?value:null}
 export function socialHref(type:"instagram"|"tiktok"|"youtube",value:string){const k=safeSocial(value);if(!k)return null;if(type==="instagram")return "https://instagram.com/"+k;if(type==="tiktok")return "https://www.tiktok.com/@"+k;return "https://youtube.com/@"+k}
 export function formatStoreCount(n:number){if(n>=1000000)return (n/1000000).toLocaleString("tr-TR",{maximumFractionDigits:1})+" Mn";if(n>=1000)return (n/1000).toLocaleString("tr-TR",{maximumFractionDigits:1})+" B";return Math.max(0,n).toLocaleString("tr-TR")}

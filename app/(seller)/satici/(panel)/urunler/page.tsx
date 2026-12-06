@@ -1,0 +1,1 @@
+import {ProductsPage} from "../../../../../src/seller/ProductsPage";export const metadata={title:"Ürünler",robots:{index:false,follow:false}};export default function Page(){return <ProductsPage/>}

@@ -1,0 +1,1 @@
+import {VideosPage} from "../../../../../src/seller/VideoPage";export const metadata={title:"Videolar",robots:{index:false,follow:false}};export default function Page(){return <VideosPage/>}

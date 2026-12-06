@@ -1,0 +1,1 @@
+import {SellerRegisterPage} from "../../../../../src/seller/SellerAuthPages";export const metadata={title:"Satıcı Başvurusu",robots:{index:false,follow:false}};export default function Page(){return <SellerRegisterPage/>}

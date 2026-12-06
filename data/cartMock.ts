@@ -1,5 +1,5 @@
 export type CartSeller = { id:string; username:string; name:string; avatar:string; influencer:boolean; verified:boolean; shippingDays:string };
-export type CartProduct = { id:number; seller:CartSeller; brand:string; name:string; image:string; price:number; oldPrice?:number; quantity:number; stock:number; color?:string; size?:string; discoverVideoId?:number; freeShipping?:boolean; priceWas?:number; priceNow?:number };
+export type CartProduct = { id:number; seller:CartSeller; brand:string; name:string; image:string; price:number; oldPrice?:number; quantity:number; stock:number; productUrl?:string; color?:string; size?:string; discoverVideoId?:number; freeShipping?:boolean; priceWas?:number; priceNow?:number };
 export const FREE_SHIPPING_THRESHOLD = 500;
 export const COUPONS = { BULDABUL10:{type:"percent",value:10,max:15000,min:0}, HOSGELDIN:{type:"fixed",value:5000,max:5000,min:30000} } as const;
 const elif:CartSeller={id:"elifmoda",username:"elifmoda",name:"Elif Moda",avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100",influencer:true,verified:true,shippingDays:"2-3 iş günü"};
