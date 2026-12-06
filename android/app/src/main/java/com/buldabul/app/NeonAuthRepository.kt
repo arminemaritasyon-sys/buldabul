@@ -84,6 +84,10 @@ object NeonAuthRepository {
         return parseSession(json)
     }
 
+    fun verifyEmail(context: Context, email: String, otp: String) {
+        request(context, "/email-otp/verify-email", JSONObject().put("email", email.trim()).put("otp", otp.trim()))
+    }
+
     fun session(context: Context): CustomerSession? {
         return try { parseSession(request(context, "/get-session")) } catch (_: Exception) { null }
     }
