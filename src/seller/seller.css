@@ -40,3 +40,8 @@
 .product-editor aside>div{border:1px solid #E9EDE7;box-shadow:0 8px 24px rgba(25,45,25,.04)}
 .product-editor .fixed.bottom-\[calc\(60px\+env\(safe-area-inset-bottom\)\)\]{border-top:1px solid #E9EDE7;box-shadow:0 -8px 24px rgba(20,35,20,.06)}
 @media(min-width:1024px){.product-editor .product-editor-section>div{padding:22px}.product-editor header{border:0;background:transparent!important}}
+
+
+/* Mobile seller navigation has five destinations; product editor has no bottom nav. */
+.seller-bottom{grid-template-columns:repeat(5,minmax(0,1fr))}
+.product-editor .product-editor-actions{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
