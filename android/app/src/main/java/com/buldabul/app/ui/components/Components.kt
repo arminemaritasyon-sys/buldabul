@@ -203,12 +203,19 @@ fun ProductCard(
             }
         }
         Spacer(Modifier.height(9.dp))
-        Text(product.brand.ifBlank { product.sellerName }, color = colors.inkTertiary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(product.brand.ifBlank { com.buldabul.app.util.displayStoreName(product.sellerName) }, color = colors.inkTertiary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (product.verified) {
+                Spacer(Modifier.width(4.dp))
+                Text("✓", color = colors.brand, style = MaterialTheme.typography.labelSmall)
+            }
+        }
         Text(product.name, Modifier.padding(top = 3.dp), color = colors.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(money(product.priceKurus), color = if (discount != null) colors.brandInk else colors.ink, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold)
             if (discount != null) {
                 Text(money(product.oldPriceKurus ?: 0), Modifier.padding(start = 6.dp), color = colors.inkTertiary, style = MaterialTheme.typography.bodySmall, textDecoration = TextDecoration.LineThrough)
+                Text("%$discount", Modifier.padding(start = 5.dp).clip(CircleShape).background(colors.successSoft).padding(horizontal = 6.dp, vertical = 3.dp), color = colors.success, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
