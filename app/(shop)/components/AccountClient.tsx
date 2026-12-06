@@ -14,6 +14,7 @@ import {accountStats,accountMock} from "./accountMock";
 import {getSharedOrders,type SharedOrder} from "../../../lib/customer-client";
 import {TURKEY_PROVINCES,DISTRICTS} from "./turkeyLocations";
 import {validEmail,validPhone,normalizePhone,validPassword,passwordStrength} from "./validators";
+const money=(n:number)=>n.toLocaleString("tr-TR",{style:"currency",currency:"TRY"});
 const capitalizeTR=(v:string)=>v? v.charAt(0).toLocaleUpperCase("tr-TR")+v.slice(1):v;
 const routes=[["Hesabım","/hesabim"],["Siparişlerim","/siparislerim"],["Kuponlarım","/kuponlarim"],["Favorilerim","/favoriler"],["Takip Ettiklerim","/favoriler?sekme=icerik-ureticileri"],["Değerlendirmelerim","/degerlendirmelerim"],["Hesap Bilgilerim","/hesabim/bilgilerim"],["Adreslerim","/hesabim/adreslerim"],["Bildirim Tercihleri","/hesabim/bildirimler"],["Şifre ve Güvenlik","/hesabim/guvenlik"],["Yardım Merkezi","/yardim"]];
 function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toLocaleUpperCase("tr-TR")||"?"}
