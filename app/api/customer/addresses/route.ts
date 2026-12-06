@@ -59,6 +59,7 @@ export async function PATCH(req: NextRequest) {
     if (!user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
     const body = await req.json();
     const id = String(body.id || "");
+    const title = String(body.title || "Ev").trim().slice(0, 40);
     if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "INVALID_ADDRESS_ID" }, { status: 400 });
     const recipient = String(body.recipientName || "").trim();
     const phone = normalizePhone(body.phone);
@@ -94,8 +95,12 @@ export async function DELETE(req: NextRequest) {
     const id = req.nextUrl.searchParams.get("id") || "";
     if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "INVALID_ADDRESS_ID" }, { status: 400 });
     const db = database();
-    const rows = await db`DELETE FROM public.customer_addresses WHERE id = ${id}::uuid AND user_id = ${user.id} RETURNING id`;
-    if (!rows.length) return NextResponse.json({ error: "ADDRESS_NOT_FOUND" }, { status: 404 });
+    const deleted = await db`DELETE FROM public.customer_addresses WHERE id = ${id}::uuid AND user_id = ${user.id} RETURNING is_default`;
+    if (!deleted.length) return NextResponse.json({ error: "ADDRESS_NOT_FOUND" }, { status: 404 });
+    if (deleted[0].is_default) {
+      const next = await db`SELECT id FROM public.customer_addresses WHERE user_id = ${user.id} ORDER BY created_at DESC LIMIT 1`;
+      if (next[0]) await db`UPDATE public.customer_addresses SET is_default = true WHERE id = ${next[0].id}`;
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("customer addresses DELETE", error);
