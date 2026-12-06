@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -38,6 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
@@ -126,6 +130,38 @@ fun SearchPill(value: String, onValueChange: (String) -> Unit, onSearch: () -> U
             focusedBorderColor = MaterialTheme.buldabulColors.brand
         )
     )
+}
+
+
+@Composable
+fun AppInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    password: Boolean = false
+) {
+    var focused by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.buldabulColors
+    Column(
+        modifier.fillMaxWidth().height(58.dp)
+            .clip(MaterialTheme.buldabulShapes.medium)
+            .background(colors.surfaceMuted)
+            .then(if (focused) Modifier.border(1.5.dp, colors.brand, MaterialTheme.buldabulShapes.medium) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(label, color = if (focused) colors.brandInk else colors.inkTertiary, style = MaterialTheme.typography.labelSmall)
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth().padding(top = 3.dp).onFocusChanged { focused = it.isFocused },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink),
+            visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+            cursorBrush = Brush.verticalGradient(listOf(colors.brand, colors.brand))
+        )
+    }
 }
 
 @Composable
