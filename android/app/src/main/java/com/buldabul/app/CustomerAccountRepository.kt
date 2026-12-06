@@ -6,6 +6,7 @@ import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class CustomerProfile(val id: String, val name: String, val email: String, val username: String, val avatar: String, val phone: String, val verified: Boolean)
 data class CustomerVideoComment(val id: String, val body: String, val author: String, val avatar: String, val createdAt: String)
 data class CustomerOrderItem(val title: String, val variant: String, val quantity: Int, val unitPrice: Double, val lineTotal: Double)
 data class CustomerOrder(val id: String, val orderNumber: String, val status: String, val paymentStatus: String, val total: Double, val createdAt: String, val items: List<CustomerOrderItem>)
@@ -95,6 +96,11 @@ object CustomerAccountRepository {
             if (status !in 200..299) throw IllegalStateException("API_HTTP_$status")
             return if (text.isBlank()) JSONObject() else JSONObject(text)
         } finally { connection.disconnect() }
+    }
+
+    fun profile(context: Context): CustomerProfile {
+        val row = request(context, "/api/customer/profile").optJSONObject("profile") ?: JSONObject()
+        return CustomerProfile(row.optString("id"), row.optString("name"), row.optString("email"), row.optString("username"), row.optString("avatar"), row.optString("phone"), row.optBoolean("verified"))
     }
 
     fun notificationPrefs(context: Context): JSONObject =
