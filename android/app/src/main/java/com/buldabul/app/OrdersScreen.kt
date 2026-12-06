@@ -56,7 +56,7 @@ fun OrdersScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                 EmptyState("Siparişlerini görmek için giriş yap", "Sipariş geçmişin hesabında güvenle saklanır.", "Giriş Yap", onLogin)
             }
             failed -> Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center) {
-                EmptyState("Siparişler yüklenemedi", "Bağlantını kontrol edip tekrar deneyebilirsin.", "Tekrar dene", onClick = { loading = true; failed = false })
+                EmptyState("Siparişler yüklenemedi", "Bağlantını kontrol edip daha sonra tekrar deneyebilirsin.", "Geri dön", onBack)
             }
             orders.isEmpty() -> Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.Center) {
                 EmptyState("Henüz siparişin yok", "İlk siparişinden sonra durumunu burada takip edebilirsin.", "Alışverişe dön", onBack)
