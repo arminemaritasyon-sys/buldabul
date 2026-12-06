@@ -100,16 +100,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const name = data.adSoyad.trim();
       const result: any = await authClient.signUp.email({ name, email: data.email.trim().toLowerCase(), password: data.password });
       if (result?.error) errorFrom(result);
-      try { sessionStorage.setItem("buldabul_neon_pending_profile", JSON.stringify({ name, phone: data.telefon, marketing: data.marketing })); } catch {}
+      try { sessionStorage.setItem("buldabul_neon_pending_profile", JSON.stringify({ name, email: data.email.trim().toLowerCase(), phone: data.telefon, marketing: data.marketing })); } catch {}
     },
     verifyOtp: async (code) => {
-      let pending: { name: string; phone: string; marketing: boolean } | null = null;
+      let pending: { name: string; email: string; phone: string; marketing: boolean } | null = null;
       try { pending = JSON.parse(sessionStorage.getItem("buldabul_neon_pending_profile") || "null"); } catch {}
       const currentEmail = String((sessionState.data?.user as NeonUser | undefined)?.email || "");
-      let email = currentEmail;
-      if (!email) {
-        try { email = String(JSON.parse(sessionStorage.getItem("buldabul_neon_pending_profile") || "{}").email || ""); } catch {}
-      }
+      const email = currentEmail || pending?.email || "";
       if (!email) throw fail("NETWORK");
       const result: any = await authClient.emailOtp.verifyEmail({ email, otp: code });
       if (result?.error) errorFrom(result);
