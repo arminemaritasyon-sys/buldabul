@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import com.buldabul.app.ui.theme.buldabulColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,17 +36,17 @@ fun OrdersScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
         finally { loading = false }
     }
     Scaffold(
-        containerColor = Color(0xFFF5F5F5),
+        containerColor = MaterialTheme.buldabulColors.bg,
         topBar = { TopAppBar(title = { Text("Siparişlerim", fontWeight = FontWeight.SemiBold) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)) }
     ) { pad ->
         when {
-            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
+            loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.buldabulColors.brand) }
             signedOut -> Column(Modifier.fillMaxSize().padding(pad).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Siparişlerini görmek için giriş yap.", color = Color.Gray)
-                Button(onClick = onLogin, modifier = Modifier.padding(top = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) { Text("Giriş Yap") }
+                Text("Siparişlerini görmek için giriş yap.", color = MaterialTheme.buldabulColors.inkTertiary)
+                Button(onClick = onLogin, modifier = Modifier.padding(top = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.buldabulColors.brand)) { Text("Giriş Yap") }
             }
-            failed -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Siparişler yüklenemedi. Tekrar dene.", color = Color.Gray) }
-            orders.isEmpty() -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Henüz siparişin bulunmuyor.", color = Color.Gray) }
+            failed -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Siparişler yüklenemedi. Tekrar dene.", color = MaterialTheme.buldabulColors.inkTertiary) }
+            orders.isEmpty() -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Henüz siparişin bulunmuyor.", color = MaterialTheme.buldabulColors.inkTertiary) }
             else -> LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(orders, key = { it.id }) { order ->
                     val statusLabel = when (order.status) { "pending" -> "Alındı"; "confirmed" -> "Onaylandı"; "processing" -> "Hazırlanıyor"; "shipped" -> "Kargoda"; "delivered" -> "Teslim Edildi"; "cancelled" -> "İptal"; "refunded" -> "İade"; else -> order.status }
@@ -53,24 +54,24 @@ fun OrdersScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
                     Surface(color = Color.White, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Sipariş #${order.orderNumber}", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Color(0xFF252525))
-                                Text(statusLabel, color = Color(0xFFF27A1A), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("Sipariş #${order.orderNumber}", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.buldabulColors.ink)
+                                Text(statusLabel, color = MaterialTheme.buldabulColors.brand, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
-                            Text(order.createdAt.take(10), color = Color.Gray, fontSize = 10.sp)
+                            Text(order.createdAt.take(10), color = MaterialTheme.buldabulColors.inkTertiary, fontSize = 10.sp)
                             order.items.forEach { item ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(item.title, fontSize = 12.sp, color = Color(0xFF444444), fontWeight = FontWeight.Medium)
-                                        if (item.variant.isNotBlank()) Text(item.variant, fontSize = 10.sp, color = Color.Gray)
-                                        Text("${item.quantity} adet", fontSize = 10.sp, color = Color.Gray)
+                                        if (item.variant.isNotBlank()) Text(item.variant, fontSize = 10.sp, color = MaterialTheme.buldabulColors.inkTertiary)
+                                        Text("${item.quantity} adet", fontSize = 10.sp, color = MaterialTheme.buldabulColors.inkTertiary)
                                     }
                                     Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(item.lineTotal), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                             HorizontalDivider(color = Color(0xFFF0F0F0))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Ödeme: $paymentLabel", fontSize = 10.sp, color = Color.Gray, modifier = Modifier.weight(1f))
-                                Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(order.total), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFF27A1A))
+                                Text("Ödeme: $paymentLabel", fontSize = 10.sp, color = MaterialTheme.buldabulColors.inkTertiary, modifier = Modifier.weight(1f))
+                                Text(NumberFormat.getCurrencyInstance(Locale("tr", "TR")).format(order.total), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.buldabulColors.brand)
                             }
                         }
                     }
