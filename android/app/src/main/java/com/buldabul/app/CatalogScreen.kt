@@ -45,10 +45,12 @@ fun CatalogScreen(category: String, onBack: () -> Unit, onProduct: (MarketplaceP
         error = false
         delay(260)
         try {
-            val result = MarketplaceRepository.products(query)
+            val collection = query.trim().lowercase(Locale("tr", "TR"))
+            val isCollection = collection in setOf("yeni gelenler", "çok satanlar", "indirimdekiler")
+            val result = MarketplaceRepository.products(if (isCollection) "" else query)
             products = result.filter { item ->
-                category.isBlank() || item.categoryNames.any { it.contains(category, ignoreCase = true) } ||
-                    item.name.contains(category, ignoreCase = true)
+                (category.isBlank() || item.categoryNames.any { it.contains(category, ignoreCase = true) } || item.name.contains(category, ignoreCase = true)) &&
+                    (collection != "indirimdekiler" || (item.oldPriceKurus ?: 0) > item.priceKurus)
             }
             loading = false
         } catch (_: Exception) {
