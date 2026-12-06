@@ -63,7 +63,7 @@ fun HomeScreen() {
                 "Keşfet" -> DiscoverScreen(onProduct={ product -> selectedProduct=product; selected="Ürün" })
                 "Sepet" -> CartScreen(onBack={selected="Ana Sayfa"})
                 "Favoriler" -> FavoritesScreen(onBack={selected="Ana Sayfa"},onProduct={selected="Ürün"})
-                "Hesabım" -> SimpleDestination("Hesabım","Giriş yaparak hesabını yönetebilirsin.",onBack={selected="Ana Sayfa"})
+                "Hesabım" -> AccountScreen(onBack={selected="Ana Sayfa"})
                 "Ürün" -> selectedProduct?.let { ProductDetailScreen(product=it,onBack={selected="Ana Sayfa"},onCart={selected="Sepet"}) } ?: SimpleDestination("Ürün","Ürün bilgisi yüklenemedi.",onBack={selected="Ana Sayfa"})
                 else -> if(categories.contains(selected)) CatalogScreen(selected,onBack={selected="Ana Sayfa"},onProduct={selectedProduct=it;selected="Ürün"}) else HomeMainContent(onNavigate={selected=it},onProduct={selectedProduct=it;selected="Ürün"})
             }
