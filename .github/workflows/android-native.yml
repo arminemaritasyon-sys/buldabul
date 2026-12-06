@@ -4,7 +4,7 @@ on:
   push:
     branches: ["android/native-phase1"]
     paths: ["android/**", ".github/workflows/android-native.yml"]
-jobs:
+concurrency:\n  group: buldabul-native-android\n  cancel-in-progress: true\n\njobs:
   build:
     runs-on: ubuntu-latest
     steps:
