@@ -51,16 +51,9 @@ The visual foundation lives in:
 - `app/src/main/java/com/buldabul/app/ui/theme/Theme.kt`
 - `app/src/main/java/com/buldabul/app/ui/components/Components.kt`
 
-### Inter font files
+### Inter font
 
-To bundle Inter for offline use, place the official static TTF files at:
-
-- `app/src/main/res/font/inter_regular.ttf`
-- `app/src/main/res/font/inter_medium.ttf`
-- `app/src/main/res/font/inter_semibold.ttf`
-- `app/src/main/res/font/inter_bold.ttf`
-
-The current theme uses Android's bundled sans-serif fallback until those four font files are added. No runtime font download is required.
+Inter is bundled offline at `app/src/main/res/font/inter_variable.ttf`. The Compose FontFamily declares the 400, 500, 600 and 700 weights. Its SIL Open Font License is included as `app/src/main/res/font/OFL-Inter.txt`; no runtime font download is required.
 
 ## Backend and data
 
