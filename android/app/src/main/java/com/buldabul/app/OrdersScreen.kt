@@ -23,14 +23,15 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrdersScreen(onBack: () -> Unit) {
+fun OrdersScreen(onBack: () -> Unit, onLogin: () -> Unit = {}) {
     val context = LocalContext.current
     var orders by remember { mutableStateOf<List<CustomerOrder>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
+    var signedOut by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         try { orders = withContext(Dispatchers.IO) { CustomerAccountRepository.orders(context) } }
-        catch (_: Exception) { failed = true }
+        catch (e: Exception) { signedOut = e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED"; failed = !signedOut }
         finally { loading = false }
     }
     Scaffold(
@@ -39,7 +40,11 @@ fun OrdersScreen(onBack: () -> Unit) {
     ) { pad ->
         when {
             loading -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFF27A1A)) }
-            failed -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Siparişler yüklenemedi. Tekrar giriş yapmayı dene.", color = Color.Gray) }
+            signedOut -> Column(Modifier.fillMaxSize().padding(pad).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Siparişlerini görmek için giriş yap.", color = Color.Gray)
+                Button(onClick = onLogin, modifier = Modifier.padding(top = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A))) { Text("Giriş Yap") }
+            }
+            failed -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Siparişler yüklenemedi. Tekrar dene.", color = Color.Gray) }
             orders.isEmpty() -> Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { Text("Henüz siparişin bulunmuyor.", color = Color.Gray) }
             else -> LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(orders, key = { it.id }) { order ->
