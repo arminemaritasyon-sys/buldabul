@@ -7,6 +7,7 @@ const sql = () => {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL_MISSING");
   return neon(process.env.DATABASE_URL);
 };
+const JWKS_URL = process.env.NEON_AUTH_JWKS_URL || "https://ep-late-frog-bbyur7s2.neonauth.c-15.us-east-1.aws.neon.tech/neondb/auth/.well-known/jwks.json";
 let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
 
 export type CustomerIdentity = { id: string; name: string; email: string };
@@ -14,9 +15,9 @@ export type CustomerIdentity = { id: string; name: string; email: string };
 export async function authenticateCustomer(req: NextRequest): Promise<CustomerIdentity | null> {
   const authorization = req.headers.get("authorization") || "";
   const match = /^Bearer\s+(.+)$/i.exec(authorization);
-  if (!match || !process.env.NEON_AUTH_JWKS_URL) return null;
+  if (!match) return null;
   try {
-    jwks ||= createRemoteJWKSet(new URL(process.env.NEON_AUTH_JWKS_URL));
+    jwks ||= createRemoteJWKSet(new URL(JWKS_URL));
     const { payload } = await jwtVerify(match[1], jwks);
     const id = String(payload.sub || "");
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return null;
