@@ -23,3 +23,20 @@
 @media(min-width:1024px){.seller-sidebar{display:flex;position:fixed;inset:0 auto 0 0;width:248px;background:#fff;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:40}.seller-main{margin-left:248px;padding:32px max(32px,env(safe-area-inset-right)) 48px max(32px,env(safe-area-inset-left))}.seller-bottom{display:none}.seller-mobile-top{display:none}}
 @media(hover:hover){.seller-root button:hover,.seller-root a:hover{filter:brightness(.98)}}
 @media(prefers-reduced-motion:reduce){.seller-root *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}.seller-animate{animation:none}}
+
+/* Seller product editor — refreshed mobile-first visual system */
+.product-editor{color:#171b17}
+.product-editor .product-editor-section{scroll-margin-top:88px}
+.product-editor .product-editor-section>h2{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:16px;letter-spacing:-.25px;color:#202820}
+.product-editor .product-editor-section>div{border:1px solid #E9EDE7;border-radius:20px;background:#fff;padding:18px;box-shadow:0 4px 18px rgba(25,45,25,.035)}
+.product-editor .product-editor-section input:not([type=color]),.product-editor .product-editor-section select,.product-editor .product-editor-section textarea{border:1px solid #E9EDE7;background:#F8FAF7;border-radius:12px}
+.product-editor .product-editor-section input:focus,.product-editor .product-editor-section select:focus,.product-editor .product-editor-section textarea:focus{border-color:#82A982;outline:none;box-shadow:0 0 0 3px rgba(71,123,75,.10)}
+.product-editor .product-media-panel{border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+.product-editor .product-upload-empty{transition:background .18s,border-color .18s}
+.product-editor .product-upload-empty:active{background:#EFF7EE}
+.product-editor header{background:rgba(255,255,255,.94)!important;border-bottom:1px solid #E9EDE7;backdrop-filter:blur(18px)}
+.product-editor header button{border:1px solid #E9EDE7;background:#fff}
+.product-editor .product-editor-section textarea{min-height:130px}
+.product-editor aside>div{border:1px solid #E9EDE7;box-shadow:0 8px 24px rgba(25,45,25,.04)}
+.product-editor .fixed.bottom-\[calc\(60px\+env\(safe-area-inset-bottom\)\)\]{border-top:1px solid #E9EDE7;box-shadow:0 -8px 24px rgba(20,35,20,.06)}
+@media(min-width:1024px){.product-editor .product-editor-section>div{padding:22px}.product-editor header{border:0;background:transparent!important}}
