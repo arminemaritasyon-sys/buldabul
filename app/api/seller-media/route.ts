@@ -54,7 +54,22 @@ export async function POST(req:NextRequest){
     return NextResponse.json({id});
    }catch(e){console.error("seller-media image upload failed",{code:(e as {code?:string;name?:string})?.code||"UNKNOWN"});return NextResponse.json({error:"R2_STORAGE_UNAVAILABLE"},{status:503})}
   }
-  const id=(mime.startsWith("video/")?"vid-":"media-")+randomUUID();const bytes=Buffer.from(await file.arrayBuffer());
+  const isVideo=mime.startsWith("video/")||/\.(mp4|mov|m4v|webm)$/i.test(file.name||"");
+  if(isVideo){
+   if(file.size>150*1024*1024)return NextResponse.json({error:"VIDEO_TOO_LARGE",message:"Video en fazla 150 MB olabilir."},{status:413});
+   try{
+    await ensureR2();
+    const extension=(file.name||"").split(".").pop()?.toLowerCase()||"mp4";
+    const videoMime=mime.startsWith("video/")?mime:extension==="mov"?"video/quicktime":extension==="webm"?"video/webm":"video/mp4";
+    const id="vid-"+randomUUID();const key="r2/seller/"+uid+"/videos/"+id+"."+extension;
+    const bytes=Buffer.from(await file.arrayBuffer());
+    await r2().send(new PutObjectCommand({Bucket:r2Bucket(),Key:key,Body:bytes,ContentType:videoMime}));
+    try{await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data,object_key) VALUES (${id},${uid},${videoMime},${new Uint8Array()},${key})`}
+    catch(e){await r2().send(new DeleteObjectCommand({Bucket:r2Bucket(),Key:key}));throw e}
+    return NextResponse.json({id});
+   }catch(e){console.error("seller-media video upload failed",{code:(e as {code?:string;name?:string})?.code||"UNKNOWN",name:(e as {name?:string})?.name||"Error"});return NextResponse.json({error:"VIDEO_STORAGE_UNAVAILABLE",message:"Video depolama alanına kaydedilemedi."},{status:503})}
+  }
+  const id="media-"+randomUUID();const bytes=Buffer.from(await file.arrayBuffer());
   await sql`INSERT INTO public.seller_media(id,user_id,mime_type,data) VALUES (${id},${uid},${mime},${bytes})`;
   return NextResponse.json({id});
  }catch(e){console.error("seller-media POST",e);return NextResponse.json({error:"UPLOAD_FAILED"},{status:500})}
