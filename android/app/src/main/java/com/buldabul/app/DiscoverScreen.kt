@@ -30,6 +30,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import java.text.NumberFormat
+import java.util.Locale
 
 @Composable
 fun DiscoverScreen(onProduct: (MarketplaceProduct) -> Unit) {
