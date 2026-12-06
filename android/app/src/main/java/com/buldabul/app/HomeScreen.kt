@@ -52,17 +52,7 @@ private val categoryImages = listOf(
     "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=160",
     "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=160"
 )
-private val creators = listOf(
-    "Elif Yılmaz" to "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200",
-    "Mert Kaya" to "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200",
-    "Ayşe Demir" to "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200",
-    "Deniz Aksoy" to "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200",
-    "Selin Aras" to "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200",
-    "Kaan Yıldız" to "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200",
-    "Melis Can" to "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200",
-    "Berkay Şen" to "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200"
-)
-private val brands = listOf("Koton","Zara","Mavi","Nike","Adidas","Puma","Mango","LC Waikiki","DeFacto","IKEA","Philips","Sony")
+
 
 @Composable
 fun HomeScreen() {
@@ -125,6 +115,7 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
     var cartCount by remember { mutableIntStateOf(0) }
     var liveProducts by remember { mutableStateOf<List<MarketplaceProduct>>(emptyList()) }
     var liveVideos by remember { mutableStateOf<List<MarketplaceVideo>>(emptyList()) }
+    var liveStores by remember { mutableStateOf<List<MarketplaceStore>>(emptyList())}
     var productsLoading by remember { mutableStateOf(true) }
     var favoriteIds by remember { mutableStateOf(setOf<String>()) }
 
@@ -134,6 +125,7 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
             liveProducts = results
         } catch (_: Exception) { liveProducts = emptyList() }
         try { liveVideos = withContext(Dispatchers.IO) { MarketplaceRepository.videos() } } catch (_: Exception) { liveVideos = emptyList() }
+        try { liveStores = withContext(Dispatchers.IO) { MarketplaceRepository.stores() } } catch (_: Exception) { liveStores = emptyList() }
         try {
             val favorites = withContext(Dispatchers.IO) { MarketplaceRepository.favorites(context) }
             favoriteIds = favorites.map { it.id }.toSet()
@@ -251,25 +243,32 @@ private fun HomeMainContent(onNavigate: (String) -> Unit, onProduct: (Marketplac
                 }, onProduct = onProduct)
             }
 
-            SectionHeading("Takip Etmen Gereken İçerik Üreticileri", "Hepsini Gör", onMore = { onNavigate("Keşfet") })
-            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(creators) { (name, avatar) ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)) {
-                        Box(Modifier.size(62.dp).background(Color.White, CircleShape).padding(3.dp).background(Color(0xFFFFE0C5), CircleShape).padding(3.dp)) {
-                            AsyncImage(model = avatar, contentDescription = name, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+            if (liveStores.isNotEmpty()) {
+                SectionHeading("Takip Etmen Gereken İçerik Üreticileri", "Hepsini Gör", onMore = { onNavigate("Keşfet") })
+                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(liveStores, key = { it.id }) { store ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(78.dp).clickable { onNavigate("Mağaza:" + store.handle) }) {
+                            AsyncImage(model = store.avatar, contentDescription = store.name, modifier = Modifier.size(62.dp).clip(CircleShape).background(Color.White), contentScale = ContentScale.Crop)
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 5.dp)) {
+                                Text(store.name, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (store.verified) Icon(Icons.Default.Verified, null, tint = Orange, modifier = Modifier.padding(start = 2.dp).size(11.dp))
+                            }
+                            Text("@"+store.handle, fontSize = 8.sp, color = Color.Gray, maxLines = 1)
                         }
-                        Text(name, Modifier.padding(top = 5.dp), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
 
-            SectionHeading("Popüler Markalar", "Tüm Markalar", onMore = { onNavigate("Ara:") })
-            Column(Modifier.padding(horizontal = 12.dp)) {
-                brands.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { brand ->
-                            Surface(Modifier.weight(1f).padding(bottom = 8.dp), color = Color.White, shape = RoundedCornerShape(10.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEEEEEE))) {
-                                Box(Modifier.height(58.dp), contentAlignment = Alignment.Center) { Text(brand, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ink) }
+            val liveBrands = liveProducts.map { it.brand }.filter { it.isNotBlank() }.distinct()
+            if (liveBrands.isNotEmpty()) {
+                SectionHeading("Popüler Markalar", "Tüm Markalar", onMore = { onNavigate("Ara:") })
+                Column(Modifier.padding(horizontal = 12.dp)) {
+                    liveBrands.take(12).chunked(3).forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { brand ->
+                                Surface(Modifier.weight(1f).padding(bottom = 8.dp).clickable { onNavigate("Ara:" + brand) }, color = Color.White, shape = RoundedCornerShape(10.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEEEEEE))) {
+                                    Box(Modifier.height(58.dp), contentAlignment = Alignment.Center) { Text(brand, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                }
                             }
                         }
                     }
