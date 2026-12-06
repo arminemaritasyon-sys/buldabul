@@ -46,10 +46,10 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
         finally { loading = false }
     }
 
-    fun save() {
+    fun save(nextPriceDrop: Boolean? = null, nextBackInStock: Boolean? = null, nextNewVideo: Boolean? = null, nextMarketingEmail: Boolean? = null, nextMarketingSms: Boolean? = null) {
         saving = true
         error = ""
-        val values = JSONObject().put("priceDrop", priceDrop).put("backInStock", backInStock).put("newVideo", newVideo).put("marketingEmail", marketingEmail).put("marketingSms", marketingSms)
+        val values = JSONObject().put("priceDrop", nextPriceDrop ?: priceDrop).put("backInStock", nextBackInStock ?: backInStock).put("newVideo", nextNewVideo ?: newVideo).put("marketingEmail", nextMarketingEmail ?: marketingEmail).put("marketingSms", nextMarketingSms ?: marketingSms)
         scope.launch {
             try { withContext(Dispatchers.IO) { CustomerAccountRepository.updateNotificationPrefs(context, values) } }
             catch (_: Exception) { error = "Tercihler kaydedilemedi." }
@@ -69,13 +69,13 @@ fun NotificationPrefsScreen(onBack: () -> Unit, onLogin: () -> Unit) {
             }
             else -> Column(Modifier.fillMaxSize().padding(pad).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Alışveriş bildirimleri", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
-                PreferenceRow("Fiyat düşüşleri", "Favorilerindeki ürünler indirime girdiğinde", priceDrop) { priceDrop = it; save() }
-                PreferenceRow("Stok bildirimleri", "Tükenen ürünler yeniden stoklandığında", backInStock) { backInStock = it; save() }
-                PreferenceRow("Yeni videolar", "Takip ettiğin mağazalar yeni video paylaştığında", newVideo) { newVideo = it; save() }
+                PreferenceRow("Fiyat düşüşleri", "Favorilerindeki ürünler indirime girdiğinde", priceDrop) { priceDrop = it; save(nextPriceDrop = it) }
+                PreferenceRow("Stok bildirimleri", "Tükenen ürünler yeniden stoklandığında", backInStock) { backInStock = it; save(nextBackInStock = it) }
+                PreferenceRow("Yeni videolar", "Takip ettiğin mağazalar yeni video paylaştığında", newVideo) { newVideo = it; save(nextNewVideo = it) }
                 Spacer(Modifier.height(8.dp))
                 Text("Kampanya ve duyurular", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
-                PreferenceRow("E-posta", "Kampanya ve özel fırsat e-postaları", marketingEmail) { marketingEmail = it; save() }
-                PreferenceRow("SMS", "Kampanya ve özel fırsat SMS'leri", marketingSms) { marketingSms = it; save() }
+                PreferenceRow("E-posta", "Kampanya ve özel fırsat e-postaları", marketingEmail) { marketingEmail = it; save(nextMarketingEmail = it) }
+                PreferenceRow("SMS", "Kampanya ve özel fırsat SMS'leri", marketingSms) { marketingSms = it; save(nextMarketingSms = it) }
                 if (saving) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFFF27A1A))
                 if (error.isNotBlank()) Text(error, color = Color(0xFFB42318), fontSize = 11.sp)
                 Text("Tercihler hesabına kaydedilir. Anlık bildirim gönderimi, cihaz bildirim izni ve bildirim servisinin etkin olmasına bağlıdır.", color = Color.Gray, fontSize = 10.sp, lineHeight = 15.sp)
