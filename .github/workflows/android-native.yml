@@ -18,6 +18,7 @@ jobs:
           gradle-version: "8.9"
       - name: Build native Android APK
         run: gradle --no-daemon :app:assembleDebug
+        working-directory: android
       - uses: actions/upload-artifact@v4
         with:
           name: buldabul-native-phase1-apk
