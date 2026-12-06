@@ -28,6 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -35,7 +39,9 @@ private fun productMoney(kurus: Int): String = NumberFormat.getCurrencyInstance(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart: () -> Unit) {
+fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart: () -> Unit, onLogin: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val images = product.imageUrls.ifEmpty { listOf(product.imageUrl).filter { it.isNotBlank() } }
     val pager = rememberPagerState(pageCount = { images.size.coerceAtLeast(1) })
     var color by remember { mutableStateOf<MarketplaceColor?>(null) }
@@ -44,6 +50,10 @@ fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart:
     var zoom by remember { mutableFloatStateOf(1f) }
     var quantity by remember { mutableIntStateOf(1) }
     var added by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var isFavorite by remember { mutableStateOf(false) }
+    var actionMessage by remember { mutableStateOf("") }
+    LaunchedEffect(product.id) { try { isFavorite = withContext(Dispatchers.IO) { MarketplaceRepository.favorites(context).any { it.id == product.id } } } catch (_: Exception) { } }
     val zoomState = rememberTransformableState { scale, _, _ -> zoom = (zoom * scale).coerceIn(1f, 4f) }
 
     Scaffold(
@@ -52,7 +62,7 @@ fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart:
             TopAppBar(
                 title = { Text(product.name, maxLines = 1, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Geri") } },
-                actions = { IconButton(onClick = { }) { Icon(Icons.Default.FavoriteBorder, contentDescription = "Favorilere ekle") } },
+                actions = { IconButton(onClick = { scope.launch { try { withContext(Dispatchers.IO) { MarketplaceRepository.toggleFavorite(context, product.id) }; isFavorite = !isFavorite } catch (_: Exception) { actionMessage = "Favorilere eklemek için giriş yap."; onLogin() } } }) { Icon(if (isFavorite) androidx.compose.material.icons.Icons.Default.Favorite else Icons.Default.FavoriteBorder, contentDescription = "Favoriler", tint = if (isFavorite) Color(0xFFF27A1A) else Color(0xFF252525)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
         },
@@ -64,35 +74,48 @@ fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart:
                         Text(if (product.stock > 0) "Stokta" else "Tükendi", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                     }
                     Button(
-                        enabled = product.stock > 0 && (!product.sizes.isNotEmpty() || size != null) && (!product.colors.isNotEmpty() || color != null),
+                        enabled = !busy && product.stock > 0 && (!product.sizes.isNotEmpty() || size != null) && (!product.colors.isNotEmpty() || color != null),
                         onClick = {
-                            val existing = NativeCartStore.items.indexOfFirst { it.productId == product.id && it.color == color?.id && it.size == size }
-                            if (existing >= 0) {
-                                val current = NativeCartStore.items[existing]
-                                NativeCartStore.items[existing] = current.copy(qty = (current.qty + quantity).coerceAtMost(current.stock))
-                            } else {
-                                NativeCartStore.items.add(CartLine(
-                                    id = product.id,
-                                    productId = product.id,
-                                    brand = product.brand,
-                                    name = product.name,
-                                    image = product.imageUrl,
-                                    priceKurus = product.priceKurus,
-                                    oldPriceKurus = product.oldPriceKurus ?: product.priceKurus,
-                                    stock = product.stock,
-                                    qty = quantity,
-                                    sellerName = product.sellerName,
-                                    sellerHandle = product.sellerHandle,
-                                    color = color?.id,
-                                    size = size
-                                ))
+                            busy = true
+                            actionMessage = ""
+                            scope.launch {
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        MarketplaceRepository.addCartItem(context, product.id, color?.id, size, quantity)
+                                    }
+                                    val existing = NativeCartStore.items.indexOfFirst { it.productId == product.id && it.color == color?.id && it.size == size }
+                                    if (existing >= 0) {
+                                        val current = NativeCartStore.items[existing]
+                                        NativeCartStore.items[existing] = current.copy(qty = (current.qty + quantity).coerceAtMost(current.stock))
+                                    } else {
+                                        NativeCartStore.items.add(CartLine(
+                                            id = product.id + (color?.id ?: "") + (size ?: ""),
+                                            productId = product.id,
+                                            brand = product.brand,
+                                            name = product.name,
+                                            image = product.imageUrl,
+                                            priceKurus = product.priceKurus,
+                                            oldPriceKurus = product.oldPriceKurus ?: product.priceKurus,
+                                            stock = product.stock,
+                                            qty = quantity,
+                                            sellerName = product.sellerName,
+                                            sellerHandle = product.sellerHandle,
+                                            color = color?.id,
+                                            size = size
+                                        ))
+                                    }
+                                    onCart()
+                                } catch (e: Exception) {
+                                    if (e.message == "AUTH_REQUIRED" || e.message == "UNAUTHENTICATED") {
+                                        actionMessage = "Sepete eklemek için giriş yap."
+                                        onLogin()
+                                    } else actionMessage = "Ürün sepete eklenemedi. Tekrar dene."
+                                } finally { busy = false }
                             }
-                            added = true
-                            onCart()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF27A1A)),
                         shape = RoundedCornerShape(12.dp)
-                    ) { Icon(Icons.Default.ShoppingCart, null); Text(" Sepete Ekle") }
+                    )                    ) { Icon(Icons.Default.ShoppingCart, null); Text(if (busy) " Ekleniyor…" else " Sepete Ekle") }
                 }
             }
         }
@@ -163,6 +186,7 @@ fun ProductDetailScreen(product: MarketplaceProduct, onBack: () -> Unit, onCart:
                 HorizontalDivider()
                 Text("Ürün Açıklaması", fontWeight = FontWeight.Bold)
                 Text(product.description.ifBlank { "Satıcı tarafından henüz açıklama eklenmemiş." }, color = Color(0xFF555555), lineHeight = 21.sp)
+                if (actionMessage.isNotBlank()) Text(actionMessage, color = Color(0xFFB42318), fontSize = 12.sp)
                 Text("Ürün kodu: ${product.id}", color = Color.Gray, fontSize = 10.sp)
             }
         }
