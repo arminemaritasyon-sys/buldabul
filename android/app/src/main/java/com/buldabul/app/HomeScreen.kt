@@ -115,7 +115,7 @@ private fun rememberCartBadgeCount(refreshKey: String): androidx.compose.runtime
     LaunchedEffect(Unit) {
         try {
             count.intValue = withContext(Dispatchers.IO) {
-                MarketplaceRepository.cart(context).sumOf { it.quantity }
+                MarketplaceRepository.cart(context).sumOf { it.qty }
             }
         } catch (_: Exception) {
             count.intValue = 0
