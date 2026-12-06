@@ -14,6 +14,7 @@ import org.json.JSONArray
 data class CustomerSession(val id: String, val name: String, val email: String)
 
 object NeonAuthRepository {
+    private const val API_BASE = "https://buldabul-production.up.railway.app"
     private const val AUTH_BASE = "https://ep-late-frog-bbyur7s2.neonauth.c-15.us-east-1.aws.neon.tech/neondb/auth"
     private const val PREFS = "buldabul_neon_auth"
     private const val COOKIE_KEY = "session_cookies"
@@ -97,6 +98,24 @@ object NeonAuthRepository {
             val json = request(context, "/token")
             json.optString("token").ifBlank { json.optJSONObject("data")?.optString("token").orEmpty() }.takeIf { it.isNotBlank() }
         } catch (_: Exception) { null }
+    }
+
+    fun saveProfile(context: Context, name: String, phone: String) {
+        val jwt = token(context) ?: throw IllegalStateException("AUTH_REQUIRED")
+        val connection = (URL("$API_BASE/api/customer/profile").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 12000
+            readTimeout = 18000
+            doOutput = true
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer $jwt")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            val body = JSONObject().put("name", name).put("phone", phone)
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            if (connection.responseCode !in 200..299) throw IllegalStateException("PROFILE_SAVE_FAILED")
+        } finally { connection.disconnect() }
     }
 
     fun signOut(context: Context) {
