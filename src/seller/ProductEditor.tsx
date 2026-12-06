@@ -9,7 +9,6 @@ import type {Urun,ProductStatus} from "./sellerTypes";
 import {PRODUCT_LIMITS as L} from "./productLimits";
 import {getCompleteness,getDiscountPercent,getTotalStock,canPublishProduct} from "./productUtils";
 import {formatProductMoney,formatMoneyInput,parseMoneyToKurus} from "./money";
-import {processProductImage} from "./imageUtils";
 import {categoryTree} from "../../data/catalogMock";
 import {isReadOnly} from "./sellerUtils";
 import {FloatingInput} from "../../app/(shop)/components/AuthPage";
