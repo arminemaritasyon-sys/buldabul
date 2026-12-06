@@ -110,8 +110,8 @@ fun ProductDetailScreen(
                         modifier = Modifier.weight(1.5f),
                         enabled = !busy && product.stock > 0 &&
                             (product.sizes.isEmpty() || size != null) &&
-                            (product.colors.isEmpty() || color != null)
-                    ) {
+                            (product.colors.isEmpty() || color != null),
+                        onClick = {
                         busy = true
                         actionMessage = ""
                         scope.launch {
