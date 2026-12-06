@@ -1,5 +1,5 @@
 // Backend/arama motoru gelince sadece bu dosyalar değişir.
-import {catalogProducts,categoryTree} from "./catalogMock";import {normalizeTr} from "./searchUtils";import {collectionMap} from "./collectionMap";import type {ListingParams} from "./listingParams";
+import {catalogProducts,categoryTree,type CatalogProduct} from "./catalogMock";import {normalizeTr} from "./searchUtils";import {collectionMap} from "./collectionMap";import type {ListingParams} from "./listingParams";
 const wait=(n=380)=>new Promise(r=>setTimeout(r,n));
 export async function searchProducts(p:ListingParams,satici?:string){
 if(typeof window!=="undefined"){
