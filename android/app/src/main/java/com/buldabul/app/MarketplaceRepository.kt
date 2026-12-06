@@ -30,9 +30,19 @@ data class MarketplaceProduct(
 data class MarketplaceColor(val id: String, val name: String, val hex: String)
 data class MarketplaceVideo(val id: String, val videoUrl: String, val posterUrl: String, val creatorName: String, val handle: String, val caption: String, val product: MarketplaceProduct?)
 data class MarketplaceCartItem(val product: MarketplaceProduct, val quantity: Int, val colorId: String?, val size: String?)
+data class MarketplaceStore(val id: String, val name: String, val handle: String, val bio: String, val avatar: String, val cover: String, val verified: Boolean, val products: List<MarketplaceProduct>)
 
 object MarketplaceRepository {
     const val BASE_URL = "https://buldabul-production.up.railway.app"
+
+    suspend fun store(handle: String): MarketplaceStore = withContext(Dispatchers.IO) {
+        val encoded = java.net.URLEncoder.encode(handle.trim(), "UTF-8")
+        val json = request("$BASE_URL/api/public/store?handle=$encoded")
+        val s = json.optJSONObject("store") ?: throw IllegalStateException("STORE_NOT_FOUND")
+        val array = json.optJSONArray("products") ?: JSONArray()
+        val products = buildList { for (i in 0 until array.length()) array.optJSONObject(i)?.let(::parseProduct)?.let(::add) }
+        MarketplaceStore(s.optString("id"), s.optString("name"), s.optString("handle"), s.optString("bio"), s.optString("avatar"), s.optString("cover"), s.optBoolean("verified"), products)
+    }
 
     suspend fun products(query: String = ""): List<MarketplaceProduct> = withContext(Dispatchers.IO) {
         val q = java.net.URLEncoder.encode(query.trim(), "UTF-8")
