@@ -1,127 +1,143 @@
 package com.buldabul.app
 
-import android.Manifest
-import android.os.Build
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 
-private val BrandGreen = Color(0xFFB7E33B)
-private val Ink = Color(0xFF111311)
-private val Canvas = Color(0xFFF8FAF6)
+private const val SITE_URL = "https://buldabul-production.up.railway.app/"
 
 class MainActivity : ComponentActivity() {
-    private val permissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { }
+    private var webView: WebView? = null
+    private var uploadCallback: ValueCallback<Array<Uri>>? = null
+
+    private val filePicker = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+        val selected = if (result.resultCode == RESULT_OK && data != null) {
+            WebChromeClient.FileChooserParams.parseResult(result.resultCode, data)
+        } else null
+        uploadCallback?.onReceiveValue(selected)
+        uploadCallback = null
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { BuldabulApp() }
-        requestRelevantPermissions()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val view = webView
+                if (view?.canGoBack() == true) view.goBack() else finish()
+            }
+        })
+
+        setContent {
+            WebsiteApp(
+                onWebViewCreated = { view ->
+                    webView = view
+                    if (view.url.isNullOrBlank()) view.loadUrl(SITE_URL)
+                },
+                onChooseFile = { callback, params ->
+                    uploadCallback?.onReceiveValue(null)
+                    uploadCallback = callback
+                    try {
+                        val intent = params.createIntent().apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                        }
+                        filePicker.launch(intent)
+                    } catch (_: Exception) {
+                        uploadCallback?.onReceiveValue(null)
+                        uploadCallback = null
+                    }
+                }
+            )
+        }
     }
 
-    private fun requestRelevantPermissions() {
-        val permissions = buildList {
-            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
-        }.toTypedArray()
-        if (permissions.isNotEmpty()) permissionLauncher.launch(permissions)
+    override fun onDestroy() {
+        uploadCallback?.onReceiveValue(null)
+        webView?.apply {
+            stopLoading()
+            webChromeClient = WebChromeClient()
+            webViewClient = WebViewClient()
+            destroy()
+        }
+        webView = null
+        super.onDestroy()
     }
 }
 
 @Composable
-private fun BuldabulApp() {
-    var selected by remember { mutableStateOf("Ana Sayfa") }
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Ink,
-            secondary = BrandGreen,
-            background = Canvas,
-            surface = Color.White
-        )
-    ) {
-        Scaffold(
-            containerColor = Canvas,
-            bottomBar = {
-                NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
-                    val items = listOf(
-                        Triple("Ana Sayfa", Icons.Default.Home, "Ana Sayfa"),
-                        Triple("Keşfet", Icons.Default.Explore, "Keşfet"),
-                        Triple("Favoriler", Icons.Default.FavoriteBorder, "Favoriler"),
-                        Triple("Sepet", Icons.Default.ShoppingBag, "Sepet"),
-                        Triple("Hesabım", Icons.Default.PersonOutline, "Hesabım")
-                    )
-                    items.forEach { (label, icon, route) ->
-                        NavigationBarItem(
-                            selected = selected == route,
-                            onClick = { selected = route },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label, fontSize = 10.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Ink,
-                                selectedTextColor = Ink,
-                                indicatorColor = BrandGreen.copy(alpha = .35f),
-                                unselectedIconColor = Color(0xFF777D74),
-                                unselectedTextColor = Color(0xFF777D74)
-                            )
-                        )
-                    }
-                }
-            }
-        ) { padding ->
-            Column(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 22.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("buldabul", fontSize = 27.sp, fontWeight = FontWeight.Black, color = Ink)
-                    IconButton(onClick = { selected = "Hesabım" }) {
-                        Icon(Icons.Default.PersonOutline, contentDescription = "Hesabım", tint = Ink)
-                    }
-                }
-                when (selected) {
-                    "Ana Sayfa" -> NativeLanding("Alışverişin yeni hali.", "Favori ürünlerini ve mağazalarını tek yerde keşfet.")
-                    "Keşfet" -> NativeLanding("Keşfet", "Satıcı videoları ve yeni ürünler burada görüntülenecek.")
-                    "Favoriler" -> NativeLanding("Favorilerin", "Kaydettiğin ürün ve mağazalar burada listelenecek.")
-                    "Sepet" -> NativeLanding("Sepetin", "Sepetindeki ürünleri burada göreceksin.")
-                    else -> NativeLanding("Hesabım", "Giriş yaptığında hesap ve sipariş bilgilerin burada olacak.")
-                }
-            }
-        }
-    }
-}
+private fun WebsiteApp(
+    onWebViewCreated: (WebView) -> Unit,
+    onChooseFile: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Unit
+) {
+    AndroidView(
+        modifier = Modifier.fillMaxSize(),
+        factory = { context ->
+            WebView(context).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.databaseEnabled = true
+                settings.loadsImagesAutomatically = true
+                settings.javaScriptCanOpenWindowsAutomatically = true
+                settings.setSupportMultipleWindows(false)
+                settings.allowFileAccess = false
+                settings.allowContentAccess = true
+                settings.mediaPlaybackRequiresUserGesture = true
 
-@Composable
-private fun NativeLanding(title: String, subtitle: String) {
-    Column(
-        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(24.dp)).padding(22.dp)
-    ) {
-        Box(
-            Modifier.size(44.dp).background(BrandGreen, RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Default.Storefront, contentDescription = null, tint = Ink)
-        }
-        Spacer(Modifier.height(18.dp))
-        Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(8.dp))
-        Text(subtitle, fontSize = 14.sp, lineHeight = 21.sp, color = Color(0xFF646B61))
-    }
+                CookieManager.getInstance().setAcceptCookie(true)
+                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+
+                webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView,
+                        request: WebResourceRequest
+                    ): Boolean {
+                        val uri = request.url
+                        val scheme = uri.scheme ?: return true
+                        if (scheme == "http" || scheme == "https") {
+                            val host = uri.host.orEmpty()
+                            if (host == "buldabul-production.up.railway.app" ||
+                                host.endsWith(".railway.app")) return false
+                        }
+                        return try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            true
+                        } catch (_: Exception) {
+                            true
+                        }
+                    }
+                }
+
+                webChromeClient = object : WebChromeClient() {
+                    override fun onShowFileChooser(
+                        webView: WebView,
+                        filePathCallback: ValueCallback<Array<Uri>>,
+                        fileChooserParams: FileChooserParams
+                    ): Boolean {
+                        onChooseFile(filePathCallback, fileChooserParams)
+                        return true
+                    }
+                }
+
+                onWebViewCreated(this)
+            }
+        },
+        update = { onWebViewCreated(it) }
+    )
 }
