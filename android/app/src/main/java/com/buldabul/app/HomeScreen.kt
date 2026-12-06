@@ -67,6 +67,7 @@ private val brands = listOf("Koton","Zara","Mavi","Nike","Adidas","Puma","Mango"
 fun HomeScreen() {
     var selected by remember { mutableStateOf("Ana Sayfa") }
     var selectedProduct by remember { mutableStateOf<MarketplaceProduct?>(null) }
+    var selectedStoreHandle by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (selected) {
@@ -74,7 +75,8 @@ fun HomeScreen() {
                 "Sepet" -> CartScreen(onBack = { selected = "Ana Sayfa" }, onLogin = { selected = "Hesabım" })
                 "Favoriler" -> FavoritesScreen(onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }, onLogin = { selected = "Hesabım" })
                 "Hesabım" -> AccountScreen(onBack = { selected = "Ana Sayfa" })
-                "Ürün" -> selectedProduct?.let { ProductDetailScreen(product = it, onBack = { selected = "Ana Sayfa" }, onCart = { selected = "Sepet" }, onLogin = { selected = "Hesabım" }) }
+                "Mağaza" -> StoreScreen(handle = selectedStoreHandle, onBack = { selected = "Ürün" }, onProduct = { selectedProduct = it; selected = "Ürün" })
+                "Ürün" -> selectedProduct?.let { ProductDetailScreen(product = it, onBack = { selected = "Ana Sayfa" }, onCart = { selected = "Sepet" }, onLogin = { selected = "Hesabım" }, onStore = { selectedStoreHandle = it.sellerHandle; selected = "Mağaza" }) }
                     ?: SimpleDestination("Ürün", "Ürün bilgisi yüklenemedi.", onBack = { selected = "Ana Sayfa" })
                 else -> when {
                     selected.startsWith("Ara:") -> CatalogScreen("", onBack = { selected = "Ana Sayfa" }, onProduct = { selectedProduct = it; selected = "Ürün" }, initialQuery = selected.removePrefix("Ara:"))
