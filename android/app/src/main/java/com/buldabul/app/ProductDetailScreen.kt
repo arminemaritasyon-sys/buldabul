@@ -192,7 +192,7 @@ fun ProductDetailScreen(
                 ) {
                     GalleryAction(Icons.Default.ArrowBack, "Geri", onBack)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GalleryAction(Icons.Default.Share, "Paylaş") { sheet = "Paylaş" }
+                        GalleryAction(Icons.Default.Share, "Paylaş", onClick = { sheet = "Paylaş" })
                         GalleryAction(
                             if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             "Favoriler",
