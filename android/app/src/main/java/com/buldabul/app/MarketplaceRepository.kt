@@ -1,5 +1,6 @@
 package com.buldabul.app
 
+import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -28,6 +29,7 @@ data class MarketplaceProduct(
 
 data class MarketplaceColor(val id: String, val name: String, val hex: String)
 data class MarketplaceVideo(val id: String, val videoUrl: String, val posterUrl: String, val creatorName: String, val handle: String, val caption: String, val product: MarketplaceProduct?)
+data class MarketplaceCartItem(val product: MarketplaceProduct, val quantity: Int, val colorId: String?, val size: String?)
 
 object MarketplaceRepository {
     const val BASE_URL = "https://buldabul-production.up.railway.app"
@@ -76,6 +78,69 @@ object MarketplaceRepository {
         val encoded = java.net.URLEncoder.encode(id, "UTF-8")
         val json = request("$BASE_URL/api/seller-content?action=public&kind=product&id=$encoded")
         json.optJSONObject("item")?.let(::parseProduct)
+    }
+
+    suspend fun cart(context: Context): List<MarketplaceCartItem> = withContext(Dispatchers.IO) {
+        val json = requestAuthenticated(context, "$BASE_URL/api/customer/cart")
+        val array = json.optJSONArray("items") ?: JSONArray()
+        buildList {
+            for (i in 0 until array.length()) {
+                val item = array.optJSONObject(i) ?: continue
+                val product = parseProduct(item) ?: continue
+                add(MarketplaceCartItem(product, item.optInt("quantity", 1), item.optString("colorId").takeIf { it.isNotBlank() && it != "null" }, item.optString("size").takeIf { it.isNotBlank() && it != "null" }))
+            }
+        }
+    }
+
+    suspend fun addCartItem(context: Context, productId: String, colorId: String?, size: String?, quantity: Int) = withContext(Dispatchers.IO) {
+        requestAuthenticated(context, "$BASE_URL/api/customer/cart", JSONObject()
+            .put("action", "add").put("productId", productId).put("colorId", colorId ?: "")
+            .put("size", size ?: "").put("quantity", quantity))
+    }
+
+    suspend fun updateCartQuantity(context: Context, productId: String, colorId: String?, size: String?, quantity: Int) = withContext(Dispatchers.IO) {
+        requestAuthenticated(context, "$BASE_URL/api/customer/cart", JSONObject()
+            .put("action", "quantity").put("productId", productId).put("colorId", colorId ?: "")
+            .put("size", size ?: "").put("quantity", quantity))
+    }
+
+    suspend fun removeCartItem(context: Context, productId: String, colorId: String?, size: String?) = withContext(Dispatchers.IO) {
+        requestAuthenticated(context, "$BASE_URL/api/customer/cart", JSONObject()
+            .put("action", "remove").put("productId", productId).put("colorId", colorId ?: "").put("size", size ?: ""))
+    }
+
+    suspend fun favorites(context: Context): List<MarketplaceProduct> = withContext(Dispatchers.IO) {
+        val json = requestAuthenticated(context, "$BASE_URL/api/customer/favorites")
+        val array = json.optJSONArray("items") ?: JSONArray()
+        buildList { for (i in 0 until array.length()) array.optJSONObject(i)?.let(::parseProduct)?.let(::add) }
+    }
+
+    suspend fun toggleFavorite(context: Context, productId: String) = withContext(Dispatchers.IO) {
+        requestAuthenticated(context, "$BASE_URL/api/customer/favorites", JSONObject().put("action", "toggle").put("productId", productId))
+    }
+
+    private fun requestAuthenticated(context: Context, address: String, body: JSONObject? = null): JSONObject {
+        val token = NeonAuthRepository.token(context) ?: throw IllegalStateException("AUTH_REQUIRED")
+        val connection = (URL(address).openConnection() as HttpURLConnection).apply {
+            requestMethod = if (body == null) "GET" else "POST"
+            connectTimeout = 12000
+            readTimeout = 18000
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer $token")
+            if (body != null) {
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+            }
+        }
+        try {
+            if (body != null) connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val json = if (text.isBlank()) JSONObject() else JSONObject(text)
+            if (status !in 200..299) throw IllegalStateException(json.optString("error").ifBlank { "API_HTTP_$status" })
+            return json
+        } finally { connection.disconnect() }
     }
 
     private fun request(address: String): JSONObject {
